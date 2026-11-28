@@ -255,21 +255,56 @@ add_action("admin_post_" . DJS_TOOL_MIGRATION_PAGE, function (): void {
     djs_tools_rebuild_site_index();
     flush_rewrite_rules(false);
     set_transient("djs_tool_migration_notice_" . get_current_user_id(), ["task" => $task, "done" => $done, "errors" => $errors], MINUTE_IN_SECONDS);
-    wp_safe_redirect(djs_tool_migration_url());
+    $tab = isset($_POST["tab"]) ? sanitize_key(wp_unslash($_POST["tab"])) : "";
+    wp_safe_redirect(djs_tool_migration_url($tab !== "" ? ["tab" => $tab] : []));
     exit;
 });
 
-function djs_tool_migration_form_open(string $task): void { ?>
-    <form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
+function djs_tool_migration_form_open(string $task, string $tab, string $batch = ""): void { ?>
+    <form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>"<?php echo $batch !== "" ? ' data-djs-tool-batch="' . esc_attr($batch) . '"' : ""; ?>>
         <input type="hidden" name="action" value="<?php echo esc_attr(DJS_TOOL_MIGRATION_PAGE); ?>">
         <input type="hidden" name="task" value="<?php echo esc_attr($task); ?>">
+        <input type="hidden" name="tab" value="<?php echo esc_attr($tab); ?>">
         <?php wp_nonce_field(DJS_TOOL_MIGRATION_PAGE);
+}
+
+// Bereiche als Vorschlagsliste fuer das Eingabefeld: vorhandene Begriffe und die der Zuordnungsdatei.
+function djs_tool_migration_area_suggestions(): array {
+    $out = [];
+    $terms = get_terms(["taxonomy" => TOOL_TAXONOMY, "hide_empty" => false]);
+    foreach (is_array($terms) ? $terms : [] as $term) {
+        $names = [];
+        foreach (array_reverse(get_ancestors($term->term_id, TOOL_TAXONOMY, "taxonomy")) as $ancestor_id) {
+            $ancestor = get_term($ancestor_id, TOOL_TAXONOMY);
+            if ($ancestor instanceof WP_Term) {
+                $names[] = $ancestor->name;
+            }
+        }
+        $names[] = $term->name;
+        $out[implode(" > ", $names)] = true;
+    }
+    foreach (djs_tool_migration_map() as $hint) {
+        if (!empty($hint["area"])) {
+            $out[implode(" > ", (array) $hint["area"])] = true;
+        }
+    }
+    $out = array_keys($out);
+    natcasesort($out);
+    return array_values($out);
 }
 
 function djs_tool_migration_page(): void {
     if (!current_user_can("manage_options")) {
         return;
     }
+
+    $tabs = [
+        "migrate" => __("Migrate pages", DJS_POSTTYPE_PLUGIN),
+        "done" => __("Already migrated", DJS_POSTTYPE_PLUGIN),
+        "redirects" => __("Redirects", DJS_POSTTYPE_PLUGIN),
+    ];
+    $tab = isset($_GET["tab"]) ? sanitize_key(wp_unslash($_GET["tab"])) : "migrate";
+    $tab = isset($tabs[$tab]) ? $tab : "migrate";
 
     $notice_key = "djs_tool_migration_notice_" . get_current_user_id();
     $notice = get_transient($notice_key);
@@ -286,16 +321,13 @@ function djs_tool_migration_page(): void {
         "order" => "ASC",
         "no_found_rows" => true,
     ]);
-    $redirects = get_option(DJS_TOOL_REDIRECTS_OPTION, []);
-    $redirect_lines = [];
-    foreach (is_array($redirects) ? $redirects : [] as $from => $to) {
-        $redirect_lines[] = $from . " => " . $to;
-    } ?>
-    <div class="wrap">
+    $counts = ["migrate" => count($candidates), "done" => count($migrated)]; ?>
+    <div class="wrap djs-tool-admin djs-tool-migration">
         <h1><?php esc_html_e("Toolbox migration", DJS_POSTTYPE_PLUGIN); ?></h1>
+        <p><?php esc_html_e("Turns the former tool pages of this site into tools. Content and ID of each page stay as they are; old addresses are redirected.", DJS_POSTTYPE_PLUGIN); ?></p>
 
         <?php if (is_array($notice)) { ?>
-            <div class="notice <?php echo $notice["errors"] ? "notice-warning" : "notice-success"; ?>">
+            <div class="notice <?php echo $notice["errors"] ? "notice-warning" : "notice-success"; ?> is-dismissible">
                 <p><?php echo esc_html(sprintf(__("Done. Entries changed: %d", DJS_POSTTYPE_PLUGIN), (int) $notice["done"])); ?></p>
                 <?php foreach ($notice["errors"] as $error) { ?>
                     <p><?php echo esc_html($error); ?></p>
@@ -303,110 +335,140 @@ function djs_tool_migration_page(): void {
             </div>
         <?php } ?>
 
-        <p>
-            <?php echo esc_html(sprintf(
-                __("Tools in the index of this site: %1\$d. Catalog shows: %2\$s.", DJS_POSTTYPE_PLUGIN),
-                is_array($index) ? count($index["tools"] ?? []) : 0,
-                djs_tools_scope() === "network" ? __("all sites of the network", DJS_POSTTYPE_PLUGIN) : __("this site only", DJS_POSTTYPE_PLUGIN)
-            )); ?>
-            <?php if (is_array($index) && !empty($index["built"])) {
-                echo esc_html(sprintf(__("Index built: %s.", DJS_POSTTYPE_PLUGIN), wp_date(get_option("date_format") . " " . get_option("time_format"), (int) $index["built"])));
-            } ?>
-        </p>
-        <?php djs_tool_migration_form_open("rebuild"); ?>
+        <div class="djs-tool-status">
+            <div class="djs-tool-status__item"><strong><?php echo is_array($index) ? count($index["tools"] ?? []) : 0; ?></strong><?php esc_html_e("tools of this site in the catalog", DJS_POSTTYPE_PLUGIN); ?></div>
+            <div class="djs-tool-status__item"><strong><?php echo (int) $counts["migrate"]; ?></strong><?php esc_html_e("pages that can be migrated", DJS_POSTTYPE_PLUGIN); ?></div>
+            <div class="djs-tool-status__item"><strong><?php echo (int) $counts["done"]; ?></strong><?php esc_html_e("pages already migrated", DJS_POSTTYPE_PLUGIN); ?></div>
+            <div class="djs-tool-status__item">
+                <strong><?php echo esc_html(djs_tools_scope() === "network" ? __("Network", DJS_POSTTYPE_PLUGIN) : __("This site", DJS_POSTTYPE_PLUGIN)); ?></strong>
+                <?php esc_html_e("shown in the catalog", DJS_POSTTYPE_PLUGIN); ?>
+                <?php if (is_array($index) && !empty($index["built"])) { ?>
+                    <br><span class="description"><?php echo esc_html(sprintf(__("Index built: %s.", DJS_POSTTYPE_PLUGIN), wp_date(get_option("date_format") . " " . get_option("time_format"), (int) $index["built"]))); ?></span>
+                <?php } ?>
+            </div>
+        </div>
+        <?php djs_tool_migration_form_open("rebuild", $tab); ?>
             <?php submit_button(__("Rebuild index", DJS_POSTTYPE_PLUGIN), "secondary", "submit", false); ?>
         </form>
 
-        <h2><?php esc_html_e("1. Where are the tool pages?", DJS_POSTTYPE_PLUGIN); ?></h2>
-        <?php djs_tool_migration_form_open("roots"); ?>
-            <p>
-                <label for="djs-tool-roots"><?php esc_html_e("Paths of the parent pages, separated by commas. All pages below them without child pages are offered for migration.", DJS_POSTTYPE_PLUGIN); ?></label><br>
-                <input type="text" class="large-text code" id="djs-tool-roots" name="roots" value="<?php echo esc_attr((string) get_option(DJS_TOOL_MIGRATION_ROOTS, DJS_TOOL_MIGRATION_DEFAULT_ROOTS)); ?>">
-            </p>
-            <?php submit_button(__("Save and search", DJS_POSTTYPE_PLUGIN), "secondary", "submit", false); ?>
-        </form>
+        <nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e("Sections", DJS_POSTTYPE_PLUGIN); ?>">
+            <?php foreach ($tabs as $key => $label) { ?>
+                <a class="nav-tab<?php echo $key === $tab ? " nav-tab-active" : ""; ?>" href="<?php echo esc_url(djs_tool_migration_url(["tab" => $key])); ?>"<?php echo $key === $tab ? ' aria-current="page"' : ""; ?>><?php echo esc_html($label); ?><?php echo isset($counts[$key]) ? " (" . (int) $counts[$key] . ")" : ""; ?></a>
+            <?php } ?>
+        </nav>
 
-        <h2><?php esc_html_e("2. Dry run", DJS_POSTTYPE_PLUGIN); ?></h2>
-        <?php if (!$candidates) { ?>
-            <p><?php esc_html_e("No pages found below these paths.", DJS_POSTTYPE_PLUGIN); ?></p>
-        <?php } else { ?>
-            <p><?php esc_html_e("Nothing is changed until you press the button. Content and ID of each page stay as they are; only the type, the parent and the area are set. Area as \"Area > Sub-area\".", DJS_POSTTYPE_PLUGIN); ?></p>
-            <?php djs_tool_migration_form_open("convert"); ?>
-                <table class="widefat striped">
-                    <thead>
-                        <tr>
-                            <td class="check-column"></td>
-                            <th><?php esc_html_e("Page", DJS_POSTTYPE_PLUGIN); ?></th>
-                            <th><?php esc_html_e("Old address → new address", DJS_POSTTYPE_PLUGIN); ?></th>
-                            <th><?php esc_html_e("Area", DJS_POSTTYPE_PLUGIN); ?></th>
-                            <th><?php esc_html_e("Kind", DJS_POSTTYPE_PLUGIN); ?></th>
-                            <th><?php esc_html_e("Notes", DJS_POSTTYPE_PLUGIN); ?></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($candidates as $post_id => $row) {
-                            $name = "rows[" . (int) $post_id . "]"; ?>
+        <?php if ($tab === "migrate") { ?>
+            <h2><?php esc_html_e("Where are the tool pages?", DJS_POSTTYPE_PLUGIN); ?></h2>
+            <?php djs_tool_migration_form_open("roots", $tab); ?>
+                <p>
+                    <label for="djs-tool-roots"><?php esc_html_e("Paths of the parent pages, separated by commas. All pages below them without child pages are offered for migration.", DJS_POSTTYPE_PLUGIN); ?></label><br>
+                    <input type="text" class="large-text code" id="djs-tool-roots" name="roots" value="<?php echo esc_attr((string) get_option(DJS_TOOL_MIGRATION_ROOTS, DJS_TOOL_MIGRATION_DEFAULT_ROOTS)); ?>">
+                </p>
+                <?php submit_button(__("Save and search", DJS_POSTTYPE_PLUGIN), "secondary", "submit", false); ?>
+            </form>
+
+            <h2><?php esc_html_e("Dry run", DJS_POSTTYPE_PLUGIN); ?></h2>
+            <?php if (!$candidates) { ?>
+                <p><?php esc_html_e("No pages found below these paths.", DJS_POSTTYPE_PLUGIN); ?></p>
+            <?php } else { ?>
+                <p><?php esc_html_e("Nothing is changed until you press the button. Rows with a note are highlighted and not preselected - check them before you tick them.", DJS_POSTTYPE_PLUGIN); ?></p>
+                <datalist id="djs-tool-area-list">
+                    <?php foreach (djs_tool_migration_area_suggestions() as $suggestion) { ?>
+                        <option value="<?php echo esc_attr($suggestion); ?>"></option>
+                    <?php } ?>
+                </datalist>
+                <?php djs_tool_migration_form_open("convert", $tab, "confirmConvert"); ?>
+                    <table class="widefat striped">
+                        <thead>
                             <tr>
-                                <th class="check-column"><input type="checkbox" name="<?php echo esc_attr($name); ?>[do]" value="1" <?php checked($row["checked"]); ?>></th>
-                                <td><strong><?php echo esc_html(get_the_title($row["page"])); ?></strong><br>#<?php echo (int) $post_id; ?></td>
-                                <td>
-                                    <code><?php echo esc_html((string) wp_parse_url($row["old_url"], PHP_URL_PATH)); ?></code><br>
-                                    → <code><?php echo esc_html((string) wp_parse_url($row["new_url"], PHP_URL_PATH)); ?></code>
-                                </td>
-                                <td><input type="text" class="regular-text" name="<?php echo esc_attr($name); ?>[area]" value="<?php echo esc_attr($row["area"]); ?>"></td>
-                                <td>
-                                    <select name="<?php echo esc_attr($name); ?>[kind]">
-                                        <?php foreach (djs_tool_kinds() as $value => $label) { ?>
-                                            <option value="<?php echo esc_attr($value); ?>" <?php selected($row["kind"], $value); ?>><?php echo esc_html($label); ?></option>
-                                        <?php } ?>
-                                    </select>
-                                </td>
-                                <td><?php echo esc_html(implode(" ", $row["notes"])); ?></td>
+                                <td class="manage-column check-column"><input type="checkbox" aria-label="<?php esc_attr_e("Select all", DJS_POSTTYPE_PLUGIN); ?>"></td>
+                                <th><?php esc_html_e("Page", DJS_POSTTYPE_PLUGIN); ?></th>
+                                <th><?php esc_html_e("Old address → new address", DJS_POSTTYPE_PLUGIN); ?></th>
+                                <th><?php esc_html_e("Area (\"Area > Sub-area\")", DJS_POSTTYPE_PLUGIN); ?></th>
+                                <th><?php esc_html_e("Kind", DJS_POSTTYPE_PLUGIN); ?></th>
+                                <th><?php esc_html_e("Notes", DJS_POSTTYPE_PLUGIN); ?></th>
                             </tr>
-                        <?php } ?>
-                    </tbody>
-                </table>
-                <?php submit_button(__("Convert selected pages to tools", DJS_POSTTYPE_PLUGIN)); ?>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($candidates as $post_id => $row) {
+                                $name = "rows[" . (int) $post_id . "]"; ?>
+                                <tr<?php echo $row["notes"] ? ' class="is-flagged"' : ""; ?>>
+                                    <th class="check-column"><input type="checkbox" name="<?php echo esc_attr($name); ?>[do]" value="1" <?php checked($row["checked"]); ?> aria-label="<?php echo esc_attr(get_the_title($row["page"])); ?>"></th>
+                                    <td><strong><a href="<?php echo esc_url($row["old_url"]); ?>" target="_blank" rel="noopener"><?php echo esc_html(get_the_title($row["page"])); ?></a></strong><br><span class="description">#<?php echo (int) $post_id; ?></span></td>
+                                    <td>
+                                        <code><?php echo esc_html((string) wp_parse_url($row["old_url"], PHP_URL_PATH)); ?></code><br>
+                                        → <code><?php echo esc_html((string) wp_parse_url($row["new_url"], PHP_URL_PATH)); ?></code>
+                                    </td>
+                                    <td><input type="text" list="djs-tool-area-list" name="<?php echo esc_attr($name); ?>[area]" value="<?php echo esc_attr($row["area"]); ?>" aria-label="<?php esc_attr_e("Area", DJS_POSTTYPE_PLUGIN); ?>"></td>
+                                    <td>
+                                        <select name="<?php echo esc_attr($name); ?>[kind]" aria-label="<?php esc_attr_e("Kind", DJS_POSTTYPE_PLUGIN); ?>">
+                                            <?php foreach (djs_tool_kinds() as $value => $label) { ?>
+                                                <option value="<?php echo esc_attr($value); ?>" <?php selected($row["kind"], $value); ?>><?php echo esc_html($label); ?></option>
+                                            <?php } ?>
+                                        </select>
+                                    </td>
+                                    <td><?php echo esc_html(implode(" ", $row["notes"])); ?></td>
+                                </tr>
+                            <?php } ?>
+                        </tbody>
+                    </table>
+                    <div class="djs-tool-migration__bar">
+                        <?php submit_button(__("Convert selected pages to tools", DJS_POSTTYPE_PLUGIN), "primary", "submit", false); ?>
+                        <span data-djs-tool-selected></span>
+                    </div>
+                </form>
+            <?php } ?>
+        <?php } elseif ($tab === "done") { ?>
+            <h2><?php esc_html_e("Already migrated", DJS_POSTTYPE_PLUGIN); ?></h2>
+            <?php if (!$migrated) { ?>
+                <p><?php esc_html_e("Nothing migrated on this site yet.", DJS_POSTTYPE_PLUGIN); ?></p>
+            <?php } else { ?>
+                <p><?php esc_html_e("Turning a tool back restores type, parent page, template and menu entries exactly as they were.", DJS_POSTTYPE_PLUGIN); ?></p>
+                <?php djs_tool_migration_form_open("revert", $tab, "confirmRevert"); ?>
+                    <table class="widefat striped">
+                        <thead>
+                            <tr>
+                                <td class="manage-column check-column"><input type="checkbox" aria-label="<?php esc_attr_e("Select all", DJS_POSTTYPE_PLUGIN); ?>"></td>
+                                <th><?php esc_html_e("Tool", DJS_POSTTYPE_PLUGIN); ?></th>
+                                <th><?php esc_html_e("Area", DJS_POSTTYPE_PLUGIN); ?></th>
+                                <th><?php esc_html_e("Old address → new address", DJS_POSTTYPE_PLUGIN); ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($migrated as $tool) { ?>
+                                <tr>
+                                    <th class="check-column"><input type="checkbox" name="ids[]" value="<?php echo (int) $tool->ID; ?>" aria-label="<?php echo esc_attr(get_the_title($tool)); ?>"></th>
+                                    <td><strong><a href="<?php echo esc_url((string) get_edit_post_link($tool->ID)); ?>"><?php echo esc_html(get_the_title($tool)); ?></a></strong><br><span class="description">#<?php echo (int) $tool->ID; ?></span></td>
+                                    <td><?php echo esc_html(implode(" > ", array_column(djs_tools_area_path($tool->ID), "name"))); ?></td>
+                                    <td>
+                                        <code>/<?php echo esc_html((string) get_post_meta($tool->ID, "_djs_tool_old_path", true)); ?>/</code><br>
+                                        → <code><?php echo esc_html((string) wp_parse_url((string) get_permalink($tool), PHP_URL_PATH)); ?></code>
+                                    </td>
+                                </tr>
+                            <?php } ?>
+                        </tbody>
+                    </table>
+                    <div class="djs-tool-migration__bar">
+                        <?php submit_button(__("Turn selected tools back into pages", DJS_POSTTYPE_PLUGIN), "delete", "submit", false); ?>
+                        <span data-djs-tool-selected></span>
+                    </div>
+                </form>
+            <?php } ?>
+        <?php } else {
+            $redirects = get_option(DJS_TOOL_REDIRECTS_OPTION, []);
+            $redirect_lines = [];
+            foreach (is_array($redirects) ? $redirects : [] as $from => $to) {
+                $redirect_lines[] = $from . " => " . $to;
+            } ?>
+            <h2><?php esc_html_e("Redirects", DJS_POSTTYPE_PLUGIN); ?></h2>
+            <?php djs_tool_migration_form_open("redirects", $tab); ?>
+                <p>
+                    <label for="djs-tool-redirects"><?php esc_html_e("Old addresses of migrated tools are redirected automatically. Here you can add more, e.g. for former overview pages. One per line: old/path => https://target", DJS_POSTTYPE_PLUGIN); ?></label>
+                    <textarea class="large-text code" rows="10" id="djs-tool-redirects" name="redirects" placeholder="projekte-details/meine-toolbox => <?php echo esc_attr(djs_tool_archive_url()); ?>"><?php echo esc_textarea(implode("\n", $redirect_lines)); ?></textarea>
+                </p>
+                <p class="description"><?php esc_html_e("A redirect only takes effect when the old address no longer exists as a page - move the old page to the trash first.", DJS_POSTTYPE_PLUGIN); ?></p>
+                <?php submit_button(__("Save redirects", DJS_POSTTYPE_PLUGIN), "primary", "submit", false); ?>
             </form>
         <?php } ?>
-
-        <h2><?php esc_html_e("3. Already migrated", DJS_POSTTYPE_PLUGIN); ?></h2>
-        <?php if (!$migrated) { ?>
-            <p><?php esc_html_e("Nothing migrated on this site yet.", DJS_POSTTYPE_PLUGIN); ?></p>
-        <?php } else { ?>
-            <?php djs_tool_migration_form_open("revert"); ?>
-                <table class="widefat striped">
-                    <thead>
-                        <tr>
-                            <td class="check-column"></td>
-                            <th><?php esc_html_e("Tool", DJS_POSTTYPE_PLUGIN); ?></th>
-                            <th><?php esc_html_e("Old address → new address", DJS_POSTTYPE_PLUGIN); ?></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($migrated as $tool) { ?>
-                            <tr>
-                                <th class="check-column"><input type="checkbox" name="ids[]" value="<?php echo (int) $tool->ID; ?>"></th>
-                                <td><a href="<?php echo esc_url((string) get_edit_post_link($tool->ID)); ?>"><?php echo esc_html(get_the_title($tool)); ?></a><br>#<?php echo (int) $tool->ID; ?></td>
-                                <td>
-                                    <code>/<?php echo esc_html((string) get_post_meta($tool->ID, "_djs_tool_old_path", true)); ?>/</code><br>
-                                    → <code><?php echo esc_html((string) wp_parse_url((string) get_permalink($tool), PHP_URL_PATH)); ?></code>
-                                </td>
-                            </tr>
-                        <?php } ?>
-                    </tbody>
-                </table>
-                <?php submit_button(__("Turn selected tools back into pages", DJS_POSTTYPE_PLUGIN), "delete"); ?>
-            </form>
-        <?php } ?>
-
-        <h2><?php esc_html_e("4. Further redirects", DJS_POSTTYPE_PLUGIN); ?></h2>
-        <?php djs_tool_migration_form_open("redirects"); ?>
-            <p>
-                <label for="djs-tool-redirects"><?php esc_html_e("Old addresses of migrated tools are redirected automatically. Here you can add more, e.g. for former overview pages. One per line: old/path => https://target", DJS_POSTTYPE_PLUGIN); ?></label>
-                <textarea class="large-text code" rows="8" id="djs-tool-redirects" name="redirects"><?php echo esc_textarea(implode("\n", $redirect_lines)); ?></textarea>
-            </p>
-            <?php submit_button(__("Save redirects", DJS_POSTTYPE_PLUGIN), "secondary", "submit", false); ?>
-        </form>
     </div>
 <?php }

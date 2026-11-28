@@ -1297,3 +1297,243 @@ msgstr "Übersicht: Einleitung der Databox"
 #: functions/customizer/childs/customizer-tools.php
 msgid "Reference tables at a glance, sorted by topic."
 msgstr "Nachschlagetabellen auf einen Blick, nach Themen sortiert."
+
+#: functions/meta-box/tool-meta.php
+msgid "Title of the tool"
+msgstr "Titel des Tools"
+
+#: functions/meta-box/tool-meta.php
+msgid "Convert the %d selected pages to tools?"
+msgstr "Die %d ausgewählten Seiten zu Tools machen?"
+
+#: functions/meta-box/tool-meta.php
+msgid "Turn the %d selected tools back into pages?"
+msgstr "Die %d ausgewählten Tools wieder zu Seiten machen?"
+
+#: functions/meta-box/tool-meta.php
+msgid "%d selected"
+msgstr "%d ausgewählt"
+
+#: functions/meta-box/tool-meta.php
+msgid "Calculators appear in the toolbox, tables in the databox."
+msgstr "Rechner erscheinen in der Toolbox, Tabellen in der Databox."
+
+#: functions/meta-box/tool-meta.php
+msgid "Marked tools appear in the dropdown of the menu and first in the homepage section. The position follows the field \"Order\" in the post attributes."
+msgstr "Angehakte Tools erscheinen im Untermenü und zuerst im Startseiten-Abschnitt. Die Position richtet sich nach dem Feld „Reihenfolge“ in den Beitrags-Attributen."
+
+#: functions/meta-box/tool-meta.php
+msgid "Default"
+msgstr "Standard"
+
+#: functions/meta-box/tool-meta.php
+msgid "Choose an icon"
+msgstr "Icon auswählen"
+
+#: functions/meta-box/tool-meta.php
+msgid "Pick one or type the name of any other Material Icon (%s). Without an icon the default of the kind is used."
+msgstr "Eines auswählen oder den Namen eines anderen Material-Icons eintragen (%s). Ohne Icon gilt das Standard-Icon der Art."
+
+#: functions/meta-box/tool-meta.php
+msgid "Only for entries without a page of their own: the entry then links there and its content is not shown."
+msgstr "Nur für Einträge ohne eigene Seite: Der Eintrag verweist dann dorthin, sein Inhalt wird nicht gezeigt."
+
+#: functions/meta-box/tool-meta.php
+msgid "Preview of the card"
+msgstr "Vorschau der Karte"
+
+#: functions/meta-box/tool-meta.php
+msgid "The text is the excerpt, the picture the featured image. Without a featured image the icon is shown."
+msgstr "Der Text ist der Textauszug, das Bild das Beitragsbild. Ohne Beitragsbild erscheint das Icon."
+
+#: functions/meta-box/tool-meta.php
+msgid "Address"
+msgstr "Adresse"
+
+#: functions/meta-box/tool-meta.php
+msgid "Filter by kind"
+msgstr "Nach Art filtern"
+
+#: functions/meta-box/tool-meta.php
+msgid "In menu only"
+msgstr "Nur im Menü"
+
+#: functions/tools/migration.php
+msgid "Migrate pages"
+msgstr "Seiten umziehen"
+
+#: functions/tools/migration.php
+msgid "Already migrated"
+msgstr "Bereits umgezogen"
+
+#: functions/tools/migration.php
+msgid "Redirects"
+msgstr "Weiterleitungen"
+
+#: functions/tools/migration.php
+msgid "Turns the former tool pages of this site into tools. Content and ID of each page stay as they are; old addresses are redirected."
+msgstr "Macht die bisherigen Tool-Seiten dieser Seite zu Tools. Inhalt und ID jeder Seite bleiben, wie sie sind; alte Adressen werden weitergeleitet."
+
+#: functions/tools/migration.php
+msgid "tools of this site in the catalog"
+msgstr "Tools dieser Seite im Katalog"
+
+#: functions/tools/migration.php
+msgid "pages that can be migrated"
+msgstr "Seiten, die umziehen können"
+
+#: functions/tools/migration.php
+msgid "pages already migrated"
+msgstr "Seiten bereits umgezogen"
+
+#: functions/tools/migration.php
+msgid "Network"
+msgstr "Netzwerk"
+
+#: functions/tools/migration.php
+msgid "This site"
+msgstr "Diese Seite"
+
+#: functions/tools/migration.php
+msgid "shown in the catalog"
+msgstr "im Katalog gezeigt"
+
+#: functions/tools/migration.php
+msgid "Sections"
+msgstr "Abschnitte"
+
+#: functions/tools/migration.php
+msgid "Where are the tool pages?"
+msgstr "Wo liegen die Tool-Seiten?"
+
+#: functions/tools/migration.php
+msgid "Dry run"
+msgstr "Probelauf"
+
+#: functions/tools/migration.php
+msgid "Nothing is changed until you press the button. Rows with a note are highlighted and not preselected - check them before you tick them."
+msgstr "Geändert wird erst mit dem Knopf. Zeilen mit einem Hinweis sind hervorgehoben und nicht vorausgewählt – bitte prüfen, bevor du sie anhakst."
+
+#: functions/tools/migration.php
+msgid "Select all"
+msgstr "Alle auswählen"
+
+#: functions/tools/migration.php
+msgid "Area (\"Area > Sub-area\")"
+msgstr "Bereich („Bereich > Unterbereich“)"
+
+#: functions/tools/migration.php
+msgid "Turning a tool back restores type, parent page, template and menu entries exactly as they were."
+msgstr "Das Zurückstellen stellt Typ, Elternseite, Template und Menüeinträge genau so wieder her, wie sie waren."
+
+#: functions/tools/migration.php
+msgid "A redirect only takes effect when the old address no longer exists as a page - move the old page to the trash first."
+msgstr "Eine Weiterleitung greift erst, wenn es die alte Adresse nicht mehr als Seite gibt – die alte Seite vorher in den Papierkorb legen."
+
+#: functions/tools/settings.php
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: functions/tools/settings.php
+msgid "Overview"
+msgstr "Übersicht"
+
+#: functions/tools/settings.php
+msgid "Title of the toolbox"
+msgstr "Titel der Toolbox"
+
+#: functions/tools/settings.php
+msgid "Introduction of the toolbox"
+msgstr "Einleitung der Toolbox"
+
+#: functions/tools/settings.php
+msgid "Shown above the search field."
+msgstr "Steht über dem Suchfeld."
+
+#: functions/tools/settings.php
+msgid "Title of the databox"
+msgstr "Titel der Databox"
+
+#: functions/tools/settings.php
+msgid "Introduction of the databox"
+msgstr "Einleitung der Databox"
+
+#: functions/tools/settings.php
+msgid "Single tool"
+msgstr "Einzelnes Tool"
+
+#: functions/tools/settings.php
+msgid "Show author and date below the tool"
+msgstr "Autor und Datum unter dem Tool zeigen"
+
+#: functions/tools/settings.php
+msgid "Open comments on all tools"
+msgstr "Kommentare bei allen Tools öffnen"
+
+#: functions/tools/settings.php
+msgid "Regardless of the age of a tool and of the setting \"Allow comments\" at the single tool. Without this, comments follow the setting at each tool (editor: Discussion; list: Quick Edit)."
+msgstr "Unabhängig vom Alter eines Tools und von der Einstellung „Kommentare erlauben“ am einzelnen Tool. Ohne das Häkchen gilt die Einstellung am jeweiligen Tool (Editor: Diskussion; Liste: Schnellbearbeitung)."
+
+#: functions/tools/settings.php
+msgid "Homepage section"
+msgstr "Startseiten-Abschnitt"
+
+#: functions/tools/settings.php
+msgid "Number of tools"
+msgstr "Anzahl der Tools"
+
+#: functions/tools/settings.php
+msgid "Tools marked \"Show in menu\" come first. Enable the section \"tools\" in the Customizer (Theme layout manager)."
+msgstr "Tools mit Häkchen „Im Menü zeigen“ stehen vorn. Den Abschnitt „tools“ im Customizer aktivieren (Theme Layout-Manager)."
+
+#: functions/tools/settings.php
+msgid "Menu"
+msgstr "Menü"
+
+#: functions/tools/settings.php
+msgid "Maximum number of tools per area"
+msgstr "Höchstens so viele Tools je Bereich"
+
+#: functions/tools/settings.php
+msgid "Addresses"
+msgstr "Adressen"
+
+#: functions/tools/settings.php
+msgid "Changing an address changes the links of all tools of this site."
+msgstr "Eine geänderte Adresse ändert die Links aller Tools dieser Seite."
+
+#: functions/tools/settings.php
+msgid "Settings saved."
+msgstr "Einstellungen gespeichert."
+
+#: functions/tools/settings.php
+msgid "Catalog"
+msgstr "Katalog"
+
+#: functions/tools/settings.php
+msgid "The catalog currently contains %1$d entries, %2$d of them from this site."
+msgstr "Der Katalog enthält derzeit %1$d Einträge, davon %2$d von dieser Seite."
+
+#: functions/tools/settings.php
+msgid "Order of the areas in the overview and in the menu: smaller numbers first, areas without a number follow alphabetically. The sentence below an area is its description."
+msgstr "Reihenfolge der Bereiche in Übersicht und Menü: kleinere Zahlen zuerst, Bereiche ohne Zahl folgen alphabetisch. Der Satz unter einem Bereich ist seine Beschreibung."
+
+#: functions/tools/settings.php
+msgid "No tools yet."
+msgstr "Noch keine Tools."
+
+#: functions/tools/settings.php
+msgid "Order of %s"
+msgstr "Reihenfolge von %s"
+
+#: functions/tools/settings.php
+msgid "No description"
+msgstr "Keine Beschreibung"
+
+#: functions/tools/settings.php
+msgid "Edit area"
+msgstr "Bereich bearbeiten"
+
+#: functions/tools/settings.php
+msgid "Maintained on another site of the network."
+msgstr "Wird auf einer anderen Seite des Netzwerks gepflegt."

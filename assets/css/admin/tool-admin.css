@@ -1,0 +1,360 @@
+/* Admin-Oberflaeche des Inhaltstyps "Tool": Angaben am Tool, Liste, Einstellungen, Umzug */
+
+.djs-tool-icon {
+    display: inline-block;
+    width: 1em;
+    overflow: hidden;
+    font-family: "Material Icons";
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "liga";
+}
+
+/* ---- Angaben am Tool ------------------------------------------------- */
+/* Die Box steht in der Seitenleiste des Editors: alles untereinander */
+/* minmax(0, ...) und min-width: 0, damit kein Feld die schmale Seitenleiste aufdrueckt */
+.djs-tool-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 4px 0;
+}
+
+.djs-tool-fields__main,
+.djs-tool-fields__side,
+.djs-tool-field {
+    min-width: 0;
+}
+
+.djs-tool-fields input[type="text"],
+.djs-tool-fields input[type="url"] {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.djs-tool-field {
+    margin: 0 0 20px;
+    padding: 0;
+    border: 0;
+}
+
+.djs-tool-field legend,
+.djs-tool-field > label {
+    display: block;
+    margin-bottom: 6px;
+    padding: 0;
+    font-weight: 600;
+}
+
+.djs-tool-field .description {
+    margin: 6px 0 0;
+}
+
+.djs-tool-check {
+    font-weight: 400 !important;
+}
+
+.djs-tool-segment {
+    display: flex;
+    border: 1px solid #8c8f94;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.djs-tool-segment label {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+}
+
+.djs-tool-segment input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.djs-tool-segment label > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 6px 8px;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+
+.djs-tool-segment label + label > span {
+    border-left: 1px solid #8c8f94;
+}
+
+.djs-tool-segment input:checked + span {
+    background: #2271b1;
+    color: #fff;
+}
+
+.djs-tool-segment input:focus-visible + span {
+    outline: 2px solid #2271b1;
+    outline-offset: -4px;
+}
+
+.djs-tool-segment .djs-tool-icon {
+    font-size: 20px;
+}
+
+.djs-tool-iconrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.djs-tool-iconrow input[type="text"] {
+    flex: 1 1 0;
+    width: 0;
+}
+
+.djs-tool-iconrow .djs-tool-icon--current,
+.djs-tool-iconrow .button {
+    flex: none;
+}
+
+.djs-tool-iconpicker summary {
+    cursor: pointer;
+    color: #2271b1;
+}
+
+.djs-tool-iconpicker[open] summary {
+    margin-bottom: 8px;
+}
+
+.djs-tool-icon--current {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e5f0fa;
+    color: #135e96;
+}
+
+.djs-tool-icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+    gap: 4px;
+    max-height: 200px;
+    padding: 2px;
+    overflow-y: auto;
+}
+
+.djs-tool-icons__item {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1px solid #dcdcde;
+    border-radius: 4px;
+    background: #fff;
+    color: #3c434a;
+    cursor: pointer;
+}
+
+.djs-tool-icons__item:hover,
+.djs-tool-icons__item:focus-visible {
+    border-color: #2271b1;
+    color: #2271b1;
+    outline: none;
+}
+
+.djs-tool-icons__item.is-active {
+    border-color: #2271b1;
+    background: #2271b1;
+    color: #fff;
+}
+
+.djs-tool-fields__label {
+    margin: 0 0 6px;
+    font-weight: 600;
+}
+
+.djs-tool-preview {
+    overflow: hidden;
+    border: 1px solid #c3c4c7;
+    border-radius: 10px;
+    background: #2c3038;
+    color: #f0f0f1;
+}
+
+.djs-tool-preview__media {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, #2271b1, #135e96);
+    color: #fff;
+}
+
+.djs-tool-preview__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.djs-tool-preview__media .djs-tool-icon {
+    font-size: 56px;
+}
+
+.djs-tool-preview__body {
+    display: grid;
+    gap: 4px;
+    padding: 12px 14px 14px;
+}
+
+.djs-tool-preview__body strong {
+    font-size: 15px;
+}
+
+.djs-tool-preview__body span {
+    font-size: 13px;
+    opacity: 0.85;
+}
+
+.djs-tool-preview__body span:empty {
+    display: none;
+}
+
+/* ---- Liste ----------------------------------------------------------- */
+.column-djs_tool_icon {
+    width: 36px;
+}
+
+.column-djs_tool_kind {
+    width: 8em;
+}
+
+.column-djs_tool_in_menu,
+.column-djs_tool_order {
+    width: 7em;
+}
+
+.djs-tool-icon--list {
+    color: #2271b1;
+}
+
+.djs-tool-toggle {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid #8c8f94;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.djs-tool-toggle::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #8c8f94;
+    transition: transform 0.15s, background-color 0.15s;
+}
+
+.djs-tool-toggle[aria-checked="true"] {
+    border-color: #2271b1;
+    background: #2271b1;
+}
+
+.djs-tool-toggle[aria-checked="true"]::after {
+    background: #fff;
+    transform: translateX(16px);
+}
+
+.djs-tool-toggle:focus-visible {
+    outline: 2px solid #2271b1;
+    outline-offset: 2px;
+}
+
+.djs-tool-toggle[aria-busy="true"] {
+    opacity: 0.5;
+    cursor: progress;
+}
+
+.djs-tool-filter-menu {
+    display: inline-block;
+    margin: 0 8px 0 2px;
+    line-height: 30px;
+}
+
+/* ---- Einstellungen und Umzug ------------------------------------------ */
+.djs-tool-admin h2 {
+    margin-top: 2em;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #c3c4c7;
+}
+
+.djs-tool-admin .form-table code {
+    font-size: 13px;
+}
+
+.djs-tool-areas {
+    max-width: 1000px;
+}
+
+.djs-tool-areas__order {
+    width: 6em;
+}
+
+.djs-tool-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.djs-tool-status__item {
+    min-width: 160px;
+    padding: 12px 16px;
+    border: 1px solid #c3c4c7;
+    border-left: 4px solid #2271b1;
+    background: #fff;
+}
+
+.djs-tool-status__item strong {
+    display: block;
+    font-size: 22px;
+    line-height: 1.2;
+}
+
+.djs-tool-migration td input[type="text"] {
+    width: 100%;
+}
+
+.djs-tool-migration .is-flagged td {
+    background: #fcf9e8;
+}
+
+.djs-tool-migration__bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.djs-tool-migration__bar .submit {
+    margin: 0;
+    padding: 0;
+}
