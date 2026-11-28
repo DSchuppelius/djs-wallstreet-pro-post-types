@@ -17,7 +17,7 @@ class Plugin_Tools_Customizer extends Plugin_Customizer {
             "priority" => 255,
             "capability" => "edit_theme_options",
             "title" => esc_html__("Toolbox settings", DJS_POSTTYPE_PLUGIN),
-            "description" => esc_html__("Overview, homepage section and menu of the tools.", DJS_POSTTYPE_PLUGIN),
+            "description" => esc_html__("Overview, homepage section and menu of the tools. The text below each area in the overview is the description of the area (Toolbox > Areas).", DJS_POSTTYPE_PLUGIN),
         ]);
     }
 
@@ -27,6 +27,8 @@ class Plugin_Tools_Customizer extends Plugin_Customizer {
             "tool_home_description" => [esc_html__("Homepage: description", DJS_POSTTYPE_PLUGIN), esc_html__("Calculators and reference tables for everyday work.", DJS_POSTTYPE_PLUGIN)],
             "tool_archive_title" => [esc_html__("Overview: title of the toolbox", DJS_POSTTYPE_PLUGIN), esc_html__("Toolbox", DJS_POSTTYPE_PLUGIN)],
             "tool_data_title" => [esc_html__("Overview: title of the databox", DJS_POSTTYPE_PLUGIN), esc_html__("Databox", DJS_POSTTYPE_PLUGIN)],
+            "tool_archive_intro" => [esc_html__("Overview: introduction of the toolbox", DJS_POSTTYPE_PLUGIN), esc_html__("All calculators, generators and checkers at a glance, sorted by topic.", DJS_POSTTYPE_PLUGIN)],
+            "tool_data_intro" => [esc_html__("Overview: introduction of the databox", DJS_POSTTYPE_PLUGIN), esc_html__("Reference tables at a glance, sorted by topic.", DJS_POSTTYPE_PLUGIN)],
         ];
 
         // Katalog: nur diese Seite oder das ganze Netzwerk

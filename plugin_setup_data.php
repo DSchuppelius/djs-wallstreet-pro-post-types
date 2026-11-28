@@ -166,6 +166,8 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "tool_home_count" => 8,
             "tool_archive_title" => "Toolbox",
             "tool_data_title" => "Databox",
+            "tool_archive_intro" => "All calculators, generators and checkers at a glance, sorted by topic.",
+            "tool_data_intro" => "Reference tables at a glance, sorted by topic.",
             "tool_menu_per_area" => 6,
 
             // Testimonial Settings
@@ -234,6 +236,8 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "tool_home_description" => __("Calculators and reference tables for everyday work.", DJS_POSTTYPE_PLUGIN),
             "tool_archive_title" => __("Toolbox", DJS_POSTTYPE_PLUGIN),
             "tool_data_title" => __("Databox", DJS_POSTTYPE_PLUGIN),
+            "tool_archive_intro" => __("All calculators, generators and checkers at a glance, sorted by topic.", DJS_POSTTYPE_PLUGIN),
+            "tool_data_intro" => __("Reference tables at a glance, sorted by topic.", DJS_POSTTYPE_PLUGIN),
         ];
     }
 }

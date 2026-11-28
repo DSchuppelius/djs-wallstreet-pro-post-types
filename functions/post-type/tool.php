@@ -159,6 +159,23 @@ function djs_tool_request_fallback(array $vars): array {
 }
 add_filter("request", "djs_tool_request_fallback");
 
+// Eine Uebersicht ohne Eintraege gibt es nicht: Hat der Katalog dieser Seite keine Rechner
+// (bzw. keine Tabellen), antwortet /toolbox/ (bzw. /datenbox/) mit 404 statt mit einer
+// leeren Seite - wie vor Einfuehrung des Inhaltstyps.
+add_action("wp", function (): void {
+    if (is_admin() || !is_post_type_archive(TOOL_POST_TYPE) || !function_exists("djs_tools_catalog")) {
+        return;
+    }
+    $kind = get_query_var(DJS_TOOL_KIND_VAR) === DJS_TOOL_KIND_DATA ? DJS_TOOL_KIND_DATA : DJS_TOOL_KIND_TOOL;
+    if (djs_tools_of_kind(djs_tools_catalog(), $kind)) {
+        return;
+    }
+    global $wp_query;
+    $wp_query->set_404();
+    status_header(404);
+    nocache_headers();
+});
+
 // Die Uebersicht rendert aus dem Katalog, nicht aus der Hauptabfrage.
 add_action("pre_get_posts", function (WP_Query $query): void {
     if (is_admin() || !$query->is_main_query()) {
