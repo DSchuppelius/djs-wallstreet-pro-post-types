@@ -155,6 +155,18 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "client_slug" => "client",
             "partner_slug" => "partner",
             "testimonial_slug" => "testimonial",
+            "tool_slug" => "toolbox",
+            "tool_area_slug" => "toolbox-bereich",
+            "tool_data_slug" => "datenbox",
+
+            // Tools
+            "tool_catalog_scope" => "own",
+            "tool_home_title" => "My Toolbox",
+            "tool_home_description" => "Calculators and reference tables for everyday work.",
+            "tool_home_count" => 8,
+            "tool_archive_title" => "Toolbox",
+            "tool_data_title" => "Databox",
+            "tool_menu_per_area" => 6,
 
             // Testimonial Settings
             "testimonial_slide_type" => "scroll",
@@ -216,6 +228,12 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "head_one_team" => __("Meet our", DJS_POSTTYPE_PLUGIN),
             "head_two_team" => __("Great team", DJS_POSTTYPE_PLUGIN),
             "related_project_heading" => __("Related projects", DJS_POSTTYPE_PLUGIN),
+
+            // Tools
+            "tool_home_title" => __("My Toolbox", DJS_POSTTYPE_PLUGIN),
+            "tool_home_description" => __("Calculators and reference tables for everyday work.", DJS_POSTTYPE_PLUGIN),
+            "tool_archive_title" => __("Toolbox", DJS_POSTTYPE_PLUGIN),
+            "tool_data_title" => __("Databox", DJS_POSTTYPE_PLUGIN),
         ];
     }
 }

@@ -28,6 +28,11 @@ if (defined('DJS_CORE_PLUGIN_CLASSES_PATH') && file_exists(DJS_CORE_PLUGIN_CLASS
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "post-type/custom-post-types.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "taxonomies/taxonomies.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "meta-box/post-meta.php");
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "meta-box/tool-meta.php");
+
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/catalog.php");
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/redirects.php");
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/migration.php");
 
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "customizer/plugin_customizer.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "customizer/customizer-controls.php");
@@ -42,6 +47,7 @@ if (defined('DJS_CORE_PLUGIN_CLASSES_PATH') && file_exists(DJS_CORE_PLUGIN_CLASS
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "customizer/childs/customizer-project.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "customizer/childs/customizer-service.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "customizer/childs/customizer-testimonial.php");
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "customizer/childs/customizer-tools.php");
 
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "customizer/childs/customizer-post-type-slugs.php");
 

@@ -916,3 +916,343 @@ msgstr ""
 #. Author URI of the plugin/theme
 msgid "https://schuppelius.org"
 msgstr ""
+
+#: functions/post-type/tool.php
+msgid "Calculator"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "Table"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "Tools"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "Tool"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "Toolbox"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "Add New Tool"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "Edit Tool"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "New Tool"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "All Tools"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "View Tool"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "Search Tools"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "No Tools found"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "No Tools found in Trash"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "Tool Areas"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "Tool Area"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "Areas"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "All Areas"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "Edit Area"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "Add New Area"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "Parent Area"
+msgstr ""
+
+#: functions/post-type/tool.php
+msgid "Search Areas"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Tool Details"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Kind"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Show in menu"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "The position follows the field \"Order\" in the post attributes."
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Name of a Material Icon, e.g. calculate, table_chart, lan."
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "External address"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Optional. If set, the entry links there instead of to its own page."
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "In menu"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Order"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Yes"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "All kinds"
+msgstr ""
+
+#: functions/tools/catalog.php
+msgid "Other"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Toolbox migration"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "A tool with this name already exists."
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Only embeds another page - better a redirect than a tool."
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Status: %s"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "No area found - please fill in."
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Not a page."
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Database error."
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Not a migrated tool."
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Done. Entries changed: %d"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Tools in the index of this site: %1$d. Catalog shows: %2$s."
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "all sites of the network"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "this site only"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Index built: %s."
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Rebuild index"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "1. Where are the tool pages?"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Paths of the parent pages, separated by commas. All pages below them without child pages are offered for migration."
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Save and search"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "2. Dry run"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "No pages found below these paths."
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Nothing is changed until you press the button. Content and ID of each page stay as they are; only the type, the parent and the area are set. Area as \"Area > Sub-area\"."
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Page"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Old address → new address"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Area"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Notes"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Convert selected pages to tools"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "3. Already migrated"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Nothing migrated on this site yet."
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Turn selected tools back into pages"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "4. Further redirects"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Old addresses of migrated tools are redirected automatically. Here you can add more, e.g. for former overview pages. One per line: old/path => https://target"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Save redirects"
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Toolbox settings"
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Overview, homepage section and menu of the tools."
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Homepage: title"
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "My Toolbox"
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Homepage: description"
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Calculators and reference tables for everyday work."
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Overview: title of the toolbox"
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Overview: title of the databox"
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Databox"
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Which tools does this site show?"
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "\"All sites\" only has an effect in a multisite network."
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Only the tools of this site"
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "The tools of all sites of the network"
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Homepage: number of tools"
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Tools marked \"Show in menu\" come first."
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Menu: maximum number of tools per area"
+msgstr ""
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Give a menu item the CSS class djs-toolbox-menu or djs-databox-menu; its dropdown is then filled automatically."
+msgstr ""
+
+#: functions/customizer/childs/customizer-post-type-slugs.php
+msgid "Toolbox slug"
+msgstr ""
+
+#: functions/customizer/childs/customizer-post-type-slugs.php
+msgid "Tool area slug"
+msgstr ""
+
+#: functions/customizer/childs/customizer-post-type-slugs.php
+msgid "Databox slug"
+msgstr ""
