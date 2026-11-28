@@ -19,6 +19,8 @@
 const DJS_TOOLS_INDEX_PREFIX = "djs_tools_index_";
 const DJS_TOOLS_NETWORK_CACHE = "djs_tools_catalog_network";
 const DJS_TOOLS_NO_AREA = "sonstige";
+// Aendert sich der Aufbau der Eintraege, wird der Index jeder Seite beim naechsten Zugriff neu gebaut.
+const DJS_TOOLS_INDEX_VERSION = 2;
 
 function djs_tools_index_key(?int $blog_id = null): string {
     return DJS_TOOLS_INDEX_PREFIX . ($blog_id ?? get_current_blog_id());
@@ -37,10 +39,10 @@ function djs_tools_area_path(int $post_id): array {
         foreach (array_reverse(get_ancestors($term->term_id, TOOL_TAXONOMY, "taxonomy")) as $ancestor_id) {
             $ancestor = get_term($ancestor_id, TOOL_TAXONOMY);
             if ($ancestor instanceof WP_Term) {
-                $path[] = ["slug" => $ancestor->slug, "name" => $ancestor->name];
+                $path[] = ["slug" => $ancestor->slug, "name" => $ancestor->name, "desc" => trim(wp_strip_all_tags($ancestor->description))];
             }
         }
-        $path[] = ["slug" => $term->slug, "name" => $term->name];
+        $path[] = ["slug" => $term->slug, "name" => $term->name, "desc" => trim(wp_strip_all_tags($term->description))];
         if (count($path) > count($best) || (count($path) === count($best) && strcmp($term->name, end($best)["name"]) < 0)) {
             $best = $path;
         }
@@ -86,7 +88,7 @@ function djs_tools_build_site_index(): array {
 
 function djs_tools_rebuild_site_index(): array {
     $tools = djs_tools_build_site_index();
-    update_site_option(djs_tools_index_key(), ["built" => time(), "tools" => $tools]);
+    update_site_option(djs_tools_index_key(), ["built" => time(), "v" => DJS_TOOLS_INDEX_VERSION, "tools" => $tools]);
     delete_site_transient(DJS_TOOLS_NETWORK_CACHE);
     return $tools;
 }
@@ -131,7 +133,8 @@ add_action("deleted_post_meta", "djs_tools_meta_changed", 10, 3);
 // Die Eintraege der aktuellen Seite. Fehlt der Index noch, wird er einmal gebaut.
 function djs_tools_site_index(): array {
     $index = get_site_option(djs_tools_index_key());
-    if (is_array($index) && isset($index["tools"]) && is_array($index["tools"])) {
+    $current = is_array($index) && isset($index["tools"]) && is_array($index["tools"]);
+    if ($current && ((int) ($index["v"] ?? 1) === DJS_TOOLS_INDEX_VERSION || !did_action("init"))) {
         return $index["tools"];
     }
     // Vor init ist der Inhaltstyp noch nicht registriert - dann nichts schreiben.
@@ -188,7 +191,8 @@ function djs_tools_of_kind(array $tools, string $kind): array {
 
 // Gruppiert nach oberstem Bereich. Bereiche verschiedener Seiten gelten als derselbe,
 // wenn ihr Slug gleich ist; den Namen gibt die Hauptseite vor, sonst der erste Fund.
-// Rueckgabe: [slug => ["slug", "name", "tools" => [...], "subs" => [slug => name]]]
+// Die Beschreibung des Bereichs kommt ebenfalls von der Hauptseite, sonst vom ersten Fund.
+// Rueckgabe: [slug => ["slug", "name", "desc", "tools" => [...], "subs" => [slug => name]]]
 function djs_tools_by_area(array $tools): array {
     $main_blog = is_multisite() ? (int) get_main_site_id() : get_current_blog_id();
     $areas = [];
@@ -196,10 +200,14 @@ function djs_tools_by_area(array $tools): array {
         $area = $tool["area"] ?? null;
         $slug = is_array($area) ? (string) $area["slug"] : DJS_TOOLS_NO_AREA;
         $name = is_array($area) ? (string) $area["name"] : __("Other", DJS_POSTTYPE_PLUGIN);
+        $desc = is_array($area) ? (string) ($area["desc"] ?? "") : "";
         if (!isset($areas[$slug])) {
-            $areas[$slug] = ["slug" => $slug, "name" => $name, "tools" => [], "subs" => []];
+            $areas[$slug] = ["slug" => $slug, "name" => $name, "desc" => $desc, "tools" => [], "subs" => []];
         } elseif ((int) $tool["blog_id"] === $main_blog) {
             $areas[$slug]["name"] = $name;
+            $areas[$slug]["desc"] = $desc !== "" ? $desc : $areas[$slug]["desc"];
+        } elseif ($areas[$slug]["desc"] === "") {
+            $areas[$slug]["desc"] = $desc;
         }
         $areas[$slug]["tools"][] = $tool;
         if (is_array($tool["sub"] ?? null)) {

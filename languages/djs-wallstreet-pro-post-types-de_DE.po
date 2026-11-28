@@ -1277,3 +1277,23 @@ msgstr "Slug der Tool-Bereiche"
 #: functions/customizer/childs/customizer-post-type-slugs.php
 msgid "Databox slug"
 msgstr "Databox-Slug"
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Overview, homepage section and menu of the tools. The text below each area in the overview is the description of the area (Toolbox > Areas)."
+msgstr "Übersicht, Startseiten-Abschnitt und Menü der Tools. Der Text unter jedem Bereich der Übersicht ist die Beschreibung des Bereichs (Toolbox > Bereiche)."
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Overview: introduction of the toolbox"
+msgstr "Übersicht: Einleitung der Toolbox"
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "All calculators, generators and checkers at a glance, sorted by topic."
+msgstr "Alle Rechner, Generatoren und Prüfwerkzeuge auf einen Blick, nach Themen sortiert."
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Overview: introduction of the databox"
+msgstr "Übersicht: Einleitung der Databox"
+
+#: functions/customizer/childs/customizer-tools.php
+msgid "Reference tables at a glance, sorted by topic."
+msgstr "Nachschlagetabellen auf einen Blick, nach Themen sortiert."

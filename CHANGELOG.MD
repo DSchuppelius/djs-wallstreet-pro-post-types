@@ -1,5 +1,12 @@
 ### Versionhistory
 
+#### Version 1.2.1:
+
+    1. Tool catalog: the description of an area is part of the catalog (shown below the area
+       in the overview); the index of every site is rebuilt on its next request
+    2. New settings for the introduction of the toolbox and databox overview
+    3. An overview without entries answers with 404 again instead of an empty page
+
 #### Version 1.2.0:
 
     1. New content type "Tool" for calculators and reference tables (Toolbox / Databox)
