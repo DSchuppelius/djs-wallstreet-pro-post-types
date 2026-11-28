@@ -73,7 +73,7 @@ function djs_tool_register(): void {
         "show_in_nav_menus" => true,
         "menu_position" => 20,
         "menu_icon" => "dashicons-calculator",
-        "supports" => ["title", "editor", "excerpt", "thumbnail", "revisions", "page-attributes"],
+        "supports" => ["title", "editor", "excerpt", "thumbnail", "revisions", "page-attributes", "comments"],
         // with_front = false: die Adressen sollen /toolbox/<name>/ bleiben, auch wenn die
         // Permalink-Struktur der Beitraege einen festen Vorsatz hat.
         "rewrite" => ["slug" => $slug, "with_front" => false],
@@ -206,6 +206,22 @@ add_action("template_redirect", function (): void {
         exit;
     }
 });
+
+// Kommentare: Tools sind oft alt (viele waren schon Jahre vorher Seiten). Das automatische
+// Schliessen nach x Tagen gilt fuer sie nie; mit der Einstellung "Kommentare bei allen Tools
+// oeffnen" sind sie auch dann offen, wenn sie am einzelnen Tool geschlossen sind.
+add_filter("close_comments_for_post_types", function ($types) {
+    return array_values(array_diff((array) $types, [TOOL_POST_TYPE]));
+});
+
+function djs_tool_comments_forced_open($open, $post_id) {
+    if (!$open && get_post_type($post_id) === TOOL_POST_TYPE && djs_tool_setting("tool_comments_open", false)) {
+        return true;
+    }
+    return $open;
+}
+add_filter("comments_open", "djs_tool_comments_forced_open", 20, 2);
+add_filter("pings_open", static fn($open, $post_id) => get_post_type($post_id) === TOOL_POST_TYPE ? false : $open, 20, 2);
 
 add_filter("jetpack_sitemap_post_types", function ($types) {
     $types = (array) $types;

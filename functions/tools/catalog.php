@@ -20,7 +20,9 @@ const DJS_TOOLS_INDEX_PREFIX = "djs_tools_index_";
 const DJS_TOOLS_NETWORK_CACHE = "djs_tools_catalog_network";
 const DJS_TOOLS_NO_AREA = "sonstige";
 // Aendert sich der Aufbau der Eintraege, wird der Index jeder Seite beim naechsten Zugriff neu gebaut.
-const DJS_TOOLS_INDEX_VERSION = 2;
+const DJS_TOOLS_INDEX_VERSION = 3;
+// Reihenfolge der Bereiche in Uebersicht und Menue: [slug => Zahl], je Seite einstellbar.
+const DJS_TOOLS_AREA_ORDER_OPTION = "djs_tool_area_order";
 
 function djs_tools_index_key(?int $blog_id = null): string {
     return DJS_TOOLS_INDEX_PREFIX . ($blog_id ?? get_current_blog_id());
@@ -77,6 +79,7 @@ function djs_tools_build_site_index(): array {
             "url" => get_permalink($post),
             "kind" => djs_tool_kind($post->ID),
             "icon" => (string) get_post_meta($post->ID, "_djs_tool_icon", true),
+            "image" => (string) get_the_post_thumbnail_url($post, "medium_large"),
             "in_menu" => (bool) get_post_meta($post->ID, "_djs_tool_in_menu", true),
             "order" => (int) $post->menu_order,
             "area" => $path[0] ?? null,
@@ -214,10 +217,11 @@ function djs_tools_by_area(array $tools): array {
             $areas[$slug]["subs"][(string) $tool["sub"]["slug"]] ??= (string) $tool["sub"]["name"];
         }
     }
-    uasort($areas, static function (array $a, array $b): int {
-        // "Sonstige" steht immer am Ende.
-        return [$a["slug"] === DJS_TOOLS_NO_AREA, mb_strtolower($a["name"])] <=> [$b["slug"] === DJS_TOOLS_NO_AREA, mb_strtolower($b["name"])];
-    });
+    // Erst die auf dieser Seite festgelegte Reihenfolge, dann alphabetisch; "Sonstige" immer am Ende.
+    $order = get_option(DJS_TOOLS_AREA_ORDER_OPTION, []);
+    $order = is_array($order) ? $order : [];
+    $rank = static fn(array $area): array => [$area["slug"] === DJS_TOOLS_NO_AREA, (int) ($order[$area["slug"]] ?? 1000), mb_strtolower($area["name"])];
+    uasort($areas, static fn(array $a, array $b): int => $rank($a) <=> $rank($b));
     return $areas;
 }
 

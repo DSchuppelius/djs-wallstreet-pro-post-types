@@ -169,6 +169,8 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "tool_archive_intro" => "All calculators, generators and checkers at a glance, sorted by topic.",
             "tool_data_intro" => "Reference tables at a glance, sorted by topic.",
             "tool_menu_per_area" => 6,
+            "tool_show_meta" => false,
+            "tool_comments_open" => false,
 
             // Testimonial Settings
             "testimonial_slide_type" => "scroll",

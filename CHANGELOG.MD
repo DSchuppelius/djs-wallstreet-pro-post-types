@@ -1,5 +1,22 @@
 ### Versionhistory
 
+#### Version 1.3.0:
+
+    1. Tools: reworked admin
+       1. Tool details in the editor sidebar: kind as a switch, icon picker with preview,
+          preview of the card
+       2. List of tools: "Show in menu" as a switch per row, kind and menu flag in Quick Edit,
+          filters for kind, area and "in menu only", columns for icon and address
+       3. Toolbox > Settings replaces the section in the Customizer: catalog, overview, single
+          tool, home page section, menu, addresses and the order of the areas
+       4. Tools > Toolbox migration with tabs, status tiles, area suggestions, select all,
+          a counter of the selection and a confirmation before converting
+    2. Comments for tools: the content type supports comments; new setting "Open comments on all
+       tools" (regardless of age and of the setting at the single tool); tools are never closed
+       automatically by age
+    3. Catalog: featured image of a tool, order of the areas adjustable per site
+    4. New setting: show author and date below a tool (off by default)
+
 #### Version 1.2.1:
 
     1. Tool catalog: the description of an area is part of the catalog (shown below the area

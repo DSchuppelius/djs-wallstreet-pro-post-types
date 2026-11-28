@@ -1276,3 +1276,243 @@ msgstr ""
 #: functions/customizer/childs/customizer-tools.php
 msgid "Reference tables at a glance, sorted by topic."
 msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Title of the tool"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Convert the %d selected pages to tools?"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Turn the %d selected tools back into pages?"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "%d selected"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Calculators appear in the toolbox, tables in the databox."
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Marked tools appear in the dropdown of the menu and first in the homepage section. The position follows the field \"Order\" in the post attributes."
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Default"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Choose an icon"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Pick one or type the name of any other Material Icon (%s). Without an icon the default of the kind is used."
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Only for entries without a page of their own: the entry then links there and its content is not shown."
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Preview of the card"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "The text is the excerpt, the picture the featured image. Without a featured image the icon is shown."
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Address"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Filter by kind"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "In menu only"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Migrate pages"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Already migrated"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Redirects"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Turns the former tool pages of this site into tools. Content and ID of each page stay as they are; old addresses are redirected."
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "tools of this site in the catalog"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "pages that can be migrated"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "pages already migrated"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Network"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "This site"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "shown in the catalog"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Sections"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Where are the tool pages?"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Dry run"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Nothing is changed until you press the button. Rows with a note are highlighted and not preselected - check them before you tick them."
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Select all"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Area (\"Area > Sub-area\")"
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "Turning a tool back restores type, parent page, template and menu entries exactly as they were."
+msgstr ""
+
+#: functions/tools/migration.php
+msgid "A redirect only takes effect when the old address no longer exists as a page - move the old page to the trash first."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Settings"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Overview"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Title of the toolbox"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Introduction of the toolbox"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Shown above the search field."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Title of the databox"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Introduction of the databox"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Single tool"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Show author and date below the tool"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Open comments on all tools"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Regardless of the age of a tool and of the setting \"Allow comments\" at the single tool. Without this, comments follow the setting at each tool (editor: Discussion; list: Quick Edit)."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Homepage section"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Number of tools"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Tools marked \"Show in menu\" come first. Enable the section \"tools\" in the Customizer (Theme layout manager)."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Menu"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Maximum number of tools per area"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Addresses"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Changing an address changes the links of all tools of this site."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Settings saved."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Catalog"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "The catalog currently contains %1$d entries, %2$d of them from this site."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Order of the areas in the overview and in the menu: smaller numbers first, areas without a number follow alphabetically. The sentence below an area is its description."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "No tools yet."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Order of %s"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "No description"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Edit area"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Maintained on another site of the network."
+msgstr ""

@@ -124,45 +124,6 @@ class Plugin_Post_Type_Slugs_Customizer extends Plugin_Customizer {
             "type" => "text",
         ]);
     
-        // Toolbox slug
-        $wp_customize->add_setting($this->theme_options_name . "[tool_slug]", [
-            "default" => "toolbox",
-            "sanitize_callback" => "sanitize_title",
-            "type" => "option",
-        ]);
-
-        $wp_customize->add_control($this->theme_options_name . "[tool_slug]", [
-            "label" => esc_html__("Toolbox slug", DJS_POSTTYPE_PLUGIN),
-            "section" => "slugs_section",
-            "type" => "text",
-        ]);
-
-        // Tool area slug
-        $wp_customize->add_setting($this->theme_options_name . "[tool_area_slug]", [
-            "default" => "toolbox-bereich",
-            "sanitize_callback" => "sanitize_title",
-            "type" => "option",
-        ]);
-
-        $wp_customize->add_control($this->theme_options_name . "[tool_area_slug]", [
-            "label" => esc_html__("Tool area slug", DJS_POSTTYPE_PLUGIN),
-            "section" => "slugs_section",
-            "type" => "text",
-        ]);
-
-        // Databox slug
-        $wp_customize->add_setting($this->theme_options_name . "[tool_data_slug]", [
-            "default" => "datenbox",
-            "sanitize_callback" => "sanitize_title",
-            "type" => "option",
-        ]);
-
-        $wp_customize->add_control($this->theme_options_name . "[tool_data_slug]", [
-            "label" => esc_html__("Databox slug", DJS_POSTTYPE_PLUGIN),
-            "section" => "slugs_section",
-            "type" => "text",
-        ]);
-
         $wp_customize->add_setting($this->theme_options_name . "[wallstreet_slug_setting]", [
             "default" => false,
             "capability" => "edit_theme_options",
