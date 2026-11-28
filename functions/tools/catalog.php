@@ -1,0 +1,261 @@
+<?php
+/*
+ * Created on   : Sat Nov 28 2026
+ * Author       : Daniel Jörg Schuppelius
+ * Author Uri   : https://schuppelius.org
+ * Filename     : catalog.php
+ * License      : GNU General Public License v3 or later
+ * License Uri  : http://www.gnu.org/licenses/gpl.html
+ */
+
+// Katalog der Tools - auf Wunsch ueber alle Seiten des Netzwerks.
+//
+// Push-Prinzip: Jede Seite schreibt ihre eigenen Eintraege fertig aufgeloest (Titel,
+// Adresse, Bereich ...) in eine Netzwerk-Option. Gelesen werden nur diese Optionen,
+// es gibt kein switch_to_blog() - get_permalink() liefert fuer eigene Inhaltstypen
+// in einem gewechselten Blog nicht verlaesslich die richtige Adresse.
+// Auf einer Einzelseite fallen die *_site_option-Funktionen auf normale Optionen zurueck.
+
+const DJS_TOOLS_INDEX_PREFIX = "djs_tools_index_";
+const DJS_TOOLS_NETWORK_CACHE = "djs_tools_catalog_network";
+const DJS_TOOLS_NO_AREA = "sonstige";
+
+function djs_tools_index_key(?int $blog_id = null): string {
+    return DJS_TOOLS_INDEX_PREFIX . ($blog_id ?? get_current_blog_id());
+}
+
+// Bereich eines Tools als Kette von der obersten Ebene bis zum zugewiesenen Begriff.
+function djs_tools_area_path(int $post_id): array {
+    $terms = get_the_terms($post_id, TOOL_TAXONOMY);
+    if (!is_array($terms) || !$terms) {
+        return [];
+    }
+    // Der am tiefsten liegende Begriff gewinnt, bei Gleichstand der mit dem kleineren Namen.
+    $best = [];
+    foreach ($terms as $term) {
+        $path = [];
+        foreach (array_reverse(get_ancestors($term->term_id, TOOL_TAXONOMY, "taxonomy")) as $ancestor_id) {
+            $ancestor = get_term($ancestor_id, TOOL_TAXONOMY);
+            if ($ancestor instanceof WP_Term) {
+                $path[] = ["slug" => $ancestor->slug, "name" => $ancestor->name];
+            }
+        }
+        $path[] = ["slug" => $term->slug, "name" => $term->name];
+        if (count($path) > count($best) || (count($path) === count($best) && strcmp($term->name, end($best)["name"]) < 0)) {
+            $best = $path;
+        }
+    }
+    return $best;
+}
+
+function djs_tools_build_site_index(): array {
+    $posts = get_posts([
+        "post_type" => TOOL_POST_TYPE,
+        "post_status" => "publish",
+        "posts_per_page" => -1,
+        "orderby" => ["menu_order" => "ASC", "title" => "ASC"],
+        "no_found_rows" => true,
+        "suppress_filters" => true,
+    ]);
+
+    $blog_id = get_current_blog_id();
+    $site = wp_specialchars_decode(get_bloginfo("name"), ENT_QUOTES);
+    $tools = [];
+    foreach ($posts as $post) {
+        $text = $post->post_excerpt !== ""
+            ? $post->post_excerpt
+            : wp_trim_words(wp_strip_all_tags(strip_shortcodes($post->post_content), true), 22, " …");
+        $path = djs_tools_area_path($post->ID);
+        $tools[] = [
+            "id" => $post->ID,
+            "blog_id" => $blog_id,
+            "site" => $site,
+            "title" => wp_strip_all_tags(get_the_title($post)),
+            "text" => wp_strip_all_tags($text),
+            "url" => get_permalink($post),
+            "kind" => djs_tool_kind($post->ID),
+            "icon" => (string) get_post_meta($post->ID, "_djs_tool_icon", true),
+            "in_menu" => (bool) get_post_meta($post->ID, "_djs_tool_in_menu", true),
+            "order" => (int) $post->menu_order,
+            "area" => $path[0] ?? null,
+            "sub" => count($path) > 1 ? end($path) : null,
+        ];
+    }
+    return $tools;
+}
+
+function djs_tools_rebuild_site_index(): array {
+    $tools = djs_tools_build_site_index();
+    update_site_option(djs_tools_index_key(), ["built" => time(), "tools" => $tools]);
+    delete_site_transient(DJS_TOOLS_NETWORK_CACHE);
+    return $tools;
+}
+
+// Ein Rebuild pro Request, am Ende - dann sind Begriffe und Meta-Felder gespeichert,
+// egal ob sie ueber den Block-Editor (REST) oder die klassische Maske kommen.
+function djs_tools_schedule_rebuild(): void {
+    static $scheduled = false;
+    if ($scheduled) {
+        return;
+    }
+    $scheduled = true;
+    add_action("shutdown", "djs_tools_rebuild_site_index", 5);
+}
+
+add_action("save_post_" . TOOL_POST_TYPE, "djs_tools_schedule_rebuild");
+add_action("edited_" . TOOL_TAXONOMY, "djs_tools_schedule_rebuild");
+add_action("delete_" . TOOL_TAXONOMY, "djs_tools_schedule_rebuild");
+add_action("update_option_blogname", "djs_tools_schedule_rebuild");
+
+add_action("before_delete_post", function (int $post_id): void {
+    if (get_post_type($post_id) === TOOL_POST_TYPE) {
+        djs_tools_schedule_rebuild();
+    }
+});
+
+add_action("set_object_terms", function ($object_id, $terms, $tt_ids, string $taxonomy): void {
+    if ($taxonomy === TOOL_TAXONOMY) {
+        djs_tools_schedule_rebuild();
+    }
+}, 10, 4);
+
+function djs_tools_meta_changed($meta_id, $object_id, $meta_key): void {
+    if (is_string($meta_key) && str_starts_with($meta_key, "_djs_tool_")) {
+        djs_tools_schedule_rebuild();
+    }
+}
+add_action("added_post_meta", "djs_tools_meta_changed", 10, 3);
+add_action("updated_post_meta", "djs_tools_meta_changed", 10, 3);
+add_action("deleted_post_meta", "djs_tools_meta_changed", 10, 3);
+
+// Die Eintraege der aktuellen Seite. Fehlt der Index noch, wird er einmal gebaut.
+function djs_tools_site_index(): array {
+    $index = get_site_option(djs_tools_index_key());
+    if (is_array($index) && isset($index["tools"]) && is_array($index["tools"])) {
+        return $index["tools"];
+    }
+    // Vor init ist der Inhaltstyp noch nicht registriert - dann nichts schreiben.
+    return did_action("init") ? djs_tools_rebuild_site_index() : [];
+}
+
+function djs_tools_site_has_tools(): bool {
+    return (bool) djs_tools_site_index();
+}
+
+function djs_tools_scope(): string {
+    return djs_tool_setting("tool_catalog_scope", "own") === "network" && is_multisite() ? "network" : "own";
+}
+
+function djs_tools_sort(array $tools): array {
+    usort($tools, static function (array $a, array $b): int {
+        return [$a["order"], mb_strtolower($a["title"])] <=> [$b["order"], mb_strtolower($b["title"])];
+    });
+    return $tools;
+}
+
+// Alle Tools, die diese Seite zeigen soll: nur die eigenen ("own") oder die des
+// ganzen Netzwerks ("network"). Ohne Angabe gilt die Einstellung der Seite.
+function djs_tools_catalog(string $scope = ""): array {
+    static $cache = [];
+    $scope = $scope !== "" ? $scope : djs_tools_scope();
+    if (isset($cache[$scope])) {
+        return $cache[$scope];
+    }
+
+    $own = djs_tools_site_index();
+    if ($scope !== "network" || !is_multisite()) {
+        return $cache[$scope] = djs_tools_sort($own);
+    }
+
+    $all = get_site_transient(DJS_TOOLS_NETWORK_CACHE);
+    if (!is_array($all)) {
+        $all = [];
+        $site_ids = get_sites(["fields" => "ids", "number" => 500, "deleted" => 0, "archived" => 0, "spam" => 0]);
+        foreach ($site_ids as $site_id) {
+            $index = get_site_option(djs_tools_index_key((int) $site_id));
+            if (is_array($index) && !empty($index["tools"]) && is_array($index["tools"])) {
+                $all = array_merge($all, $index["tools"]);
+            }
+        }
+        set_site_transient(DJS_TOOLS_NETWORK_CACHE, $all, DAY_IN_SECONDS);
+    }
+    return $cache[$scope] = djs_tools_sort($all);
+}
+
+function djs_tools_of_kind(array $tools, string $kind): array {
+    return $kind === "" ? $tools : array_values(array_filter($tools, static fn(array $tool): bool => $tool["kind"] === $kind));
+}
+
+// Gruppiert nach oberstem Bereich. Bereiche verschiedener Seiten gelten als derselbe,
+// wenn ihr Slug gleich ist; den Namen gibt die Hauptseite vor, sonst der erste Fund.
+// Rueckgabe: [slug => ["slug", "name", "tools" => [...], "subs" => [slug => name]]]
+function djs_tools_by_area(array $tools): array {
+    $main_blog = is_multisite() ? (int) get_main_site_id() : get_current_blog_id();
+    $areas = [];
+    foreach ($tools as $tool) {
+        $area = $tool["area"] ?? null;
+        $slug = is_array($area) ? (string) $area["slug"] : DJS_TOOLS_NO_AREA;
+        $name = is_array($area) ? (string) $area["name"] : __("Other", DJS_POSTTYPE_PLUGIN);
+        if (!isset($areas[$slug])) {
+            $areas[$slug] = ["slug" => $slug, "name" => $name, "tools" => [], "subs" => []];
+        } elseif ((int) $tool["blog_id"] === $main_blog) {
+            $areas[$slug]["name"] = $name;
+        }
+        $areas[$slug]["tools"][] = $tool;
+        if (is_array($tool["sub"] ?? null)) {
+            $areas[$slug]["subs"][(string) $tool["sub"]["slug"]] ??= (string) $tool["sub"]["name"];
+        }
+    }
+    uasort($areas, static function (array $a, array $b): int {
+        // "Sonstige" steht immer am Ende.
+        return [$a["slug"] === DJS_TOOLS_NO_AREA, mb_strtolower($a["name"])] <=> [$b["slug"] === DJS_TOOLS_NO_AREA, mb_strtolower($b["name"])];
+    });
+    return $areas;
+}
+
+// Auswahl fuers Menue: je Bereich die angehakten Tools, hoechstens $limit.
+// Bereiche ohne angehaktes Tool bleiben als Eintrag erhalten (leere Liste).
+function djs_tools_menu(string $kind, int $limit = 0): array {
+    $limit = $limit > 0 ? $limit : max(1, (int) djs_tool_setting("tool_menu_per_area", 6));
+    $areas = djs_tools_by_area(djs_tools_of_kind(djs_tools_catalog(), $kind));
+    foreach ($areas as $slug => $area) {
+        $picked = array_values(array_filter($area["tools"], static fn(array $tool): bool => !empty($tool["in_menu"])));
+        $areas[$slug]["total"] = count($area["tools"]);
+        $areas[$slug]["tools"] = array_slice($picked, 0, $limit);
+    }
+    return $areas;
+}
+
+// Weitere Tools aus demselben Bereich; gleicher Unterbereich zuerst.
+function djs_tools_related(int $post_id, int $limit = 4): array {
+    $blog_id = get_current_blog_id();
+    $self = null;
+    $catalog = djs_tools_catalog();
+    foreach ($catalog as $tool) {
+        if ((int) $tool["id"] === $post_id && (int) $tool["blog_id"] === $blog_id) {
+            $self = $tool;
+            break;
+        }
+    }
+    if ($self === null || !is_array($self["area"])) {
+        return [];
+    }
+
+    $same_sub = [];
+    $same_area = [];
+    foreach ($catalog as $tool) {
+        if ($tool === $self || !is_array($tool["area"]) || $tool["area"]["slug"] !== $self["area"]["slug"]) {
+            continue;
+        }
+        if (is_array($self["sub"]) && is_array($tool["sub"]) && $tool["sub"]["slug"] === $self["sub"]["slug"]) {
+            $same_sub[] = $tool;
+        } else {
+            $same_area[] = $tool;
+        }
+    }
+    return array_slice(array_merge($same_sub, $same_area), 0, $limit);
+}
+
+function djs_tools_is_foreign(array $tool): bool {
+    return (int) $tool["blog_id"] !== get_current_blog_id();
+}

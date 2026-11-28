@@ -1,0 +1,225 @@
+<?php
+/*
+ * Created on   : Sat Nov 28 2026
+ * Author       : Daniel Jörg Schuppelius
+ * Author Uri   : https://schuppelius.org
+ * Filename     : tool.php
+ * License      : GNU General Public License v3 or later
+ * License Uri  : http://www.gnu.org/licenses/gpl.html
+ */
+
+// Rechner und Nachschlagetabellen ("Toolbox" / "Databox") als eigener Inhaltstyp.
+// Jede Seite des Netzwerks pflegt ihre eigenen Eintraege; den seitenuebergreifenden
+// Katalog baut functions/tools/catalog.php.
+
+const DJS_TOOL_KIND_TOOL = "rechner";
+const DJS_TOOL_KIND_DATA = "tabelle";
+const DJS_TOOL_KIND_VAR = "djs_tool_kind";
+
+function djs_tool_setting(string $key, $fallback = "") {
+    $value = PostTypes_Plugin_Setup::instance()->get($key);
+    return $value === null || $value === "" ? $fallback : $value;
+}
+
+function djs_tool_slug(string $key, string $fallback): string {
+    $slug = sanitize_title((string) djs_tool_setting($key, $fallback));
+    return $slug !== "" ? $slug : $fallback;
+}
+
+function djs_tool_kinds(): array {
+    return [
+        DJS_TOOL_KIND_TOOL => __("Calculator", DJS_POSTTYPE_PLUGIN),
+        DJS_TOOL_KIND_DATA => __("Table", DJS_POSTTYPE_PLUGIN),
+    ];
+}
+
+function djs_tool_kind(int $post_id): string {
+    $kind = (string) get_post_meta($post_id, "_djs_tool_kind", true);
+    return $kind === DJS_TOOL_KIND_DATA ? DJS_TOOL_KIND_DATA : DJS_TOOL_KIND_TOOL;
+}
+
+// Adresse der Uebersicht: Toolbox oder (mit $kind = tabelle) Databox.
+function djs_tool_archive_url(string $kind = "", string $area = ""): string {
+    $url = $kind === DJS_TOOL_KIND_DATA
+        ? home_url(user_trailingslashit(djs_tool_slug("tool_data_slug", "datenbox")))
+        : (string) get_post_type_archive_link(TOOL_POST_TYPE);
+    return $area !== "" ? add_query_arg("tab", $area, $url) : $url;
+}
+
+function djs_tool_register(): void {
+    $slug = djs_tool_slug("tool_slug", "toolbox");
+    $area_slug = djs_tool_slug("tool_area_slug", "toolbox-bereich");
+    $data_slug = djs_tool_slug("tool_data_slug", "datenbox");
+
+    register_post_type(TOOL_POST_TYPE, [
+        "labels" => [
+            "name" => esc_html__("Tools", DJS_POSTTYPE_PLUGIN),
+            "singular_name" => esc_html__("Tool", DJS_POSTTYPE_PLUGIN),
+            "menu_name" => esc_html__("Toolbox", DJS_POSTTYPE_PLUGIN),
+            "add_new" => esc_html__("Add New", DJS_POSTTYPE_PLUGIN),
+            "add_new_item" => esc_html__("Add New Tool", DJS_POSTTYPE_PLUGIN),
+            "edit_item" => esc_html__("Edit Tool", DJS_POSTTYPE_PLUGIN),
+            "new_item" => esc_html__("New Tool", DJS_POSTTYPE_PLUGIN),
+            "all_items" => esc_html__("All Tools", DJS_POSTTYPE_PLUGIN),
+            "view_item" => esc_html__("View Tool", DJS_POSTTYPE_PLUGIN),
+            "search_items" => esc_html__("Search Tools", DJS_POSTTYPE_PLUGIN),
+            "not_found" => esc_html__("No Tools found", DJS_POSTTYPE_PLUGIN),
+            "not_found_in_trash" => esc_html__("No Tools found in Trash", DJS_POSTTYPE_PLUGIN),
+            "archives" => esc_html__("Toolbox", DJS_POSTTYPE_PLUGIN),
+        ],
+        "public" => true,
+        "has_archive" => $slug,
+        "show_in_rest" => true,
+        "show_in_nav_menus" => true,
+        "menu_position" => 20,
+        "menu_icon" => "dashicons-calculator",
+        "supports" => ["title", "editor", "excerpt", "thumbnail", "revisions", "page-attributes"],
+        // with_front = false: die Adressen sollen /toolbox/<name>/ bleiben, auch wenn die
+        // Permalink-Struktur der Beitraege einen festen Vorsatz hat.
+        "rewrite" => ["slug" => $slug, "with_front" => false],
+    ]);
+
+    register_taxonomy(TOOL_TAXONOMY, TOOL_POST_TYPE, [
+        "labels" => [
+            "name" => esc_html__("Tool Areas", DJS_POSTTYPE_PLUGIN),
+            "singular_name" => esc_html__("Tool Area", DJS_POSTTYPE_PLUGIN),
+            "menu_name" => esc_html__("Areas", DJS_POSTTYPE_PLUGIN),
+            "all_items" => esc_html__("All Areas", DJS_POSTTYPE_PLUGIN),
+            "edit_item" => esc_html__("Edit Area", DJS_POSTTYPE_PLUGIN),
+            "add_new_item" => esc_html__("Add New Area", DJS_POSTTYPE_PLUGIN),
+            "parent_item" => esc_html__("Parent Area", DJS_POSTTYPE_PLUGIN),
+            "search_items" => esc_html__("Search Areas", DJS_POSTTYPE_PLUGIN),
+        ],
+        "public" => true,
+        "hierarchical" => true,
+        "show_in_rest" => true,
+        "show_admin_column" => true,
+        "show_in_nav_menus" => true,
+        "rewrite" => ["slug" => $area_slug, "with_front" => false, "hierarchical" => true],
+    ]);
+
+    add_rewrite_rule(
+        "^" . preg_quote($data_slug, "/") . "/?$",
+        "index.php?post_type=" . TOOL_POST_TYPE . "&" . DJS_TOOL_KIND_VAR . "=" . DJS_TOOL_KIND_DATA,
+        "top"
+    );
+}
+add_action("init", "djs_tool_register");
+
+// Aendert sich einer der drei Slugs, werden die Rewrite-Regeln einmal neu geschrieben.
+// Das manuelle Speichern der Permalinks entfaellt damit fuer diesen Typ.
+function djs_tool_maybe_flush_rewrite(): void {
+    $sum = md5(implode("|", [
+        djs_tool_slug("tool_slug", "toolbox"),
+        djs_tool_slug("tool_area_slug", "toolbox-bereich"),
+        djs_tool_slug("tool_data_slug", "datenbox"),
+        "v1",
+    ]));
+    if (get_option("djs_tool_rewrite_sum") === $sum) {
+        return;
+    }
+    update_option("djs_tool_rewrite_sum", $sum, true);
+    flush_rewrite_rules(false);
+    if (function_exists("djs_tools_schedule_rebuild")) {
+        djs_tools_schedule_rebuild();
+    }
+}
+add_action("init", "djs_tool_maybe_flush_rewrite", 99);
+
+add_filter("query_vars", function (array $vars): array {
+    $vars[] = DJS_TOOL_KIND_VAR;
+    return $vars;
+});
+
+// Solange eine Seite noch nicht umgezogen ist, liegen ihre Rechner als normale
+// Unterseiten unter /toolbox/<name>/ - genau dort, wo jetzt die Regeln des neuen
+// Typs greifen. Gibt es zu einer Adresse (noch) kein Tool, aber eine Seite, bekommt
+// die Seite den Aufruf. So aendert das Einspielen des Plugins nichts, bevor umgezogen ist.
+function djs_tool_request_fallback(array $vars): array {
+    if (is_admin() || ($vars["post_type"] ?? "") !== TOOL_POST_TYPE) {
+        return $vars;
+    }
+
+    $name = (string) ($vars["name"] ?? ($vars[TOOL_POST_TYPE] ?? ""));
+    if ($name !== "") {
+        if (get_page_by_path($name, OBJECT, TOOL_POST_TYPE)) {
+            return $vars;
+        }
+        $path = djs_tool_slug("tool_slug", "toolbox") . "/" . $name;
+        return get_page_by_path($path) ? ["pagename" => $path] : $vars;
+    }
+
+    if (function_exists("djs_tools_site_has_tools") && djs_tools_site_has_tools()) {
+        return $vars;
+    }
+    $path = isset($vars[DJS_TOOL_KIND_VAR])
+        ? djs_tool_slug("tool_data_slug", "datenbox")
+        : djs_tool_slug("tool_slug", "toolbox");
+    return get_page_by_path($path) ? ["pagename" => $path] : $vars;
+}
+add_filter("request", "djs_tool_request_fallback");
+
+// Die Uebersicht rendert aus dem Katalog, nicht aus der Hauptabfrage.
+add_action("pre_get_posts", function (WP_Query $query): void {
+    if (is_admin() || !$query->is_main_query()) {
+        return;
+    }
+    if ($query->is_post_type_archive(TOOL_POST_TYPE) || $query->is_tax(TOOL_TAXONOMY)) {
+        $query->set("posts_per_page", 1);
+        $query->set("no_found_rows", true);
+    }
+});
+
+// Eintraege mit externer Adresse zeigen ueberall direkt dorthin.
+add_filter("post_type_link", function (string $url, WP_Post $post): string {
+    if ($post->post_type !== TOOL_POST_TYPE) {
+        return $url;
+    }
+    $external = (string) get_post_meta($post->ID, "_djs_tool_external_url", true);
+    return $external !== "" ? $external : $url;
+}, 10, 2);
+
+add_action("template_redirect", function (): void {
+    if (!is_singular(TOOL_POST_TYPE)) {
+        return;
+    }
+    $external = (string) get_post_meta(get_queried_object_id(), "_djs_tool_external_url", true);
+    if ($external !== "") {
+        wp_redirect(esc_url_raw($external), 301, "DJS-Wallstreet-Pro");
+        exit;
+    }
+});
+
+add_filter("jetpack_sitemap_post_types", function ($types) {
+    $types = (array) $types;
+    $types[] = TOOL_POST_TYPE;
+    return array_values(array_unique($types));
+});
+
+// Strukturierte Daten fuer die Einzelseite.
+add_action("wp_head", function (): void {
+    if (!is_singular(TOOL_POST_TYPE)) {
+        return;
+    }
+    $post = get_queried_object();
+    if (!$post instanceof WP_Post) {
+        return;
+    }
+    $is_data = djs_tool_kind($post->ID) === DJS_TOOL_KIND_DATA;
+    $data = [
+        "@context" => "https://schema.org",
+        "@type" => $is_data ? "Dataset" : "WebApplication",
+        "name" => get_the_title($post),
+        "url" => get_permalink($post),
+        "description" => wp_strip_all_tags(get_the_excerpt($post)),
+        "inLanguage" => get_bloginfo("language"),
+    ];
+    if ($is_data) {
+        $data["isAccessibleForFree"] = true;
+    } else {
+        $data["applicationCategory"] = "UtilitiesApplication";
+        $data["operatingSystem"] = "Any";
+        $data["offers"] = ["@type" => "Offer", "price" => "0", "priceCurrency" => "EUR"];
+    }
+    echo '<script type="application/ld+json">' . wp_json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "</script>\n";
+});

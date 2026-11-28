@@ -14,8 +14,10 @@ define("SERVICE_POST_TYPE", "wallstreet_service");
 define("SLIDER_POST_TYPE", "wallstreet_slider");
 define("TEAM_POST_TYPE", "wallstreet_team");
 define("TESTIMONIAL_POST_TYPE", "wallstreet_testi");
+define("TOOL_POST_TYPE", "wallstreet_tool");
 
 define("PORTFOLIO_TAXONOMY", "portfolio_categories");
+define("TOOL_TAXONOMY", "wallstreet_tool_area");
 
 require_once "client.php";
 require_once "partner.php";
@@ -24,4 +26,5 @@ require_once "service.php";
 require_once "slider.php";
 require_once "team.php";
 require_once "testimonial.php";
+require_once "tool.php";
 ?>
