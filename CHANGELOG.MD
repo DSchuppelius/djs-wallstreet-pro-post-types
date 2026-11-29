@@ -1,5 +1,14 @@
 ### Versionhistory
 
+#### Version 1.8.0:
+
+    1. Menu of the toolbox with sub-areas as a level of their own: new function
+       djs_tools_menu_tree() returns per area the ticked tools without sub-area and one group
+       per sub-area (used by the theme from 3.8.0). Sub-areas without a ticked tool are left out
+    2. Tools of other sites of the network are sorted into the structure of this site: if a
+       tool carries a top-level area that exists here only as a sub-area (same slug), it moves
+       below the top-level area of that sub-area. Own entries stay as they are
+
 #### Version 1.7.1:
 
     1. Shared styles for the tools: variants of single calculators added (port list, larger
