@@ -20,7 +20,7 @@ const DJS_TOOLS_INDEX_PREFIX = "djs_tools_index_";
 const DJS_TOOLS_NETWORK_CACHE = "djs_tools_catalog_network";
 const DJS_TOOLS_NO_AREA = "sonstige";
 // Aendert sich der Aufbau der Eintraege, wird der Index jeder Seite beim naechsten Zugriff neu gebaut.
-const DJS_TOOLS_INDEX_VERSION = 3;
+const DJS_TOOLS_INDEX_VERSION = 4;
 // Reihenfolge der Bereiche in Uebersicht und Menue: [slug => Zahl], je Seite einstellbar.
 const DJS_TOOLS_AREA_ORDER_OPTION = "djs_tool_area_order";
 
@@ -52,6 +52,48 @@ function djs_tools_area_path(int $post_id): array {
     return $best;
 }
 
+// Beitragsbild fuer die Karten: Adresse, Masse und die kleineren Varianten (srcset). Die Masse
+// verhindern, dass die Seite beim Laden springt; ueber srcset laedt ein Telefon ein kleines Bild.
+// Varianten ueber 1100px braucht keine Karte.
+function djs_tools_image(WP_Post $post): array {
+    $none = ["image" => "", "image_w" => 0, "image_h" => 0, "image_srcset" => ""];
+    $thumb_id = (int) get_post_thumbnail_id($post);
+    $src = $thumb_id ? wp_get_attachment_image_src($thumb_id, "medium_large") : false;
+    if (!is_array($src) || empty($src[0])) {
+        return $none;
+    }
+    $candidates = array_filter(
+        explode(", ", (string) wp_get_attachment_image_srcset($thumb_id, "medium_large")),
+        static fn(string $candidate): bool => (int) substr((string) strrchr($candidate, " "), 1) <= 1100 && str_ends_with($candidate, "w")
+    );
+    return [
+        "image" => (string) $src[0],
+        "image_w" => (int) $src[1],
+        "image_h" => (int) $src[2],
+        "image_srcset" => count($candidates) > 1 ? implode(", ", $candidates) : "",
+    ];
+}
+
+// Angaben zur Seite selbst: Adressen und Titel ihrer Toolbox und Databox und ob sie die Tools des
+// ganzen Netzwerks zeigt. Andere Seiten lesen daraus, wohin der Weg zur gemeinsamen Toolbox fuehrt
+// (djs_tools_hub) - wie bei den Tools ohne switch_to_blog().
+function djs_tools_site_record(): array {
+    return [
+        "blog_id" => get_current_blog_id(),
+        "name" => wp_specialchars_decode(get_bloginfo("name"), ENT_QUOTES),
+        "home" => home_url("/"),
+        "scope" => djs_tools_scope(),
+        "archives" => [
+            DJS_TOOL_KIND_TOOL => djs_tool_archive_url(DJS_TOOL_KIND_TOOL),
+            DJS_TOOL_KIND_DATA => djs_tool_archive_url(DJS_TOOL_KIND_DATA),
+        ],
+        "titles" => [
+            DJS_TOOL_KIND_TOOL => (string) djs_tool_setting("tool_archive_title", ""),
+            DJS_TOOL_KIND_DATA => (string) djs_tool_setting("tool_data_title", ""),
+        ],
+    ];
+}
+
 function djs_tools_build_site_index(): array {
     $posts = get_posts([
         "post_type" => TOOL_POST_TYPE,
@@ -70,7 +112,7 @@ function djs_tools_build_site_index(): array {
             ? $post->post_excerpt
             : wp_trim_words(wp_strip_all_tags(strip_shortcodes($post->post_content), true), 22, " …");
         $path = djs_tools_area_path($post->ID);
-        $tools[] = [
+        $tools[] = djs_tools_image($post) + [
             "id" => $post->ID,
             "blog_id" => $blog_id,
             "site" => $site,
@@ -79,7 +121,6 @@ function djs_tools_build_site_index(): array {
             "url" => get_permalink($post),
             "kind" => djs_tool_kind($post->ID),
             "icon" => (string) get_post_meta($post->ID, "_djs_tool_icon", true),
-            "image" => (string) get_the_post_thumbnail_url($post, "medium_large"),
             "in_menu" => (bool) get_post_meta($post->ID, "_djs_tool_in_menu", true),
             "order" => (int) $post->menu_order,
             "area" => $path[0] ?? null,
@@ -91,7 +132,7 @@ function djs_tools_build_site_index(): array {
 
 function djs_tools_rebuild_site_index(): array {
     $tools = djs_tools_build_site_index();
-    update_site_option(djs_tools_index_key(), ["built" => time(), "v" => DJS_TOOLS_INDEX_VERSION, "tools" => $tools]);
+    update_site_option(djs_tools_index_key(), ["built" => time(), "v" => DJS_TOOLS_INDEX_VERSION, "site" => djs_tools_site_record(), "tools" => $tools]);
     delete_site_transient(DJS_TOOLS_NETWORK_CACHE);
     return $tools;
 }
@@ -214,6 +255,12 @@ function djs_tools_unique(array $tools): array {
         foreach (["image", "text", "icon"] as $field) {
             if (($unique[$key][$field] ?? "") === "" && ($tool[$field] ?? "") !== "") {
                 $unique[$key][$field] = $tool[$field];
+                if ($field === "image") {
+                    // Masse und Varianten gehoeren zum Bild
+                    foreach (["image_w", "image_h", "image_srcset"] as $extra) {
+                        $unique[$key][$extra] = $tool[$extra] ?? ($extra === "image_srcset" ? "" : 0);
+                    }
+                }
             }
         }
     }
@@ -302,4 +349,48 @@ function djs_tools_related(int $post_id, int $limit = 4): array {
 
 function djs_tools_is_foreign(array $tool): bool {
     return (int) $tool["blog_id"] !== get_current_blog_id();
+}
+
+// Die Seite, deren Toolbox der Einstieg fuer das ganze Netzwerk ist: die Hauptseite, sofern sie
+// die Tools aller Seiten zeigt. Rueckgabe wie djs_tools_site_record(); null auf der Hauptseite
+// selbst, ohne Netzwerk und wenn diese Seite lieber auf ihre eigene Toolbox verweist
+// (Toolbox > Einstellungen > Netzwerk).
+function djs_tools_hub(): ?array {
+    static $hub = false;
+    if ($hub !== false) {
+        return $hub;
+    }
+    $hub = null;
+    if (!is_multisite() || djs_tool_setting("tool_hub", "main") !== "main") {
+        return null;
+    }
+    $main = (int) get_main_site_id();
+    if ($main === get_current_blog_id()) {
+        return null;
+    }
+    $index = get_site_option(djs_tools_index_key($main));
+    $site = is_array($index) && is_array($index["site"] ?? null) ? $index["site"] : [];
+    if (($site["scope"] ?? "") !== "network" || empty($site["archives"][DJS_TOOL_KIND_TOOL])) {
+        return null;
+    }
+    return $hub = apply_filters("djs_tools_hub", $site);
+}
+
+// Adresse der gemeinsamen Toolbox (oder Databox), auf Wunsch mit geoeffnetem Bereich.
+// Leer, wenn es keine gemeinsame Toolbox gibt.
+function djs_tools_hub_url(string $kind = "", string $area = ""): string {
+    $hub = djs_tools_hub();
+    $kind = $kind === DJS_TOOL_KIND_DATA ? DJS_TOOL_KIND_DATA : DJS_TOOL_KIND_TOOL;
+    $url = (string) ($hub["archives"][$kind] ?? "");
+    if ($url === "") {
+        return "";
+    }
+    return $area !== "" ? add_query_arg("tab", $area, $url) : $url;
+}
+
+// Titel der gemeinsamen Toolbox (oder Databox), wie ihn die Hauptseite eingestellt hat.
+function djs_tools_hub_title(string $kind = ""): string {
+    $hub = djs_tools_hub();
+    $kind = $kind === DJS_TOOL_KIND_DATA ? DJS_TOOL_KIND_DATA : DJS_TOOL_KIND_TOOL;
+    return (string) ($hub["titles"][$kind] ?? "");
 }

@@ -161,6 +161,7 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
 
             // Tools
             "tool_catalog_scope" => "own",
+            "tool_hub" => "main",
             "tool_home_title" => "My Toolbox",
             "tool_home_description" => "Calculators and reference tables for everyday work.",
             "tool_home_count" => 8,

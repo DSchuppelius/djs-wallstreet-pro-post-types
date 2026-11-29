@@ -1,5 +1,18 @@
 ### Versionhistory
 
+#### Version 1.5.0:
+
+    1. Catalog: every entry carries the dimensions of its image and its smaller versions
+       (srcset), so that the theme can load fitting images without layout shift - also for
+       tools of other sites of the network
+    2. Shared toolbox of a network: every site publishes the addresses and titles of its toolbox
+       and databox. If the main site shows the tools of all sites, the other sites can link to
+       it (djs_tools_hub, used by the theme from 3.4.0 for the breadcrumbs of a tool); new
+       setting Toolbox > Settings > Network on the other sites to keep the own toolbox instead
+    3. Structured data of a single tool: description without HTML entities, plus image, date
+       of the last change and the toolbox it belongs to
+    4. The index of every site is rebuilt once on its next page view (new format)
+
 #### Version 1.4.0:
 
     1. Toolbox settings: three new choices for the layouts the theme offers

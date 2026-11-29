@@ -33,7 +33,7 @@ function djs_tool_settings_url(array $args = []): string {
 // Felder: Schluessel => [Art, Beschriftung, Hilfetext, bei "select" die Auswahl (Wert => Beschriftung)]
 // Die Darstellungen (select) setzt das Theme um; es kennt dieselben Werte (djs_tool_style).
 function djs_tool_settings_fields(): array {
-    return [
+    $fields = [
         "overview" => [
             "title" => __("Overview", DJS_POSTTYPE_PLUGIN),
             "fields" => [
@@ -89,6 +89,19 @@ function djs_tool_settings_fields(): array {
             ],
         ],
     ];
+    // Nur auf den weiteren Seiten eines Netzwerks: Die Hauptseite ist selbst der Einstieg.
+    if (is_multisite() && !is_main_site()) {
+        $fields["network"] = [
+            "title" => __("Network", DJS_POSTTYPE_PLUGIN),
+            "fields" => [
+                "tool_hub" => ["select", __("Breadcrumbs of a tool lead to", DJS_POSTTYPE_PLUGIN), __("The shared toolbox is used as soon as the main site shows the tools of all sites. Until then the breadcrumbs lead to the toolbox of this site.", DJS_POSTTYPE_PLUGIN), [
+                    "main" => __("the shared toolbox on the main site of the network", DJS_POSTTYPE_PLUGIN),
+                    "own" => __("the toolbox of this site", DJS_POSTTYPE_PLUGIN),
+                ]],
+            ],
+        ];
+    }
+    return $fields;
 }
 
 add_action("admin_post_" . DJS_TOOL_SETTINGS_PAGE, function (): void {
