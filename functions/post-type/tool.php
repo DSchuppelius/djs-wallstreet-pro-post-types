@@ -229,7 +229,8 @@ add_filter("jetpack_sitemap_post_types", function ($types) {
     return array_values(array_unique($types));
 });
 
-// Strukturierte Daten fuer die Einzelseite.
+// Strukturierte Daten fuer die Einzelseite. Die Uebersicht (ItemList) gibt das Theme dort aus,
+// wo es sie rendert - auch auf Seiten mit einem der Templates "Tools: ...".
 add_action("wp_head", function (): void {
     if (!is_singular(TOOL_POST_TYPE)) {
         return;
@@ -238,21 +239,41 @@ add_action("wp_head", function (): void {
     if (!$post instanceof WP_Post) {
         return;
     }
-    $is_data = djs_tool_kind($post->ID) === DJS_TOOL_KIND_DATA;
+    $kind = djs_tool_kind($post->ID);
+    $is_data = $kind === DJS_TOOL_KIND_DATA;
+    // Reiner Text: get_the_title/get_the_excerpt liefern HTML-Kuerzel (&ouml;, [&hellip;]), die in JSON nichts zu suchen haben
+    $plain = static fn(string $text): string => trim(html_entity_decode(wp_strip_all_tags($text, true), ENT_QUOTES | ENT_HTML5, "UTF-8"));
+    $text = $post->post_excerpt !== "" ? $post->post_excerpt : wp_trim_words(strip_shortcodes($post->post_content), 40, " …");
     $data = [
         "@context" => "https://schema.org",
         "@type" => $is_data ? "Dataset" : "WebApplication",
-        "name" => get_the_title($post),
+        "name" => $plain(get_the_title($post)),
         "url" => get_permalink($post),
-        "description" => wp_strip_all_tags(get_the_excerpt($post)),
+        "description" => $plain($text),
         "inLanguage" => get_bloginfo("language"),
+        "dateModified" => get_post_modified_time("c", true, $post),
+    ];
+    $image = (string) get_the_post_thumbnail_url($post, "large");
+    if ($image !== "") {
+        $data["image"] = $image;
+    }
+    // Teil der Toolbox bzw. Databox - der gemeinsamen des Netzwerks, wenn es sie gibt
+    $box_url = function_exists("djs_tools_hub_url") ? djs_tools_hub_url($kind) : "";
+    $box_title = $box_url !== "" ? djs_tools_hub_title($kind) : (string) djs_tool_setting($is_data ? "tool_data_title" : "tool_archive_title", "");
+    $data["isPartOf"] = [
+        "@type" => "CollectionPage",
+        "name" => $box_title !== "" ? $box_title : ($is_data ? "Databox" : "Toolbox"),
+        "url" => $box_url !== "" ? $box_url : djs_tool_archive_url($kind),
     ];
     if ($is_data) {
         $data["isAccessibleForFree"] = true;
     } else {
         $data["applicationCategory"] = "UtilitiesApplication";
         $data["operatingSystem"] = "Any";
+        $data["browserRequirements"] = "Requires JavaScript";
+        $data["isAccessibleForFree"] = true;
         $data["offers"] = ["@type" => "Offer", "price" => "0", "priceCurrency" => "EUR"];
     }
+    $data = array_filter($data, static fn($value): bool => $value !== "" && $value !== false);
     echo '<script type="application/ld+json">' . wp_json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "</script>\n";
 });

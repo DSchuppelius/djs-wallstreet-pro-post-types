@@ -1576,3 +1576,19 @@ msgstr ""
 #: functions/tools/settings.php
 msgid "Areas: one card per area with its first tools"
 msgstr ""
+
+#: functions/tools/settings.php
+msgid "Breadcrumbs of a tool lead to"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "The shared toolbox is used as soon as the main site shows the tools of all sites. Until then the breadcrumbs lead to the toolbox of this site."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "the shared toolbox on the main site of the network"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "the toolbox of this site"
+msgstr ""
