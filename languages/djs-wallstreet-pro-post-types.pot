@@ -1592,3 +1592,11 @@ msgstr ""
 #: functions/tools/settings.php
 msgid "the toolbox of this site"
 msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Title in menu"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Short label for the dropdown of the menu. Empty: the title of the tool."
+msgstr ""

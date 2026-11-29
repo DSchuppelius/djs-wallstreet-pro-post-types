@@ -76,6 +76,7 @@ function djs_tool_meta_box(WP_Post $post): void {
     $in_menu = (bool) get_post_meta($post->ID, "_djs_tool_in_menu", true);
     $icon = (string) get_post_meta($post->ID, "_djs_tool_icon", true);
     $external = (string) get_post_meta($post->ID, "_djs_tool_external_url", true);
+    $menu_title = (string) get_post_meta($post->ID, "_djs_tool_menu_title", true);
     $shown = $icon !== "" ? $icon : djs_tool_default_icon($kind);
 
     wp_nonce_field("djs_tool_meta_" . $post->ID, "djs_tool_meta_nonce"); ?>
@@ -94,6 +95,12 @@ function djs_tool_meta_box(WP_Post $post): void {
             <div class="djs-tool-field">
                 <label class="djs-tool-check"><input type="checkbox" name="djs_tool_in_menu" value="1" <?php checked($in_menu); ?>> <strong><?php esc_html_e("Show in menu", DJS_POSTTYPE_PLUGIN); ?></strong></label>
                 <p class="description"><?php esc_html_e("Marked tools appear in the dropdown of the menu and first in the homepage section. The position follows the field \"Order\" in the post attributes.", DJS_POSTTYPE_PLUGIN); ?></p>
+            </div>
+
+            <div class="djs-tool-field">
+                <label for="djs_tool_menu_title"><strong><?php esc_html_e("Title in menu", DJS_POSTTYPE_PLUGIN); ?></strong></label>
+                <input type="text" name="djs_tool_menu_title" id="djs_tool_menu_title" class="large-text" value="<?php echo esc_attr($menu_title); ?>" maxlength="60" autocomplete="off">
+                <p class="description"><?php esc_html_e("Short label for the dropdown of the menu. Empty: the title of the tool.", DJS_POSTTYPE_PLUGIN); ?></p>
             </div>
 
             <div class="djs-tool-field">
@@ -157,6 +164,30 @@ function djs_tool_save_in_menu(int $post_id, bool $in_menu): void {
     }
 }
 
+function djs_tool_save_menu_title(int $post_id, string $title): void {
+    $title = mb_substr(sanitize_text_field($title), 0, 60);
+    if ($title !== "") {
+        update_post_meta($post_id, "_djs_tool_menu_title", $title);
+    } else {
+        delete_post_meta($post_id, "_djs_tool_menu_title");
+    }
+}
+
+// Der kurze Menuetitel ist auch ueber die REST-Schnittstelle les- und setzbar (Feld djs_tool_menu_title).
+add_action("rest_api_init", function (): void {
+    register_rest_field(TOOL_POST_TYPE, "djs_tool_menu_title", [
+        "get_callback" => static fn(array $post): string => (string) get_post_meta((int) $post["id"], "_djs_tool_menu_title", true),
+        "update_callback" => static function ($value, WP_Post $post) {
+            if (!current_user_can("edit_post", $post->ID)) {
+                return new WP_Error("rest_forbidden", __("You are not allowed to do this.", DJS_POSTTYPE_PLUGIN), ["status" => 403]);
+            }
+            djs_tool_save_menu_title($post->ID, (string) $value);
+            return true;
+        },
+        "schema" => ["type" => "string", "context" => ["view", "edit"]],
+    ]);
+});
+
 function djs_tool_meta_save(int $post_id): void {
     if ((defined("DOING_AUTOSAVE") && DOING_AUTOSAVE) || wp_is_post_revision($post_id) || !current_user_can("edit_post", $post_id)) {
         return;
@@ -175,6 +206,8 @@ function djs_tool_meta_save(int $post_id): void {
 
     djs_tool_save_kind($post_id, sanitize_key(wp_unslash($_POST["djs_tool_kind"] ?? "")));
     djs_tool_save_in_menu($post_id, !empty($_POST["djs_tool_in_menu"]));
+
+    djs_tool_save_menu_title($post_id, isset($_POST["djs_tool_menu_title"]) ? (string) wp_unslash($_POST["djs_tool_menu_title"]) : "");
 
     // Material-Icon-Namen bestehen nur aus Kleinbuchstaben, Ziffern und Unterstrichen.
     $icon = isset($_POST["djs_tool_icon"]) ? preg_replace("/[^a-z0-9_]/", "", strtolower((string) wp_unslash($_POST["djs_tool_icon"]))) : "";

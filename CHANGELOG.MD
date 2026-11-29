@@ -1,5 +1,13 @@
 ### Versionhistory
 
+#### Version 1.9.0:
+
+    1. Tool: new field "Title in menu" - a short label for the dropdown of the menu (up to 60
+       characters; empty: the title of the tool). Also readable and writable via the REST API
+       (field djs_tool_menu_title). The catalog carries it as menu_title (used by the theme
+       from 3.9.0)
+    2. The index of every site is rebuilt once on its next page view (new format)
+
 #### Version 1.8.0:
 
     1. Menu of the toolbox with sub-areas as a level of their own: new function
