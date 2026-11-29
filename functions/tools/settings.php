@@ -30,7 +30,8 @@ function djs_tool_settings_url(array $args = []): string {
     return add_query_arg(array_merge(["post_type" => TOOL_POST_TYPE, "page" => DJS_TOOL_SETTINGS_PAGE], $args), admin_url("edit.php"));
 }
 
-// Felder: Schluessel => [Art, Beschriftung, Hilfetext]
+// Felder: Schluessel => [Art, Beschriftung, Hilfetext, bei "select" die Auswahl (Wert => Beschriftung)]
+// Die Darstellungen (select) setzt das Theme um; es kennt dieselben Werte (djs_tool_style).
 function djs_tool_settings_fields(): array {
     return [
         "overview" => [
@@ -40,11 +41,22 @@ function djs_tool_settings_fields(): array {
                 "tool_archive_intro" => ["textarea", __("Introduction of the toolbox", DJS_POSTTYPE_PLUGIN), __("Shown above the search field.", DJS_POSTTYPE_PLUGIN)],
                 "tool_data_title" => ["text", __("Title of the databox", DJS_POSTTYPE_PLUGIN), ""],
                 "tool_data_intro" => ["textarea", __("Introduction of the databox", DJS_POSTTYPE_PLUGIN), ""],
+                "tool_overview_style" => ["select", __("Layout of toolbox and databox", DJS_POSTTYPE_PLUGIN), __("The page templates \"Tools: list\", \"Tools: tiles\" and \"Tools: tabs\" show an overview on any page, regardless of this setting.", DJS_POSTTYPE_PLUGIN), [
+                    "list" => __("List: one box with links per area", DJS_POSTTYPE_PLUGIN),
+                    "tiles" => __("Tiles: image or icon and short text, grouped by area", DJS_POSTTYPE_PLUGIN),
+                    "tabs" => __("Tabs: tiles, one tab per area", DJS_POSTTYPE_PLUGIN),
+                ]],
             ],
         ],
         "single" => [
             "title" => __("Single tool", DJS_POSTTYPE_PLUGIN),
             "fields" => [
+                "tool_single_layout" => ["select", __("Layout", DJS_POSTTYPE_PLUGIN), __("Default for all tools of this site. A single tool can deviate: editor, \"Template\".", DJS_POSTTYPE_PLUGIN), [
+                    "full" => __("Full width", DJS_POSTTYPE_PLUGIN),
+                    "sidebar" => __("With sidebar", DJS_POSTTYPE_PLUGIN),
+                    "narrow" => __("Narrow, centered column", DJS_POSTTYPE_PLUGIN),
+                    "bare" => __("Without padding (embedded applications, wide tables)", DJS_POSTTYPE_PLUGIN),
+                ]],
                 "tool_show_meta" => ["checkbox", __("Show author and date below the tool", DJS_POSTTYPE_PLUGIN), ""],
                 "tool_comments_open" => ["checkbox", __("Open comments on all tools", DJS_POSTTYPE_PLUGIN), __("Regardless of the age of a tool and of the setting \"Allow comments\" at the single tool. Without this, comments follow the setting at each tool (editor: Discussion; list: Quick Edit).", DJS_POSTTYPE_PLUGIN)],
             ],
@@ -54,6 +66,11 @@ function djs_tool_settings_fields(): array {
             "fields" => [
                 "tool_home_title" => ["text", __("Title", DJS_POSTTYPE_PLUGIN), ""],
                 "tool_home_description" => ["text", __("Description", DJS_POSTTYPE_PLUGIN), ""],
+                "tool_home_style" => ["select", __("Layout", DJS_POSTTYPE_PLUGIN), __("With \"Areas\", the number below counts areas instead of tools.", DJS_POSTTYPE_PLUGIN), [
+                    "tiles" => __("Tiles: a selection of tools", DJS_POSTTYPE_PLUGIN),
+                    "carousel" => __("Carousel: a selection of tools to flip through", DJS_POSTTYPE_PLUGIN),
+                    "areas" => __("Areas: one card per area with its first tools", DJS_POSTTYPE_PLUGIN),
+                ]],
                 "tool_home_count" => ["number", __("Number of tools", DJS_POSTTYPE_PLUGIN), __("Tools marked \"Show in menu\" come first. Enable the section \"tools\" in the Customizer (Theme layout manager).", DJS_POSTTYPE_PLUGIN)],
             ],
         ],
@@ -85,9 +102,13 @@ add_action("admin_post_" . DJS_TOOL_SETTINGS_PAGE, function (): void {
     $posted = isset($_POST["djs_tool"]) && is_array($_POST["djs_tool"]) ? wp_unslash($_POST["djs_tool"]) : [];
 
     foreach (djs_tool_settings_fields() as $section) {
-        foreach ($section["fields"] as $key => [$type]) {
+        foreach ($section["fields"] as $key => $field) {
+            $type = $field[0];
             $value = $posted[$key] ?? "";
-            if ($type === "checkbox") {
+            if ($type === "select") {
+                $choices = array_keys($field[3] ?? []);
+                $options[$key] = in_array((string) $value, $choices, true) ? (string) $value : (string) ($choices[0] ?? "");
+            } elseif ($type === "checkbox") {
                 $options[$key] = !empty($value);
             } elseif ($type === "number") {
                 $options[$key] = max(1, absint($value));
@@ -162,7 +183,8 @@ function djs_tool_settings_page(): void {
             <?php foreach (djs_tool_settings_fields() as $section) { ?>
                 <h2><?php echo esc_html($section["title"]); ?></h2>
                 <table class="form-table" role="presentation">
-                    <?php foreach ($section["fields"] as $key => [$type, $label, $help]) {
+                    <?php foreach ($section["fields"] as $key => $field) {
+                        [$type, $label, $help] = $field;
                         $id = "djs-tool-" . $key;
                         $name = "djs_tool[" . $key . "]";
                         $value = djs_tool_setting($key, ""); ?>
@@ -171,6 +193,12 @@ function djs_tool_settings_page(): void {
                             <td>
                                 <?php if ($type === "checkbox") { ?>
                                     <label><input type="checkbox" id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>" value="1" <?php checked((bool) $value); ?>> <?php echo esc_html($label); ?></label>
+                                <?php } elseif ($type === "select") { ?>
+                                    <select id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>">
+                                        <?php foreach (($field[3] ?? []) as $choice => $choice_label) { ?>
+                                            <option value="<?php echo esc_attr((string) $choice); ?>" <?php selected((string) $value, (string) $choice); ?>><?php echo esc_html($choice_label); ?></option>
+                                        <?php } ?>
+                                    </select>
                                 <?php } elseif ($type === "textarea") { ?>
                                     <textarea class="large-text" rows="3" id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>"><?php echo esc_textarea((string) $value); ?></textarea>
                                 <?php } elseif ($type === "number") { ?>
