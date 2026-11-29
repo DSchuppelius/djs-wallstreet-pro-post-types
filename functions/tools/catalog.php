@@ -185,7 +185,39 @@ function djs_tools_catalog(string $scope = ""): array {
         }
         set_site_transient(DJS_TOOLS_NETWORK_CACHE, $all, DAY_IN_SECONDS);
     }
-    return $cache[$scope] = djs_tools_sort($all);
+    return $cache[$scope] = djs_tools_sort(djs_tools_unique($all));
+}
+
+// Dieselbe Adresse nur einmal. Das kommt vor, wenn eine Seite fuer die Tools einer anderen
+// eigene Verweis-Eintraege (mit externer Adresse) pflegt und die andere Seite dieselben Tools
+// selbst an den Katalog liefert. Der Eintrag der aktuellen Seite gewinnt - er bestimmt Bereich,
+// Reihenfolge und Menue-Haekchen, wie sie hier gepflegt sind; fehlende Angaben (Bild, Kurztext,
+// Icon) uebernimmt er vom Eintrag der anderen Seite.
+// Der Zwischenspeicher des Netzwerks bleibt davon unberuehrt: Er gilt fuer alle Seiten gleich.
+function djs_tools_url_key(string $url): string {
+    $host = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
+    $path = strtolower(trim((string) wp_parse_url($url, PHP_URL_PATH), "/"));
+    return preg_replace("/^www\\./", "", $host) . "/" . $path;
+}
+
+function djs_tools_unique(array $tools): array {
+    $own_blog = get_current_blog_id();
+    // Eigene Eintraege zuerst (usort ist stabil), dann behaelt je Adresse der erste seinen Platz.
+    usort($tools, static fn(array $a, array $b): int => (int) ((int) $b["blog_id"] === $own_blog) <=> (int) ((int) $a["blog_id"] === $own_blog));
+    $unique = [];
+    foreach ($tools as $tool) {
+        $key = djs_tools_url_key((string) $tool["url"]);
+        if (!isset($unique[$key])) {
+            $unique[$key] = $tool;
+            continue;
+        }
+        foreach (["image", "text", "icon"] as $field) {
+            if (($unique[$key][$field] ?? "") === "" && ($tool[$field] ?? "") !== "") {
+                $unique[$key][$field] = $tool[$field];
+            }
+        }
+    }
+    return array_values($unique);
 }
 
 function djs_tools_of_kind(array $tools, string $kind): array {

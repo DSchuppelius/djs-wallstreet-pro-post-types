@@ -1,5 +1,12 @@
 ### Versionhistory
 
+#### Version 1.3.1:
+
+    1. Network catalog: the same address is listed only once. A site that keeps link entries
+       (external address) for the tools of another site no longer shows them twice once that
+       site publishes the tools itself; the entry of the current site decides area, order and
+       menu flag and takes over a missing image, short text or icon from the other entry
+
 #### Version 1.3.0:
 
     1. Tools: reworked admin
