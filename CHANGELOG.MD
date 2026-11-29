@@ -1,5 +1,11 @@
 ### Versionhistory
 
+#### Version 1.7.1:
+
+    1. Shared styles for the tools: variants of single calculators added (port list, larger
+       monospace input, monospace results, form with two columns), tables without a class in
+       the old forms scroll within themselves on small screens
+
 #### Version 1.7.0:
 
     1. Shared styles for the tools (assets/css/djs-tools.css): form, result cards, tables, share
