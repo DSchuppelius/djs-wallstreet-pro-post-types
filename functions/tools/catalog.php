@@ -226,7 +226,58 @@ function djs_tools_catalog(string $scope = ""): array {
         }
         set_site_transient(DJS_TOOLS_NETWORK_CACHE, $all, DAY_IN_SECONDS);
     }
-    return $cache[$scope] = djs_tools_sort(djs_tools_unique($all));
+    return $cache[$scope] = djs_tools_sort(djs_tools_localize_areas(djs_tools_unique($all)));
+}
+
+// Tools anderer Seiten in die Gliederung dieser Seite einsortieren.
+// Eine Fachseite fuehrt z. B. den Bereich "Antrieb" auf oberster Ebene, die Hauptseite kennt
+// ihn als Unterbereich "Fahrrad > Antrieb". Traegt ein fremdes Tool einen obersten Bereich,
+// den es hier nicht auf oberster Ebene gibt, wohl aber (mit demselben Slug) als Unterbereich,
+// dann wandert es unter dessen obersten Bereich. Eigene Eintraege bleiben, wie sie sind.
+function djs_tools_localize_areas(array $tools): array {
+    static $map = null;
+    if ($map === null) {
+        $map = ["top" => [], "sub" => []];
+        $terms = get_terms(["taxonomy" => TOOL_TAXONOMY, "hide_empty" => false]);
+        $by_id = [];
+        foreach (is_array($terms) ? $terms : [] as $term) {
+            $by_id[(int) $term->term_id] = $term;
+        }
+        foreach ($by_id as $term) {
+            if ((int) $term->parent === 0) {
+                $map["top"][$term->slug] = true;
+                continue;
+            }
+            // bis zum obersten Bereich hochlaufen (mit Schutz gegen Schleifen)
+            $top = $term;
+            for ($i = 0; $i < 10 && (int) $top->parent !== 0 && isset($by_id[(int) $top->parent]); $i++) {
+                $top = $by_id[(int) $top->parent];
+            }
+            if ((int) $top->parent !== 0) {
+                continue;
+            }
+            $map["sub"][$term->slug] = [
+                "area" => ["slug" => $top->slug, "name" => $top->name, "desc" => trim(wp_strip_all_tags($top->description))],
+                "sub" => ["slug" => $term->slug, "name" => $term->name, "desc" => trim(wp_strip_all_tags($term->description))],
+            ];
+        }
+    }
+    if (!$map["sub"]) {
+        return $tools;
+    }
+    $own_blog = get_current_blog_id();
+    foreach ($tools as $index => $tool) {
+        if ((int) $tool["blog_id"] === $own_blog || !is_array($tool["area"] ?? null)) {
+            continue;
+        }
+        $slug = (string) $tool["area"]["slug"];
+        if (isset($map["top"][$slug]) || !isset($map["sub"][$slug])) {
+            continue;
+        }
+        $tools[$index]["area"] = $map["sub"][$slug]["area"];
+        $tools[$index]["sub"] = $map["sub"][$slug]["sub"];
+    }
+    return $tools;
 }
 
 // Dieselbe Adresse nur einmal. Das kommt vor, wenn eine Seite fuer die Tools einer anderen
@@ -313,6 +364,42 @@ function djs_tools_menu(string $kind, int $limit = 0): array {
         $picked = array_values(array_filter($area["tools"], static fn(array $tool): bool => !empty($tool["in_menu"])));
         $areas[$slug]["total"] = count($area["tools"]);
         $areas[$slug]["tools"] = array_slice($picked, 0, $limit);
+    }
+    return $areas;
+}
+
+// Wie djs_tools_menu(), aber mit Unterbereichen als eigener Ebene:
+// "tools" enthaelt nur die angehakten Tools ohne Unterbereich, "groups" je Unterbereich
+// ["slug", "name", "tools", "total"]. Die Grenze gilt je Gruppe (und fuer die Tools ohne
+// Unterbereich). Unterbereiche ohne angehaktes Tool entfallen.
+function djs_tools_menu_tree(string $kind, int $limit = 0): array {
+    $limit = $limit > 0 ? $limit : max(1, (int) djs_tool_setting("tool_menu_per_area", 6));
+    $areas = djs_tools_by_area(djs_tools_of_kind(djs_tools_catalog(), $kind));
+    foreach ($areas as $slug => $area) {
+        $direct = [];
+        $direct_total = 0;
+        $groups = [];
+        foreach ($area["subs"] as $sub_slug => $sub_name) {
+            $groups[(string) $sub_slug] = ["slug" => (string) $sub_slug, "name" => (string) $sub_name, "tools" => [], "total" => 0];
+        }
+        foreach ($area["tools"] as $tool) {
+            $sub_slug = is_array($tool["sub"] ?? null) ? (string) $tool["sub"]["slug"] : "";
+            if ($sub_slug !== "" && isset($groups[$sub_slug])) {
+                $groups[$sub_slug]["total"]++;
+                if (!empty($tool["in_menu"]) && count($groups[$sub_slug]["tools"]) < $limit) {
+                    $groups[$sub_slug]["tools"][] = $tool;
+                }
+                continue;
+            }
+            $direct_total++;
+            if (!empty($tool["in_menu"]) && count($direct) < $limit) {
+                $direct[] = $tool;
+            }
+        }
+        $areas[$slug]["total"] = count($area["tools"]);
+        $areas[$slug]["direct_total"] = $direct_total;
+        $areas[$slug]["tools"] = $direct;
+        $areas[$slug]["groups"] = array_values(array_filter($groups, static fn(array $group): bool => (bool) $group["tools"]));
     }
     return $areas;
 }
