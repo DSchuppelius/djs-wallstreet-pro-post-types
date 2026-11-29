@@ -40,4 +40,31 @@ function plugin_posttype_enqueue_calc() {
     );
 }
 add_action("wp_enqueue_scripts", "plugin_posttype_enqueue_calc");
+
+// Gemeinsame Stile der Werkzeuge (assets/css/djs-tools.css): auf jedem einzelnen Werkzeug, sonst
+// nur dort, wo der Inhalt den Baukasten oder ein altes Formular enthaelt. Im Quelltext der Seite
+// steht dann <link id="djs-tools-css" ...>.
+function plugin_posttype_enqueue_tool_styles() {
+    if (!is_singular()) {
+        return;
+    }
+    $post = get_queried_object();
+    $needed = false;
+    if ($post instanceof WP_Post) {
+        $content = (string) $post->post_content;
+        $needed = $post->post_type === TOOL_POST_TYPE
+            || str_contains($content, "djs-sb")
+            || str_contains($content, "angular-app")
+            || str_contains($content, "angularapp");
+    }
+    if (!apply_filters("djs_tools_style_enqueue", $needed, $post)) {
+        return;
+    }
+    $file = DJS_POSTTYPE_PLUGIN_ASSETS_PATH . "css/djs-tools.css";
+    if (!is_readable($file)) {
+        return;
+    }
+    wp_enqueue_style("djs-tools", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "css/djs-tools.css", [], (string) filemtime($file));
+}
+add_action("wp_enqueue_scripts", "plugin_posttype_enqueue_tool_styles", 20);
 ?>

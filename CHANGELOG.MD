@@ -1,5 +1,13 @@
 ### Versionhistory
 
+#### Version 1.7.0:
+
+    1. Shared styles for the tools (assets/css/djs-tools.css): form, result cards, tables, share
+       bar, print view and the old table forms of the AngularJS calculators. Until now every
+       tool carried its own copy of these rules in its content; the copies can now be removed
+    2. The stylesheet is loaded on every single tool, elsewhere only where the content uses
+       the building blocks or an old form (filter djs_tools_style_enqueue)
+
 #### Version 1.6.0:
 
     1. Base for calculators without AngularJS (assets/js/calc.js, guide: docs/RECHNER.md): the
