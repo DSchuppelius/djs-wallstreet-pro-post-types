@@ -20,7 +20,7 @@ const DJS_TOOLS_INDEX_PREFIX = "djs_tools_index_";
 const DJS_TOOLS_NETWORK_CACHE = "djs_tools_catalog_network";
 const DJS_TOOLS_NO_AREA = "sonstige";
 // Aendert sich der Aufbau der Eintraege, wird der Index jeder Seite beim naechsten Zugriff neu gebaut.
-const DJS_TOOLS_INDEX_VERSION = 4;
+const DJS_TOOLS_INDEX_VERSION = 5;
 // Reihenfolge der Bereiche in Uebersicht und Menue: [slug => Zahl], je Seite einstellbar.
 const DJS_TOOLS_AREA_ORDER_OPTION = "djs_tool_area_order";
 
@@ -117,6 +117,8 @@ function djs_tools_build_site_index(): array {
             "blog_id" => $blog_id,
             "site" => $site,
             "title" => wp_strip_all_tags(get_the_title($post)),
+            // kurze Beschriftung fuers Menue; leer = Titel
+            "menu_title" => wp_strip_all_tags((string) get_post_meta($post->ID, "_djs_tool_menu_title", true)),
             "text" => wp_strip_all_tags($text),
             "url" => get_permalink($post),
             "kind" => djs_tool_kind($post->ID),
@@ -303,7 +305,7 @@ function djs_tools_unique(array $tools): array {
             $unique[$key] = $tool;
             continue;
         }
-        foreach (["image", "text", "icon"] as $field) {
+        foreach (["image", "text", "icon", "menu_title"] as $field) {
             if (($unique[$key][$field] ?? "") === "" && ($tool[$field] ?? "") !== "") {
                 $unique[$key][$field] = $tool[$field];
                 if ($field === "image") {

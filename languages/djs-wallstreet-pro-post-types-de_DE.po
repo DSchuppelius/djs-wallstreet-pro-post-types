@@ -1613,3 +1613,11 @@ msgstr "der gemeinsamen Toolbox auf der Hauptseite des Netzwerks"
 #: functions/tools/settings.php
 msgid "the toolbox of this site"
 msgstr "der Toolbox dieser Seite"
+
+#: functions/meta-box/tool-meta.php
+msgid "Title in menu"
+msgstr "Titel im Menü"
+
+#: functions/meta-box/tool-meta.php
+msgid "Short label for the dropdown of the menu. Empty: the title of the tool."
+msgstr "Kurze Beschriftung für das Aufklappmenü. Leer: der Titel des Tools."
