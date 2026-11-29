@@ -171,6 +171,23 @@
 .djs-pt tr[hidden] { display: none; }
 .djs-pt__tag { display: inline-block; vertical-align: middle; line-height: 1.5; margin: 0 0 0 .4rem; padding: 0 .5em; border: 1px solid #ffc94d; border-radius: 999px; font-size: .75rem; color: #ffc94d; white-space: nowrap; }
 .djs-pt__n { align-self: end; line-height: 2.75rem; opacity: .85; }
+/* Portliste: erste Spalte ohne Umbruch, zweite Spalte am Handy ausgeblendet */
+.djs-pt--ports tbody td:first-child { white-space: nowrap; }
+@media (max-width: 560px) {
+    .djs-pt--ports th:nth-child(2), .djs-pt--ports td:nth-child(2) { display: none; }
+}
+
+/* --- Varianten einzelner Rechner --- */
+/* Groessere Festbreitenschrift im Eingabefeld (IPv6-Adresse, chmod-Ziffern, Cron-Ausdruck) */
+.djs-sb__field input.djs-sb__mono--m { font-size: 1.1rem; }
+.djs-sb__field input.djs-sb__mono--l { font-size: 1.25rem; letter-spacing: .08em; }
+/* Ergebniswerte in Festbreitenschrift (IPv6-Rechner) */
+.djs-sb--mono .djs-sb__row strong { font-family: monospace; font-size: .95rem; font-variant-numeric: normal; }
+/* Zwei Spalten, letztes Feld ueber die ganze Breite (.htaccess: Zugriffe sperren) */
+@media (min-width: 60rem) {
+    .djs-sb__form--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .djs-sb__form--pair > .djs-sb__field:last-child { grid-column: 1 / -1; }
+}
 
 /* --- Breiten --- */
 @media (max-width: 480px) {
@@ -201,6 +218,10 @@
     background: rgba(100, 100, 100, .35); border: 1px solid rgba(255, 255, 255, .14); border-radius: .75rem;
     box-shadow: 0 10px 13px -7px rgba(0, 0, 0, .9);
     -webkit-backdrop-filter: blur(8px) saturate(1.25); backdrop-filter: blur(8px) saturate(1.25);
+}
+/* Tabellen ohne Klasse (Exchange-Generatoren): am Handy in sich schiebbar statt Seite verbreitern */
+@media (max-width: 700px) {
+    #angular-app table:not([class]) { display: block; max-width: 100%; box-sizing: border-box; overflow-x: auto; }
 }
 #angular-app table.output {
     width: 100%; margin: 0 0 1rem; padding: .5rem .75rem; border-collapse: separate; border-spacing: .5rem .15rem;
