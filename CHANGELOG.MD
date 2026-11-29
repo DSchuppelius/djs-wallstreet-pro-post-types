@@ -1,5 +1,15 @@
 ### Versionhistory
 
+#### Version 1.4.0:
+
+    1. Toolbox settings: three new choices for the layouts the theme offers
+       1. Overview (toolbox and databox): list, tiles or tabs
+       2. Single tool: full width, with sidebar, narrow or without padding - the default for all
+          tools of a site; a single tool can deviate via its template in the editor
+       3. Homepage section: tiles, carousel or one card per area
+    2. Requires theme DJS-Wallstreet-Pro 3.3.0 for the new layouts; older themes keep showing
+       the previous ones
+
 #### Version 1.3.1:
 
     1. Network catalog: the same address is listed only once. A site that keeps link entries
