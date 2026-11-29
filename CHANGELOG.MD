@@ -1,5 +1,15 @@
 ### Versionhistory
 
+#### Version 1.6.0:
+
+    1. Base for calculators without AngularJS (assets/js/calc.js, guide: docs/RECHNER.md): the
+       calculation is written as a formula in the HTML (data-djs-calc, data-calc), a simple
+       calculator needs no JavaScript of its own. Formulas are evaluated by a small parser of
+       their own, never by eval(). With copy button for results and a link that carries the
+       current inputs (behind the #, they never reach the server)
+    2. The script is loaded only on pages whose content contains such a calculator. Existing
+       AngularJS calculators keep working unchanged
+
 #### Version 1.5.0:
 
     1. Catalog: every entry carries the dimensions of its image and its smaller versions
