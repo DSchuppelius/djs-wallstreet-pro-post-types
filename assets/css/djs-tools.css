@@ -140,7 +140,9 @@
     white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem;
 }
 .djs-sb__card img { max-width: 100%; height: auto; }
-.djs-sb__card svg { display: block; width: 100%; height: auto; max-height: 22rem; }
+/* Skizzen der Rechner: nie breiter als 48rem - sonst waechst die Schrift mit der Zeichnung.
+   Zeichnungen der zentralen Zeichenflaeche (djsDraw) rechnen in Pixeln und haben eigene Regeln. */
+.djs-sb__card svg { display: block; width: 100%; max-width: 48rem; height: auto; max-height: 22rem; margin-inline: auto; }
 @media (max-width: 600px) {
     .djs-sb__card svg text { font-size: 17px; }
     .djs-sb__card svg text.djs-nr { font-size: 12px; }
