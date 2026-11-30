@@ -1,5 +1,10 @@
 ### Versionhistory
 
+#### Version 1.9.1:
+
+    1. Tool styles: sketches inside result cards are at most 48rem wide and centered, so their
+       text no longer grows with the drawing on wide screens
+
 #### Version 1.9.0:
 
     1. Tool: new field "Title in menu" - a short label for the dropdown of the menu (up to 60
