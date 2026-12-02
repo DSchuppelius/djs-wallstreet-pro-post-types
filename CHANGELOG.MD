@@ -1,5 +1,16 @@
 ### Versionhistory
 
+#### Version 1.13.0:
+
+    1. Description of a tool without a short text (excerpt): taken from the running text of the
+       content in whole sentences (new function djs_tool_summary). Before, the beginning of the
+       content was cut off after a fixed number of words - in the middle of a sentence and
+       including the labels of the form fields. Used for the catalog, the structured data and
+       the excerpt that the theme and the Open Graph plugins read (meta description,
+       og:description). A short text entered by hand is used unchanged
+    2. List of tools: new filter "Without short text" with the number of tools concerned
+    3. The index of every site is rebuilt once on its next page view (new descriptions)
+
 #### Version 1.12.0:
 
     1. Homepage section of the toolbox: new setting "Carousel: flip automatically" (off, every

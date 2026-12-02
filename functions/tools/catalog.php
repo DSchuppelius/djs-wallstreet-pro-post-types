@@ -20,7 +20,7 @@ const DJS_TOOLS_INDEX_PREFIX = "djs_tools_index_";
 const DJS_TOOLS_NETWORK_CACHE = "djs_tools_catalog_network";
 const DJS_TOOLS_NO_AREA = "sonstige";
 // Aendert sich der Aufbau der Eintraege, wird der Index jeder Seite beim naechsten Zugriff neu gebaut.
-const DJS_TOOLS_INDEX_VERSION = 5;
+const DJS_TOOLS_INDEX_VERSION = 6;
 // Reihenfolge der Bereiche in Uebersicht und Menue: [slug => Zahl], je Seite einstellbar.
 const DJS_TOOLS_AREA_ORDER_OPTION = "djs_tool_area_order";
 
@@ -51,6 +51,100 @@ function djs_tools_area_path(int $post_id): array {
     }
     return $best;
 }
+
+// Reiner Text ohne HTML und ohne HTML-Kuerzel (&ouml; ...), Leerraum zusammengezogen.
+function djs_tool_plain_text(string $text): string {
+    $text = html_entity_decode(wp_strip_all_tags($text, true), ENT_QUOTES | ENT_HTML5, "UTF-8");
+    return trim((string) preg_replace('/[\s\x{00A0}]+/u', " ", $text));
+}
+
+// Die Absaetze des Inhalts, die Fliesstext sind. Formulare, Tabellen, Code, Ueberschriften und
+// die Rechner selbst (Baukasten .djs-sb, data-djs-calc, AngularJS) bleiben aussen vor - ihre
+// Beschriftungen ("VerhaeltnisPegelaenderungdB ...") haben in einer Beschreibung nichts zu suchen.
+function djs_tool_content_paragraphs(string $content): array {
+    $html = strip_shortcodes($content);
+    // Skripte und Stile vorab entfernen: Sie machen oft den groessten Teil des Inhalts aus.
+    $html = (string) preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', " ", $html);
+    $html = (string) preg_replace('/<!--.*?-->/s', "", $html);
+    $html = wpautop($html);
+    if (trim($html) === "" || !class_exists("DOMDocument")) {
+        return array_values(array_filter([djs_tool_plain_text($html)]));
+    }
+    $doc = new DOMDocument();
+    $previous = libxml_use_internal_errors(true);
+    $loaded = $doc->loadHTML('<?xml encoding="utf-8"?><div>' . $html . "</div>", LIBXML_NOERROR | LIBXML_NOWARNING);
+    libxml_clear_errors();
+    libxml_use_internal_errors($previous);
+    if (!$loaded) {
+        return array_values(array_filter([djs_tool_plain_text($html)]));
+    }
+    $xpath = new DOMXPath($doc);
+    $noise = "//form|//table|//select|//button|//label|//input|//textarea|//output|//svg|//canvas|//noscript|//figure|//iframe|//pre|//code"
+        . "|//h1|//h2|//h3|//h4|//h5|//h6"
+        . "|//*[@data-djs-calc]|//*[@ng-app]|//*[@data-ng-app]|//*[@ng-controller]|//*[@data-ng-controller]"
+        . "|//*[contains(concat(' ', normalize-space(@class), ' '), ' djs-sb ')]";
+    foreach (iterator_to_array($xpath->query($noise)) as $node) {
+        if ($node->parentNode) {
+            $node->parentNode->removeChild($node);
+        }
+    }
+    $paragraphs = [];
+    foreach ($xpath->query("//p") as $node) {
+        $text = djs_tool_plain_text($node->textContent);
+        // Vorlagen-Platzhalter ({{ wert }}) und Bruchstuecke sind kein Fliesstext
+        if (mb_strlen($text) >= 20 && !str_contains($text, "{{")) {
+            $paragraphs[] = $text;
+        }
+    }
+    return $paragraphs;
+}
+
+// Kurzbeschreibung eines Tools fuer Katalog, Suchmaschinen und geteilte Links: der von Hand
+// gepflegte Kurztext (Textauszug), sonst der Anfang des Fliesstexts - ganze Saetze, hoechstens
+// $max Zeichen. Passt schon der erste Satz nicht, endet er an einer Wortgrenze mit " …".
+function djs_tool_summary(WP_Post $post, int $max = 160): string {
+    static $cache = [];
+    $key = $post->ID . ":" . $max . ":" . $post->post_modified_gmt;
+    if (isset($cache[$key])) {
+        return $cache[$key];
+    }
+    $excerpt = djs_tool_plain_text($post->post_excerpt);
+    if ($excerpt !== "") {
+        return $cache[$key] = $excerpt;
+    }
+    $text = implode(" ", djs_tool_content_paragraphs($post->post_content));
+    if ($text === "") {
+        return $cache[$key] = "";
+    }
+    // Satzende: Punkt, Ausrufe- oder Fragezeichen, danach ein Grossbuchstabe, eine Ziffer oder ein Anfuehrungszeichen
+    $sentences = preg_split('/(?<=[.!?…])\s+(?=[\p{Lu}\d„"»(])/u', $text) ?: [$text];
+    $summary = "";
+    foreach ($sentences as $sentence) {
+        $next = $summary === "" ? $sentence : $summary . " " . $sentence;
+        if (mb_strlen($next) > $max) {
+            break;
+        }
+        $summary = $next;
+    }
+    if ($summary === "") {
+        $cut = mb_substr($sentences[0], 0, max(1, $max - 2));
+        $space = mb_strrpos($cut, " ");
+        $cut = $space !== false && $space > $max / 2 ? mb_substr($cut, 0, $space) : $cut;
+        $summary = rtrim($cut, " ,;:–-(") . " …";
+    }
+    return $cache[$key] = $summary;
+}
+
+// Tools ohne Kurztext: Auch der Textauszug, den WordPress, das Theme (Meta-Beschreibung) und die
+// Open-Graph-Plugins abfragen, kommt aus dem Fliesstext statt aus dem Formular. Vor wp_trim_excerpt
+// (Prioritaet 10), das nur einen leeren Auszug selbst fuellt.
+add_filter("get_the_excerpt", function ($excerpt, $post = null) {
+    $post = get_post($post);
+    if (!$post instanceof WP_Post || $post->post_type !== TOOL_POST_TYPE || trim((string) $excerpt) !== "" || post_password_required($post)) {
+        return $excerpt;
+    }
+    return djs_tool_summary($post, 155);
+}, 9, 2);
 
 // Beitragsbild fuer die Karten: Adresse, Masse und die kleineren Varianten (srcset). Die Masse
 // verhindern, dass die Seite beim Laden springt; ueber srcset laedt ein Telefon ein kleines Bild.
@@ -108,9 +202,7 @@ function djs_tools_build_site_index(): array {
     $site = wp_specialchars_decode(get_bloginfo("name"), ENT_QUOTES);
     $tools = [];
     foreach ($posts as $post) {
-        $text = $post->post_excerpt !== ""
-            ? $post->post_excerpt
-            : wp_trim_words(wp_strip_all_tags(strip_shortcodes($post->post_content), true), 22, " …");
+        $text = djs_tool_summary($post, 160);
         $path = djs_tools_area_path($post->ID);
         $tools[] = djs_tools_image($post) + [
             "id" => $post->ID,
@@ -119,7 +211,7 @@ function djs_tools_build_site_index(): array {
             "title" => wp_strip_all_tags(get_the_title($post)),
             // kurze Beschriftung fuers Menue; leer = Titel
             "menu_title" => wp_strip_all_tags((string) get_post_meta($post->ID, "_djs_tool_menu_title", true)),
-            "text" => wp_strip_all_tags($text),
+            "text" => $text,
             "url" => get_permalink($post),
             "kind" => djs_tool_kind($post->ID),
             "icon" => (string) get_post_meta($post->ID, "_djs_tool_icon", true),

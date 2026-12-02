@@ -344,7 +344,22 @@ add_action("restrict_manage_posts", function (string $post_type): void {
     ]);
     $menu_only = !empty($_GET["djs_tool_menu"]); ?>
     <label class="djs-tool-filter-menu"><input type="checkbox" name="djs_tool_menu" value="1" <?php checked($menu_only); ?>> <?php esc_html_e("In menu only", DJS_POSTTYPE_PLUGIN); ?></label>
+    <?php // Tools ohne von Hand gepflegten Kurztext (Textauszug): ihre Beschreibung fuer Suchmaschinen entsteht automatisch
+    global $wpdb;
+    $missing = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish' AND post_excerpt = ''", TOOL_POST_TYPE)); ?>
+    <label class="djs-tool-filter-menu" title="<?php esc_attr_e("Tools without a short text (excerpt): search engines get an automatic description from the beginning of the content.", DJS_POSTTYPE_PLUGIN); ?>"><input type="checkbox" name="djs_tool_no_excerpt" value="1" <?php checked(!empty($_GET["djs_tool_no_excerpt"])); ?>> <?php
+        /* translators: %s: number of published tools without a short text */
+        echo esc_html(sprintf(__("Without short text (%s)", DJS_POSTTYPE_PLUGIN), number_format_i18n($missing))); ?></label>
 <?php });
+
+// "Ohne Kurztext": WP_Query kennt dafuer keinen Parameter, daher direkt in der WHERE-Bedingung.
+add_filter("posts_where", function (string $where, WP_Query $query): string {
+    global $wpdb;
+    if (is_admin() && $query->is_main_query() && $query->get("post_type") === TOOL_POST_TYPE && !empty($_GET["djs_tool_no_excerpt"])) {
+        $where .= " AND {$wpdb->posts}.post_excerpt = ''";
+    }
+    return $where;
+}, 10, 2);
 
 add_action("pre_get_posts", function (WP_Query $query): void {
     if (!is_admin() || !$query->is_main_query() || $query->get("post_type") !== TOOL_POST_TYPE) {
