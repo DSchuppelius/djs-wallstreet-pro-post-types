@@ -1678,3 +1678,11 @@ msgstr ""
 #, php-format
 msgid "Without short text (%s)"
 msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Search terms"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Words under which the tool should also be found in the search of the toolbox and in the search suggestions - synonyms, abbreviations, colloquial terms. Not shown on the page. Separate with commas."
+msgstr ""

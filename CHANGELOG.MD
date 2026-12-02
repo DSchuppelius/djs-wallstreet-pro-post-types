@@ -1,5 +1,14 @@
 ### Versionhistory
 
+#### Version 1.14.0:
+
+    1. Tool: new field "Search terms" - words under which a tool is also found in the search of
+       the toolbox and in the search suggestions (synonyms, abbreviations), without being
+       shown on the page. Up to 300 characters; also readable and writable via the REST API
+       (field djs_tool_keywords). The catalog carries it as keywords (used by the theme from
+       3.14.0); the structured data of the tool lists them as "keywords"
+    2. The index of every site is rebuilt once on its next page view (new format)
+
 #### Version 1.13.0:
 
     1. Description of a tool without a short text (excerpt): taken from the running text of the

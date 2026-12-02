@@ -1699,3 +1699,11 @@ msgstr "Tools ohne Kurztext (Textauszug): Suchmaschinen bekommen eine automatisc
 #, php-format
 msgid "Without short text (%s)"
 msgstr "Ohne Kurztext (%s)"
+
+#: functions/meta-box/tool-meta.php
+msgid "Search terms"
+msgstr "Suchbegriffe"
+
+#: functions/meta-box/tool-meta.php
+msgid "Words under which the tool should also be found in the search of the toolbox and in the search suggestions - synonyms, abbreviations, colloquial terms. Not shown on the page. Separate with commas."
+msgstr "Wörter, unter denen das Tool in der Suche der Toolbox und in den Suchvorschlägen zusätzlich gefunden werden soll – Synonyme, Abkürzungen, umgangssprachliche Begriffe. Auf der Seite nicht sichtbar. Mit Kommas trennen."

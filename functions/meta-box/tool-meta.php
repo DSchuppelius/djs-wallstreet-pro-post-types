@@ -77,6 +77,7 @@ function djs_tool_meta_box(WP_Post $post): void {
     $icon = (string) get_post_meta($post->ID, "_djs_tool_icon", true);
     $external = (string) get_post_meta($post->ID, "_djs_tool_external_url", true);
     $menu_title = (string) get_post_meta($post->ID, "_djs_tool_menu_title", true);
+    $keywords = (string) get_post_meta($post->ID, "_djs_tool_keywords", true);
     $shown = $icon !== "" ? $icon : djs_tool_default_icon($kind);
 
     wp_nonce_field("djs_tool_meta_" . $post->ID, "djs_tool_meta_nonce"); ?>
@@ -101,6 +102,12 @@ function djs_tool_meta_box(WP_Post $post): void {
                 <label for="djs_tool_menu_title"><strong><?php esc_html_e("Title in menu", DJS_POSTTYPE_PLUGIN); ?></strong></label>
                 <input type="text" name="djs_tool_menu_title" id="djs_tool_menu_title" class="large-text" value="<?php echo esc_attr($menu_title); ?>" maxlength="60" autocomplete="off">
                 <p class="description"><?php esc_html_e("Short label for the dropdown of the menu. Empty: the title of the tool.", DJS_POSTTYPE_PLUGIN); ?></p>
+            </div>
+
+            <div class="djs-tool-field">
+                <label for="djs_tool_keywords"><strong><?php esc_html_e("Search terms", DJS_POSTTYPE_PLUGIN); ?></strong></label>
+                <textarea name="djs_tool_keywords" id="djs_tool_keywords" class="large-text" rows="2" maxlength="300" autocomplete="off"><?php echo esc_textarea($keywords); ?></textarea>
+                <p class="description"><?php esc_html_e("Words under which the tool should also be found in the search of the toolbox and in the search suggestions - synonyms, abbreviations, colloquial terms. Not shown on the page. Separate with commas.", DJS_POSTTYPE_PLUGIN); ?></p>
             </div>
 
             <div class="djs-tool-field">
@@ -173,8 +180,31 @@ function djs_tool_save_menu_title(int $post_id, string $title): void {
     }
 }
 
-// Der kurze Menuetitel ist auch ueber die REST-Schnittstelle les- und setzbar (Feld djs_tool_menu_title).
+// Suchbegriffe: Woerter, unter denen das Tool zusaetzlich gefunden wird (Synonyme, Abkuerzungen).
+// Sie stehen im Katalog ("keywords"), aber nirgends sichtbar auf der Seite.
+function djs_tool_save_keywords(int $post_id, string $keywords): void {
+    $keywords = mb_substr(trim((string) preg_replace('/\s+/u', " ", sanitize_textarea_field($keywords))), 0, 300);
+    if ($keywords !== "") {
+        update_post_meta($post_id, "_djs_tool_keywords", $keywords);
+    } else {
+        delete_post_meta($post_id, "_djs_tool_keywords");
+    }
+}
+
+// Der kurze Menuetitel und die Suchbegriffe sind auch ueber die REST-Schnittstelle les- und setzbar
+// (Felder djs_tool_menu_title, djs_tool_keywords).
 add_action("rest_api_init", function (): void {
+    register_rest_field(TOOL_POST_TYPE, "djs_tool_keywords", [
+        "get_callback" => static fn(array $post): string => (string) get_post_meta((int) $post["id"], "_djs_tool_keywords", true),
+        "update_callback" => static function ($value, WP_Post $post) {
+            if (!current_user_can("edit_post", $post->ID)) {
+                return new WP_Error("rest_forbidden", __("You are not allowed to do this.", DJS_POSTTYPE_PLUGIN), ["status" => 403]);
+            }
+            djs_tool_save_keywords($post->ID, (string) $value);
+            return true;
+        },
+        "schema" => ["type" => "string", "context" => ["view", "edit"]],
+    ]);
     register_rest_field(TOOL_POST_TYPE, "djs_tool_menu_title", [
         "get_callback" => static fn(array $post): string => (string) get_post_meta((int) $post["id"], "_djs_tool_menu_title", true),
         "update_callback" => static function ($value, WP_Post $post) {
@@ -208,6 +238,7 @@ function djs_tool_meta_save(int $post_id): void {
     djs_tool_save_in_menu($post_id, !empty($_POST["djs_tool_in_menu"]));
 
     djs_tool_save_menu_title($post_id, isset($_POST["djs_tool_menu_title"]) ? (string) wp_unslash($_POST["djs_tool_menu_title"]) : "");
+    djs_tool_save_keywords($post_id, isset($_POST["djs_tool_keywords"]) ? (string) wp_unslash($_POST["djs_tool_keywords"]) : "");
 
     // Material-Icon-Namen bestehen nur aus Kleinbuchstaben, Ziffern und Unterstrichen.
     $icon = isset($_POST["djs_tool_icon"]) ? preg_replace("/[^a-z0-9_]/", "", strtolower((string) wp_unslash($_POST["djs_tool_icon"]))) : "";

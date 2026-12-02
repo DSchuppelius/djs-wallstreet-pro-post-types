@@ -258,6 +258,11 @@ add_action("wp_head", function (): void {
     if ($image !== "") {
         $data["image"] = $image;
     }
+    // Suchbegriffe des Tools als schema.org "keywords" (bei Datensaetzen von Google empfohlen)
+    $keywords = array_values(array_filter(array_map("trim", explode(",", $plain((string) get_post_meta($post->ID, "_djs_tool_keywords", true))))));
+    if ($keywords) {
+        $data["keywords"] = implode(", ", $keywords);
+    }
     // Teil der Toolbox bzw. Databox - der gemeinsamen des Netzwerks, wenn es sie gibt
     $box_url = function_exists("djs_tools_hub_url") ? djs_tools_hub_url($kind) : "";
     $box_title = $box_url !== "" ? djs_tools_hub_title($kind) : (string) djs_tool_setting($is_data ? "tool_data_title" : "tool_archive_title", "");
