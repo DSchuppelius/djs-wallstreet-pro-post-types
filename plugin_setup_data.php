@@ -166,6 +166,7 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "tool_home_description" => "Calculators and reference tables for everyday work.",
             "tool_home_count" => 8,
             "tool_home_order" => "menu",
+            "tool_home_autoplay" => "off",
             "tool_archive_title" => "Toolbox",
             "tool_data_title" => "Databox",
             "tool_archive_intro" => "All calculators, generators and checkers at a glance, sorted by topic.",

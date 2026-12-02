@@ -1,5 +1,10 @@
 ### Versionhistory
 
+#### Version 1.12.0:
+
+    1. Homepage section of the toolbox: new setting "Carousel: flip automatically" (off, every
+       4, 6 or 10 seconds; Toolbox > Settings > Homepage section). Used by the theme from 3.12.0
+
 #### Version 1.11.1:
 
     1. Toolbox > Settings > Homepage section: the help text of "Layout" explains the carousel -
