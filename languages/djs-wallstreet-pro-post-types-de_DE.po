@@ -1646,3 +1646,19 @@ msgstr "Aufrufe in den letzten %d Tagen"
 #: functions/tools/hits.php
 msgid "Views"
 msgstr "Aufrufe"
+
+#: functions/tools/settings.php
+msgid "Order of the tools"
+msgstr "Reihenfolge der Tools"
+
+#: functions/tools/settings.php
+msgid "For tiles and carousel. \"Most viewed\" needs the counting of views (Popular tools); tools without views follow in the usual order."
+msgstr "Für Kacheln und Karussell. „Meistaufgerufene“ braucht die Zählung der Aufrufe (Beliebte Tools); Tools ohne Aufrufe folgen in der üblichen Reihenfolge."
+
+#: functions/tools/settings.php
+msgid "Tools marked \"Show in menu\" first"
+msgstr "Tools mit Häkchen „Im Menü zeigen“ zuerst"
+
+#: functions/tools/settings.php
+msgid "Most viewed tools first"
+msgstr "Meistaufgerufene Tools zuerst"

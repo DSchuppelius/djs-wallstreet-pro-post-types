@@ -78,6 +78,10 @@ function djs_tool_settings_fields(): array {
                     "areas" => __("Areas: one card per area with its first tools", DJS_POSTTYPE_PLUGIN),
                 ]],
                 "tool_home_count" => ["number", __("Number of tools", DJS_POSTTYPE_PLUGIN), __("Tools marked \"Show in menu\" come first. Enable the section \"tools\" in the Customizer (Theme layout manager).", DJS_POSTTYPE_PLUGIN)],
+                "tool_home_order" => ["select", __("Order of the tools", DJS_POSTTYPE_PLUGIN), __("For tiles and carousel. \"Most viewed\" needs the counting of views (Popular tools); tools without views follow in the usual order.", DJS_POSTTYPE_PLUGIN), [
+                    "menu" => __("Tools marked \"Show in menu\" first", DJS_POSTTYPE_PLUGIN),
+                    "popular" => __("Most viewed tools first", DJS_POSTTYPE_PLUGIN),
+                ]],
             ],
         ],
         "menu" => [

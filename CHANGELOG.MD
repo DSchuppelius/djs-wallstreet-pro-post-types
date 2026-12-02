@@ -1,5 +1,11 @@
 ### Versionhistory
 
+#### Version 1.11.0:
+
+    1. Homepage section of the toolbox: new setting "Order of the tools" (Toolbox > Settings >
+       Homepage section) - tools marked "Show in menu" first (as before) or the most viewed
+       tools first. Used by the theme from 3.11.0 for tiles and carousel
+
 #### Version 1.10.0:
 
     1. Views of the tools are counted (functions/tools/hits.php) - the basis for a list of the
