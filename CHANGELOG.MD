@@ -1,5 +1,11 @@
 ### Versionhistory
 
+#### Version 1.11.1:
+
+    1. Toolbox > Settings > Homepage section: the help text of "Layout" explains the carousel -
+       four tools side by side, flipping through the rest, and only with a number of more
+       than four (otherwise the tools appear as tiles)
+
 #### Version 1.11.0:
 
     1. Homepage section of the toolbox: new setting "Order of the tools" (Toolbox > Settings >
