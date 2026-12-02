@@ -1645,3 +1645,27 @@ msgstr ""
 #: functions/tools/settings.php
 msgid "The carousel shows four tools side by side (fewer on small screens) and flips through the rest - it needs a number below of more than four, otherwise the tools appear as tiles. With \"Areas\", the number below counts areas instead of tools."
 msgstr ""
+
+#: functions/tools/settings.php
+msgid "Carousel: flip automatically"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Pauses while the pointer or the keyboard focus is on the carousel, and visitors can stop it with a pause button. Does not run for visitors who have asked their system for reduced motion."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Off"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Every 4 seconds"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Every 6 seconds"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Every 10 seconds"
+msgstr ""

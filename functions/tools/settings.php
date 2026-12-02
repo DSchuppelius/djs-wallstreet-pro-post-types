@@ -82,6 +82,13 @@ function djs_tool_settings_fields(): array {
                     "menu" => __("Tools marked \"Show in menu\" first", DJS_POSTTYPE_PLUGIN),
                     "popular" => __("Most viewed tools first", DJS_POSTTYPE_PLUGIN),
                 ]],
+                // Schluessel mit Buchstaben: rein numerische wuerde PHP zu Zahlen machen, der Abgleich beim Speichern ist streng
+                "tool_home_autoplay" => ["select", __("Carousel: flip automatically", DJS_POSTTYPE_PLUGIN), __("Pauses while the pointer or the keyboard focus is on the carousel, and visitors can stop it with a pause button. Does not run for visitors who have asked their system for reduced motion.", DJS_POSTTYPE_PLUGIN), [
+                    "off" => __("Off", DJS_POSTTYPE_PLUGIN),
+                    "4s" => __("Every 4 seconds", DJS_POSTTYPE_PLUGIN),
+                    "6s" => __("Every 6 seconds", DJS_POSTTYPE_PLUGIN),
+                    "10s" => __("Every 10 seconds", DJS_POSTTYPE_PLUGIN),
+                ]],
             ],
         ],
         "menu" => [

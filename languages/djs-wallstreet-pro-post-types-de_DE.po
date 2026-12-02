@@ -1666,3 +1666,27 @@ msgstr "Meistaufgerufene Tools zuerst"
 #: functions/tools/settings.php
 msgid "The carousel shows four tools side by side (fewer on small screens) and flips through the rest - it needs a number below of more than four, otherwise the tools appear as tiles. With \"Areas\", the number below counts areas instead of tools."
 msgstr "Das Karussell zeigt vier Tools nebeneinander (auf kleinen Bildschirmen weniger) und blättert durch die übrigen – dafür muss die Anzahl unten größer als vier sein, sonst erscheinen die Tools als Kacheln. Bei „Bereiche“ zählt die Anzahl unten Bereiche statt Tools."
+
+#: functions/tools/settings.php
+msgid "Carousel: flip automatically"
+msgstr "Karussell: automatisch blättern"
+
+#: functions/tools/settings.php
+msgid "Pauses while the pointer or the keyboard focus is on the carousel, and visitors can stop it with a pause button. Does not run for visitors who have asked their system for reduced motion."
+msgstr "Hält an, solange Mauszeiger oder Tastaturfokus auf dem Karussell liegen; Besucher können es mit einem Pause-Knopf stoppen. Läuft nicht bei Besuchern, die in ihrem System „Bewegung reduzieren“ eingestellt haben."
+
+#: functions/tools/settings.php
+msgid "Off"
+msgstr "Aus"
+
+#: functions/tools/settings.php
+msgid "Every 4 seconds"
+msgstr "Alle 4 Sekunden"
+
+#: functions/tools/settings.php
+msgid "Every 6 seconds"
+msgstr "Alle 6 Sekunden"
+
+#: functions/tools/settings.php
+msgid "Every 10 seconds"
+msgstr "Alle 10 Sekunden"
