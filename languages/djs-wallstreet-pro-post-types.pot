@@ -1600,3 +1600,28 @@ msgstr ""
 #: functions/meta-box/tool-meta.php
 msgid "Short label for the dropdown of the menu. Empty: the title of the tool."
 msgstr ""
+
+#: functions/tools/settings.php
+msgid "Popular tools"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Count the views of the tools"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Basis for the list of the most viewed tools. Counted is only \"one more view of this tool today\" - no IP address, no cookie, nothing about the visitor. Editors and bots are not counted; the values of the last 30 days are kept."
+msgstr ""
+
+#: functions/tools/hits.php
+msgid "Tool not found."
+msgstr ""
+
+#: functions/tools/hits.php
+#, php-format
+msgid "Views in the last %d days"
+msgstr ""
+
+#: functions/tools/hits.php
+msgid "Views"
+msgstr ""
