@@ -1669,3 +1669,12 @@ msgstr ""
 #: functions/tools/settings.php
 msgid "Every 10 seconds"
 msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Tools without a short text (excerpt): search engines get an automatic description from the beginning of the content."
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+#, php-format
+msgid "Without short text (%s)"
+msgstr ""

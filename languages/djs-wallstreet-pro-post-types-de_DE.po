@@ -1690,3 +1690,12 @@ msgstr "Alle 6 Sekunden"
 #: functions/tools/settings.php
 msgid "Every 10 seconds"
 msgstr "Alle 10 Sekunden"
+
+#: functions/meta-box/tool-meta.php
+msgid "Tools without a short text (excerpt): search engines get an automatic description from the beginning of the content."
+msgstr "Tools ohne Kurztext (Textauszug): Suchmaschinen bekommen eine automatische Beschreibung aus dem Anfang des Inhalts."
+
+#: functions/meta-box/tool-meta.php
+#, php-format
+msgid "Without short text (%s)"
+msgstr "Ohne Kurztext (%s)"

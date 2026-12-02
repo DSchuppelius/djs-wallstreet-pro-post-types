@@ -243,7 +243,8 @@ add_action("wp_head", function (): void {
     $is_data = $kind === DJS_TOOL_KIND_DATA;
     // Reiner Text: get_the_title/get_the_excerpt liefern HTML-Kuerzel (&ouml;, [&hellip;]), die in JSON nichts zu suchen haben
     $plain = static fn(string $text): string => trim(html_entity_decode(wp_strip_all_tags($text, true), ENT_QUOTES | ENT_HTML5, "UTF-8"));
-    $text = $post->post_excerpt !== "" ? $post->post_excerpt : wp_trim_words(strip_shortcodes($post->post_content), 40, " …");
+    // Kurztext, sonst der Anfang des Fliesstexts in ganzen Saetzen (ohne Formularbeschriftungen)
+    $text = djs_tool_summary($post, 300);
     $data = [
         "@context" => "https://schema.org",
         "@type" => $is_data ? "Dataset" : "WebApplication",
