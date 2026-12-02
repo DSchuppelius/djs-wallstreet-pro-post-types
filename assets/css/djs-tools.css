@@ -321,7 +321,8 @@ table:is(#angular-app, #angularapp):not(.input) > tbody > tr > td { display: blo
     padding-bottom: 0.9rem;
 }
 
-.djs-sb__form:has(> .djs-sb__group) > .djs-sb__field--wide {
+.djs-sb__form:has(> .djs-sb__group) > .djs-sb__field--wide,
+.djs-sb__form:has(> .djs-sb__group) > .djs-sb__field:has(.djs-sb__checks) {
     flex: 1 0 100%;
     max-width: none;
     padding-bottom: 0;
@@ -331,7 +332,7 @@ table:is(#angular-app, #angularapp):not(.input) > tbody > tr > td { display: blo
     flex: 1 1 min(100%, 17rem);
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.8rem), 1fr));
-    align-content: start;
+    align-content: end; /* Felder nebeneinander stehender Gruppen auf gleicher Höhe, auch wenn eine Beschriftung umbricht */
     gap: 0.6rem 0.75rem;
     min-width: 0;
     margin: 0;
@@ -398,7 +399,7 @@ table:is(#angular-app, #angularapp):not(.input) > tbody > tr > td { display: blo
 }
 
 /* Blendet ein Rechner alle Felder einer Gruppe aus, verschwindet auch ihr Rahmen */
-.djs-sb__group:not(:has(> .djs-sb__field:not([style*="none"]))) {
+.djs-sb__group:not(:has(> .djs-sb__field:not([style*="none"]):not([hidden]))) {
     display: none;
 }
 
@@ -428,7 +429,7 @@ table:is(#angular-app, #angularapp):not(.input) > tbody > tr > td { display: blo
     font-size: 0.9em;
 }
 
-.djs-sb__group .djs-sb__field input {
+.djs-sb__group .djs-sb__field input:not([type="color"]) {
     padding-inline: 0.6rem;
 }
 
