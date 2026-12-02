@@ -1625,3 +1625,19 @@ msgstr ""
 #: functions/tools/hits.php
 msgid "Views"
 msgstr ""
+
+#: functions/tools/settings.php
+msgid "Order of the tools"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "For tiles and carousel. \"Most viewed\" needs the counting of views (Popular tools); tools without views follow in the usual order."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Tools marked \"Show in menu\" first"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Most viewed tools first"
+msgstr ""
