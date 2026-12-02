@@ -299,3 +299,158 @@ table:is(#angular-app, #angularapp):not(.input) > tbody > tr > td { display: blo
     :is(#angular-app table, table#angular-app).djs-lbl td.djs-multi :is(input:not([type=checkbox]):not([type=radio]), select) { flex: 1 1 6rem; width: auto !important; min-width: 0; float: none; margin: 0 !important; }
     :is(#angular-app table, table#angular-app).djs-lbl td.djs-multi button { flex: 0 0 auto; margin: 0; }
 }
+
+/* Gruppen in Eingabemasken
+ *
+ * <form class="djs-sb__form">
+ *   <fieldset class="djs-sb__group"><legend>Erstes Datum</legend> … Felder … </fieldset>
+ * </form>
+ *
+ * Varianten: --zeile (ganze Zeile, 5 bis 6 Felder), --breit (ganze Zeile), --weit (lange Einheiten),
+ *            --eng (kurze Zahlen), --kurz (viele kurze Zahlen), --date (Tag, Monat, Jahr)
+ */
+.djs-sb__form:has(> .djs-sb__group) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+}
+
+.djs-sb__form:has(> .djs-sb__group) > .djs-sb__field {
+    flex: 1 1 13rem;
+    max-width: 22rem;
+    padding-bottom: 0.9rem;
+}
+
+.djs-sb__form:has(> .djs-sb__group) > .djs-sb__field--wide {
+    flex: 1 0 100%;
+    max-width: none;
+    padding-bottom: 0;
+}
+
+.djs-sb__group {
+    flex: 1 1 min(100%, 17rem);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.8rem), 1fr));
+    align-content: start;
+    gap: 0.6rem 0.75rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0.35rem 0.85rem 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 0.6rem;
+    background: rgba(0, 0, 0, 0.12);
+}
+
+/* Breite nach Zahl der Felder */
+.djs-sb__group:has(> .djs-sb__field:nth-of-type(3)) {
+    flex-basis: min(100%, 28rem);
+}
+
+.djs-sb__group:has(> .djs-sb__field:nth-of-type(4)) {
+    flex-basis: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+
+.djs-sb__group--breit {
+    flex-basis: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+
+.djs-sb__group:has(> .djs-sb__field:nth-of-type(6)) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.djs-sb__form .djs-sb__group--eng.djs-sb__group--eng {
+    flex-basis: min(100%, 17rem);
+    grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+}
+
+.djs-sb__form .djs-sb__group--date.djs-sb__group--date {
+    flex-basis: min(100%, 17rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.djs-sb__form .djs-sb__group--date.djs-sb__group--date:has(select) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 4fr);
+}
+
+.djs-sb__group--date select {
+    padding-inline: 0.6rem 1.6rem;
+}
+
+.djs-sb__form .djs-sb__group--weit.djs-sb__group--weit {
+    flex-basis: min(100%, 24rem);
+}
+
+.djs-sb__form .djs-sb__group--zeile.djs-sb__group--zeile {
+    flex-basis: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.2rem), 1fr));
+}
+
+.djs-sb__form .djs-sb__group--kurz.djs-sb__group--kurz {
+    flex-basis: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+}
+
+/* Gruppe mit nur einem Feld nicht über die ganze Zeile ziehen */
+.djs-sb__group:not(:has(> .djs-sb__field:nth-of-type(2))) {
+    max-width: 24rem;
+}
+
+/* Blendet ein Rechner alle Felder einer Gruppe aus, verschwindet auch ihr Rahmen */
+.djs-sb__group:not(:has(> .djs-sb__field:not([style*="none"]))) {
+    display: none;
+}
+
+.djs-sb__group > legend {
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0 0.4rem;
+    border: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: inherit;
+}
+
+.djs-sb__group .djs-sb__field label {
+    font-size: 0.92em;
+    font-weight: 500;
+}
+
+.djs-sb__group .djs-sb__in {
+    gap: 0.35rem;
+}
+
+.djs-sb__group .djs-sb__in > span {
+    min-width: 0;
+    font-size: 0.9em;
+}
+
+.djs-sb__group .djs-sb__field input {
+    padding-inline: 0.6rem;
+}
+
+/* Kein leerer Platz rechts, wenn ein Feld keine Einheit hat */
+.djs-sb__in > span:empty {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .djs-sb__form:has(> .djs-sb__group) > .djs-sb__field {
+        max-width: none;
+    }
+
+    .djs-sb__group {
+        padding-inline: 0.6rem;
+    }
+
+    .djs-sb__group--date {
+        gap: 0.5rem;
+    }
+
+    .djs-sb__group--date .djs-sb__field input {
+        padding-inline: 0.45rem;
+    }
+}
