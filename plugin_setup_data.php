@@ -172,6 +172,7 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "tool_menu_per_area" => 6,
             "tool_show_meta" => false,
             "tool_comments_open" => false,
+            "tool_count_hits" => true,
             "tool_overview_style" => "list",
             "tool_single_layout" => "full",
             "tool_home_style" => "tiles",

@@ -1621,3 +1621,28 @@ msgstr "Titel im Menü"
 #: functions/meta-box/tool-meta.php
 msgid "Short label for the dropdown of the menu. Empty: the title of the tool."
 msgstr "Kurze Beschriftung für das Aufklappmenü. Leer: der Titel des Tools."
+
+#: functions/tools/settings.php
+msgid "Popular tools"
+msgstr "Beliebte Tools"
+
+#: functions/tools/settings.php
+msgid "Count the views of the tools"
+msgstr "Aufrufe der Tools zählen"
+
+#: functions/tools/settings.php
+msgid "Basis for the list of the most viewed tools. Counted is only \"one more view of this tool today\" - no IP address, no cookie, nothing about the visitor. Editors and bots are not counted; the values of the last 30 days are kept."
+msgstr "Grundlage für die Liste der meistaufgerufenen Tools. Gezählt wird nur „ein Aufruf mehr für dieses Tool heute“ – keine IP-Adresse, kein Cookie, nichts über den Besucher. Bearbeiter und Bots zählen nicht mit; aufbewahrt werden die Werte der letzten 30 Tage."
+
+#: functions/tools/hits.php
+msgid "Tool not found."
+msgstr "Tool nicht gefunden."
+
+#: functions/tools/hits.php
+#, php-format
+msgid "Views in the last %d days"
+msgstr "Aufrufe in den letzten %d Tagen"
+
+#: functions/tools/hits.php
+msgid "Views"
+msgstr "Aufrufe"

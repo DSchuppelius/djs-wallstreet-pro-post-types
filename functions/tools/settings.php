@@ -61,6 +61,12 @@ function djs_tool_settings_fields(): array {
                 "tool_comments_open" => ["checkbox", __("Open comments on all tools", DJS_POSTTYPE_PLUGIN), __("Regardless of the age of a tool and of the setting \"Allow comments\" at the single tool. Without this, comments follow the setting at each tool (editor: Discussion; list: Quick Edit).", DJS_POSTTYPE_PLUGIN)],
             ],
         ],
+        "hits" => [
+            "title" => __("Popular tools", DJS_POSTTYPE_PLUGIN),
+            "fields" => [
+                "tool_count_hits" => ["checkbox", __("Count the views of the tools", DJS_POSTTYPE_PLUGIN), __("Basis for the list of the most viewed tools. Counted is only \"one more view of this tool today\" - no IP address, no cookie, nothing about the visitor. Editors and bots are not counted; the values of the last 30 days are kept.", DJS_POSTTYPE_PLUGIN)],
+            ],
+        ],
         "home" => [
             "title" => __("Homepage section", DJS_POSTTYPE_PLUGIN),
             "fields" => [

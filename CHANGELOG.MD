@@ -1,5 +1,20 @@
 ### Versionhistory
 
+#### Version 1.10.0:
+
+    1. Views of the tools are counted (functions/tools/hits.php) - the basis for a list of the
+       most viewed tools. The page of a tool reports its view by script to the REST route
+       djs/v1/tools/<id>/hit, which also works behind a page cache. Stored is only "one more
+       view of this tool today": no IP address, no cookie, nothing about the visitor. Editors,
+       previews and bots are not counted, reloading within a browser session counts once
+    2. Daily values of the last 30 days per site in a network option (push principle like the
+       catalog). With a persistent object cache the views are collected there and written to
+       the option hourly by cron; without one they are written directly
+    3. New function djs_tools_popular() returns the most viewed tools of the catalog (by kind
+       and area, across the network by address); djs_tools_hits_of() the views of one entry
+    4. List of tools: new column "Views" (last 30 days). New setting Toolbox > Settings >
+       Popular tools to switch the counting off (filter djs_tools_hits_enabled)
+
 #### Version 1.9.1:
 
     1. Tool styles: sketches inside result cards are at most 48rem wide and centered, so their
