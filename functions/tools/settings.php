@@ -72,7 +72,7 @@ function djs_tool_settings_fields(): array {
             "fields" => [
                 "tool_home_title" => ["text", __("Title", DJS_POSTTYPE_PLUGIN), ""],
                 "tool_home_description" => ["text", __("Description", DJS_POSTTYPE_PLUGIN), ""],
-                "tool_home_style" => ["select", __("Layout", DJS_POSTTYPE_PLUGIN), __("With \"Areas\", the number below counts areas instead of tools.", DJS_POSTTYPE_PLUGIN), [
+                "tool_home_style" => ["select", __("Layout", DJS_POSTTYPE_PLUGIN), __("The carousel shows four tools side by side (fewer on small screens) and flips through the rest - it needs a number below of more than four, otherwise the tools appear as tiles. With \"Areas\", the number below counts areas instead of tools.", DJS_POSTTYPE_PLUGIN), [
                     "tiles" => __("Tiles: a selection of tools", DJS_POSTTYPE_PLUGIN),
                     "carousel" => __("Carousel: a selection of tools to flip through", DJS_POSTTYPE_PLUGIN),
                     "areas" => __("Areas: one card per area with its first tools", DJS_POSTTYPE_PLUGIN),
