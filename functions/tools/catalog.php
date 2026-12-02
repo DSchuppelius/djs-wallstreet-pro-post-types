@@ -228,9 +228,30 @@ function djs_tools_build_site_index(): array {
 
 function djs_tools_rebuild_site_index(): array {
     $tools = djs_tools_build_site_index();
-    update_site_option(djs_tools_index_key(), ["built" => time(), "v" => DJS_TOOLS_INDEX_VERSION, "site" => djs_tools_site_record(), "tools" => $tools]);
+    $before = get_site_option(djs_tools_index_key());
+    $site = djs_tools_site_record();
+    update_site_option(djs_tools_index_key(), ["built" => time(), "v" => DJS_TOOLS_INDEX_VERSION, "site" => $site, "tools" => $tools]);
     delete_site_transient(DJS_TOOLS_NETWORK_CACHE);
+    // Nur wenn sich wirklich etwas geaendert hat - Speichern ohne Aenderung laesst den Seiten-Cache stehen.
+    if (!is_array($before) || ($before["tools"] ?? null) != $tools || ($before["site"] ?? null) != $site) {
+        djs_tools_catalog_changed();
+    }
     return $tools;
+}
+
+// Der Katalog steht auf vielen gespeicherten Seiten: Toolbox, Databox, Startseite, im Menue jeder
+// Seite - und bei gemeinsamem Katalog auf den anderen Seiten des Netzwerks. Ein Seiten-Cache
+// wuerde ein neues oder geaendertes Tool dort erst nach Ablauf seiner Lebensdauer zeigen, deshalb
+// wird er geleert. WP-Optimize leert dabei den Cache aller Seiten des Netzwerks; andere Caches
+// haengen sich an die Aktion djs_tools_catalog_changed.
+function djs_tools_catalog_changed(): void {
+    if (apply_filters("djs_tools_purge_page_cache", true) && function_exists("WP_Optimize") && method_exists(WP_Optimize(), "get_page_cache")) {
+        $cache = WP_Optimize()->get_page_cache();
+        if (is_object($cache) && method_exists($cache, "is_enabled") && $cache->is_enabled()) {
+            $cache->purge();
+        }
+    }
+    do_action("djs_tools_catalog_changed");
 }
 
 // Ein Rebuild pro Request, am Ende - dann sind Begriffe und Meta-Felder gespeichert,

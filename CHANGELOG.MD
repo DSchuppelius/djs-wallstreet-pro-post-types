@@ -1,5 +1,13 @@
 ### Versionhistory
 
+#### Version 1.14.1:
+
+    1. Page cache: when the catalog of tools changes (tool saved, deleted, moved to another
+       area, settings of the toolbox), the page cache of WP-Optimize is emptied - the catalog
+       stands on the toolbox, the homepage and in the menu of every page, also on the other
+       sites of a network. Saving without a change leaves the cache alone. Other caches can
+       hook into the action djs_tools_catalog_changed (filter djs_tools_purge_page_cache)
+
 #### Version 1.14.0:
 
     1. Tool: new field "Search terms" - words under which a tool is also found in the search of
