@@ -1,5 +1,16 @@
 ### Versionhistory
 
+#### Version 1.16.0:
+
+    1. Tools: result tables of the calculators (table.djs-pt in .djs-sb__out) can be sorted by
+       a click on the column head (ascending - descending - as calculated) and saved as CSV,
+       like the tables of the theme's databox. The tables are built anew with every run of the
+       calculator, so the theme's table tools never saw them. A column is only sortable if
+       all its values are numbers with the same unit, dates or text; a total row at the end
+       stays at the bottom, the chosen order survives a new run. Script
+       assets/js/djs-tool-tables.js, loaded only where the content has a result area
+       (filter djs_tool_tables_enqueue); class no-tools leaves a table alone
+
 #### Version 1.15.1:
 
     1. Tools: select fields in groups get more room from 62rem on - they are wider than number

@@ -41,6 +41,32 @@ function plugin_posttype_enqueue_calc() {
 }
 add_action("wp_enqueue_scripts", "plugin_posttype_enqueue_calc");
 
+// Ergebnistabellen der Rechner (assets/js/djs-tool-tables.js): Sortieren und CSV fuer die
+// Tabellen, die ein Rechner bei jedem Lauf neu in .djs-sb__out schreibt. Geladen nur, wo der
+// Inhalt einen solchen Ergebnisbereich hat - egal ob Tool, Seite oder Beitrag.
+function plugin_posttype_enqueue_tool_tables() {
+    if (!is_singular()) {
+        return;
+    }
+    $post = get_queried_object();
+    $needed = $post instanceof WP_Post && str_contains((string) $post->post_content, "djs-sb__out");
+    if (!apply_filters("djs_tool_tables_enqueue", $needed, $post)) {
+        return;
+    }
+    $file = DJS_POSTTYPE_PLUGIN_ASSETS_PATH . "js/djs-tool-tables.js";
+    if (!is_readable($file)) {
+        return;
+    }
+    wp_enqueue_script(
+        "djs-tool-tables",
+        DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "js/djs-tool-tables.js",
+        [],
+        (string) filemtime($file),
+        ["strategy" => "defer", "in_footer" => true]
+    );
+}
+add_action("wp_enqueue_scripts", "plugin_posttype_enqueue_tool_tables");
+
 // Gemeinsame Stile der Werkzeuge (assets/css/djs-tools.css): auf jedem einzelnen Werkzeug, sonst
 // nur dort, wo der Inhalt den Baukasten oder ein altes Formular enthaelt. Im Quelltext der Seite
 // steht dann <link id="djs-tools-css" ...>.
