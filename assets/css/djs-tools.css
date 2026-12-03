@@ -456,21 +456,38 @@ table:is(#angular-app, #angularapp):not(.input) > tbody > tr > td { display: blo
     }
 }
 
-/* Auswahlfelder in Gruppen: ab 62rem doppelt so breit, damit lange Auswahltexte seltener abgeschnitten
- * werden. Auf kleineren Bildschirmen ändert sich nichts.
+/* Auswahlfelder in Gruppen: mehr Platz auf großen Bildschirmen (ab 62rem).
  *
- * Gemessen an 472 Eingabemasken (abgeschnittene Auswahltexte, vorher -> nachher):
- *   1060 px: 68 -> 15, 1200 px: 58 -> 14, 1900 px: 58 -> 18. Die Masken werden dabei etwa 4 % höher.
- *
- * Datumsgruppen (--date) bleiben aus: ihre drei festen Spalten (Tag, Monat, Jahr) stehen in einer Zeile,
- * ein doppelt breiter Monat schöbe das Jahr in eine zweite.
+ * - Auswahlfelder werden breiter als Zahlenfelder, jede Zeile wird ganz gefüllt.
+ * - Gruppen mit Auswahlfeld und mindestens drei Feldern bekommen eine eigene Zeile.
+ * - Gruppen mit --zeile und --breit bleiben über die ganze Zeile.
+ * - Datum, --kurz und --eng bleiben unverändert.
  */
 @media (min-width: 62rem) {
-    .djs-sb__group:not(.djs-sb__group--date) > .djs-sb__field:has(> select) {
-        grid-column: span 2;
+    .djs-sb__form .djs-sb__group:not(.djs-sb__group--date, .djs-sb__group--zeile, .djs-sb__group--kurz, .djs-sb__group--eng, .djs-sb__group--breit):has(> .djs-sb__field > select) {
+        flex-basis: min(100%, 28rem);
     }
 
-    .djs-sb__form .djs-sb__group:not(.djs-sb__group--date):has(> .djs-sb__field > select) {
-        flex-basis: min(100%, 24rem);
+    .djs-sb__form .djs-sb__group:not(.djs-sb__group--date, .djs-sb__group--zeile, .djs-sb__group--kurz, .djs-sb__group--eng, .djs-sb__group--breit):has(> .djs-sb__field > select):has(> .djs-sb__field:nth-of-type(3)) {
+        flex-basis: 100%;
+    }
+
+    .djs-sb__form .djs-sb__group:not(.djs-sb__group--date, .djs-sb__group--kurz, .djs-sb__group--eng):has(> .djs-sb__field > select) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+
+    .djs-sb__form .djs-sb__group:not(.djs-sb__group--date, .djs-sb__group--kurz, .djs-sb__group--eng):has(> .djs-sb__field > select) > .djs-sb__field {
+        flex: 1 1 9.2rem;
+        min-width: 0;
+    }
+
+    .djs-sb__form .djs-sb__group:not(.djs-sb__group--date, .djs-sb__group--kurz, .djs-sb__group--eng):has(> .djs-sb__field > select) > .djs-sb__field:has(> select) {
+        flex: 2 1 16rem;
+    }
+
+    .djs-sb__form .djs-sb__group:not(.djs-sb__group--date, .djs-sb__group--kurz, .djs-sb__group--eng):has(> .djs-sb__field > select) > .djs-sb__field--wide {
+        flex-basis: 100%;
     }
 }
