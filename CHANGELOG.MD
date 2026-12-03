@@ -1,5 +1,13 @@
 ### Versionhistory
 
+#### Version 1.15.0:
+
+    1. Tools: groups in input forms - <fieldset class="djs-sb__group"> with a legend holds the
+       fields that belong together, the width follows the number of fields. Variants --zeile,
+       --breit, --weit, --eng, --kurz and --date (day, month, year)
+    2. Tools: select fields in groups are twice as wide from 62rem on, long options are cut off
+       less often. Date groups keep day, month and year in one line
+
 #### Version 1.14.1:
 
     1. Page cache: when the catalog of tools changes (tool saved, deleted, moved to another
