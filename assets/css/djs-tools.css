@@ -455,3 +455,22 @@ table:is(#angular-app, #angularapp):not(.input) > tbody > tr > td { display: blo
         padding-inline: 0.45rem;
     }
 }
+
+/* Auswahlfelder in Gruppen: ab 62rem doppelt so breit, damit lange Auswahltexte seltener abgeschnitten
+ * werden. Auf kleineren Bildschirmen ändert sich nichts.
+ *
+ * Gemessen an 472 Eingabemasken (abgeschnittene Auswahltexte, vorher -> nachher):
+ *   1060 px: 68 -> 15, 1200 px: 58 -> 14, 1900 px: 58 -> 18. Die Masken werden dabei etwa 4 % höher.
+ *
+ * Datumsgruppen (--date) bleiben aus: ihre drei festen Spalten (Tag, Monat, Jahr) stehen in einer Zeile,
+ * ein doppelt breiter Monat schöbe das Jahr in eine zweite.
+ */
+@media (min-width: 62rem) {
+    .djs-sb__group:not(.djs-sb__group--date) > .djs-sb__field:has(> select) {
+        grid-column: span 2;
+    }
+
+    .djs-sb__form .djs-sb__group:not(.djs-sb__group--date):has(> .djs-sb__field > select) {
+        flex-basis: min(100%, 24rem);
+    }
+}
