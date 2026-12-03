@@ -1,5 +1,11 @@
 ### Versionhistory
 
+#### Version 1.15.1:
+
+    1. Tools: select fields in groups get more room from 62rem on - they are wider than number
+       fields and every line is filled completely; a group with a select field and at least
+       three fields takes a line of its own. Date groups, --kurz and --eng stay as they are
+
 #### Version 1.15.0:
 
     1. Tools: groups in input forms - <fieldset class="djs-sb__group"> with a legend holds the
