@@ -458,7 +458,8 @@ table:is(#angular-app, #angularapp):not(.input) > tbody > tr > td { display: blo
 
 /* Auswahlfelder in Gruppen: mehr Platz auf großen Bildschirmen (ab 62rem).
  *
- * - Auswahlfelder werden breiter als Zahlenfelder, jede Zeile wird ganz gefüllt.
+ * - Auswahlfelder richten sich nach ihrem längsten Text, Zahlenfelder teilen sich den Rest;
+ *   jede Zeile wird ganz gefüllt.
  * - Gruppen mit Auswahlfeld und mindestens drei Feldern bekommen eine eigene Zeile.
  * - Gruppen mit --zeile und --breit bleiben über die ganze Zeile.
  * - Datum, --kurz und --eng bleiben unverändert.
@@ -479,15 +480,27 @@ table:is(#angular-app, #angularapp):not(.input) > tbody > tr > td { display: blo
     }
 
     .djs-sb__form .djs-sb__group:not(.djs-sb__group--date, .djs-sb__group--kurz, .djs-sb__group--eng):has(> .djs-sb__field > select) > .djs-sb__field {
-        flex: 1 1 9.2rem;
+        flex: 1 1 8rem;
         min-width: 0;
     }
 
     .djs-sb__form .djs-sb__group:not(.djs-sb__group--date, .djs-sb__group--kurz, .djs-sb__group--eng):has(> .djs-sb__field > select) > .djs-sb__field:has(> select) {
-        flex: 2 1 16rem;
+        flex: 2 1 auto; /* so breit wie der längste Auswahltext */
+        min-width: min(100%, 6.8rem);
     }
 
-    .djs-sb__form .djs-sb__group:not(.djs-sb__group--date, .djs-sb__group--kurz, .djs-sb__group--eng):has(> .djs-sb__field > select) > .djs-sb__field--wide {
+    /* Das letzte Feld nicht über die ganze Zeile ziehen, wenn es allein in der letzten Zeile landet:
+       ein Auswahlfeld bleibt so breit wie sein Text, ein Zahlenfeld höchstens halb so breit */
+    .djs-sb__form .djs-sb__group:not(.djs-sb__group--date, .djs-sb__group--kurz, .djs-sb__group--eng):has(> .djs-sb__field > select) > .djs-sb__field:last-of-type:not(:first-of-type):has(> select) {
+        flex-grow: 0;
+    }
+
+    .djs-sb__form .djs-sb__group:not(.djs-sb__group--date, .djs-sb__group--kurz, .djs-sb__group--eng):has(> .djs-sb__field > select) > .djs-sb__field:last-of-type:not(:has(> select)) {
+        max-width: calc(50% - 0.375rem);
+    }
+
+    .djs-sb__form .djs-sb__group:not(.djs-sb__group--date, .djs-sb__group--kurz, .djs-sb__group--eng):has(> .djs-sb__field > select) > .djs-sb__field--wide.djs-sb__field--wide {
         flex-basis: 100%;
+        max-width: none;
     }
 }
