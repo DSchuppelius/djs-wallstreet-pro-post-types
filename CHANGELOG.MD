@@ -1,5 +1,15 @@
 ### Versionhistory
 
+#### Version 1.20.0:
+
+    1. Tools: new choice "Hub" for the layout of toolbox and databox (Toolbox > Settings) -
+       search over the whole catalogue, popular, remembered and recently used tools, one
+       card per area; made for sites with many tools. Needs theme DJS-Wallstreet-Pro 3.21.0
+       or newer, an older theme keeps showing the list
+    2. Share bar (djs-share.js): after the browser's back button the tools calculate once
+       more, because the browser restores the field values only after the scripts in the
+       content have run
+
 #### Version 1.19.2:
 
     1. Building calculators (djs-bk.js): the page keeps its position when a choice tile is

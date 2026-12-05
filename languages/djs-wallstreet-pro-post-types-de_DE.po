@@ -1543,8 +1543,8 @@ msgid "Layout of toolbox and databox"
 msgstr "Darstellung von Toolbox und Databox"
 
 #: functions/tools/settings.php
-msgid "The page templates \"Tools: list\", \"Tools: tiles\" and \"Tools: tabs\" show an overview on any page, regardless of this setting."
-msgstr "Die Seitentemplates „Tools: Liste“, „Tools: Kacheln“ und „Tools: Reiter“ zeigen eine Übersicht auf jeder beliebigen Seite, unabhängig von dieser Einstellung."
+msgid "The page templates \"Tools: list\", \"Tools: tiles\", \"Tools: tabs\" and \"Tools: hub\" show an overview on any page, regardless of this setting."
+msgstr "Die Seitentemplates „Tools: Liste“, „Tools: Kacheln“, „Tools: Reiter“ und „Tools: Hub“ zeigen eine Übersicht auf jeder beliebigen Seite, unabhängig von dieser Einstellung."
 
 #: functions/tools/settings.php
 msgid "List: one box with links per area"
@@ -1792,3 +1792,7 @@ msgstr "Link zu den Nutzungshinweisen"
 #: functions/tools/settings.php
 msgid "Address of the page with the detailed terms for using the tools, e.g. /nutzungshinweise/. Shown as a link at the end of the notice; empty: no link."
 msgstr "Adresse der Seite mit den ausführlichen Hinweisen zur Nutzung der Tools, z. B. /nutzungshinweise/. Steht als Link am Ende des Hinweises; leer: kein Link."
+
+#: functions/tools/settings.php
+msgid "Hub: search, popular and remembered tools, one card per area - for many tools (theme 3.21.0 or newer)"
+msgstr "Hub: Suche, beliebte und gemerkte Tools, je Bereich eine Karte – für viele Tools (Theme ab 3.21.0)"

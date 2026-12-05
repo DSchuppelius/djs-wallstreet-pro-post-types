@@ -41,10 +41,11 @@ function djs_tool_settings_fields(): array {
                 "tool_archive_intro" => ["textarea", __("Introduction of the toolbox", DJS_POSTTYPE_PLUGIN), __("Shown above the search field.", DJS_POSTTYPE_PLUGIN)],
                 "tool_data_title" => ["text", __("Title of the databox", DJS_POSTTYPE_PLUGIN), ""],
                 "tool_data_intro" => ["textarea", __("Introduction of the databox", DJS_POSTTYPE_PLUGIN), ""],
-                "tool_overview_style" => ["select", __("Layout of toolbox and databox", DJS_POSTTYPE_PLUGIN), __("The page templates \"Tools: list\", \"Tools: tiles\" and \"Tools: tabs\" show an overview on any page, regardless of this setting.", DJS_POSTTYPE_PLUGIN), [
+                "tool_overview_style" => ["select", __("Layout of toolbox and databox", DJS_POSTTYPE_PLUGIN), __("The page templates \"Tools: list\", \"Tools: tiles\", \"Tools: tabs\" and \"Tools: hub\" show an overview on any page, regardless of this setting.", DJS_POSTTYPE_PLUGIN), [
                     "list" => __("List: one box with links per area", DJS_POSTTYPE_PLUGIN),
                     "tiles" => __("Tiles: image or icon and short text, grouped by area", DJS_POSTTYPE_PLUGIN),
                     "tabs" => __("Tabs: tiles, one tab per area", DJS_POSTTYPE_PLUGIN),
+                    "hub" => __("Hub: search, popular and remembered tools, one card per area - for many tools (theme 3.21.0 or newer)", DJS_POSTTYPE_PLUGIN),
                 ]],
             ],
         ],

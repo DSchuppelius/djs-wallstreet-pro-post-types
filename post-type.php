@@ -4,7 +4,7 @@ Plugin Name: DJS-Wallstreet-Pro Post-Types
 Plugin URI: https://github.com/DSchuppelius/djs-wallstreet-pro-post-types
 Update URI: https://github.com/DSchuppelius/djs-wallstreet-pro-post-types/releases/latest/
 Description: Adds Post-Types to DJS-Wallstreet-Pro
-Version: 1.19.2
+Version: 1.20.0
 Author: Daniel Joerg Schuppelius
 Author URI: https://schuppelius.org
 License: GNU General Public License v3 or later
@@ -66,7 +66,7 @@ if (!class_exists('DJS_Wallstreet_Pro_PostTypes') && class_exists('DJS_Base')) {
         protected function setup_globals() {
             parent::setup_globals();
             /** Versions **********************************************************/
-            $this->version = '1.19.2';
+            $this->version = '1.20.0';
             $this->db_version = 'none';
         }
 
