@@ -1,5 +1,10 @@
 ### Versionhistory
 
+#### Version 1.19.1:
+
+    1. Building calculators (djs-bk.js): the look is synchronised again when the visitor
+       returns to the page (back button, restored form values) and shortly after loading
+
 #### Version 1.19.0:
 
     1. Tools: notice "without guarantee" on every single tool and table - results without
