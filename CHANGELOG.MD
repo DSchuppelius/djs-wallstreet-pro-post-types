@@ -1,5 +1,11 @@
 ### Versionhistory
 
+#### Version 1.19.2:
+
+    1. Building calculators (djs-bk.js): the page keeps its position when a choice tile is
+       clicked and the form below changes its height (no jump any more)
+    2. Building calculators (djs-bk.css): a locked choice is not shown as active
+
 #### Version 1.19.1:
 
     1. Building calculators (djs-bk.js): the look is synchronised again when the visitor
