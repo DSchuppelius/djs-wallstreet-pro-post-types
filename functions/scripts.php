@@ -115,4 +115,30 @@ function plugin_posttype_enqueue_tool_bk() {
     }
 }
 add_action("wp_enqueue_scripts", "plugin_posttype_enqueue_tool_bk", 21);
+
+// Teilen-Leiste unter den Werkzeugen (assets/js/djs-share.js): Knoepfe "Link mit Eingaben kopieren"
+// und "Drucken", Stile in djs-tools.css (.djs-share). Geladen nur, wo der Inhalt sie aufruft -
+// (window.djsShareQ = window.djsShareQ || []).push({}) - egal ob Tool, Seite oder Beitrag.
+function plugin_posttype_enqueue_tool_share() {
+    if (!is_singular()) {
+        return;
+    }
+    $post = get_queried_object();
+    $needed = $post instanceof WP_Post && str_contains((string) $post->post_content, "djsShareQ");
+    if (!apply_filters("djs_tool_share_enqueue", $needed, $post)) {
+        return;
+    }
+    $file = DJS_POSTTYPE_PLUGIN_ASSETS_PATH . "js/djs-share.js";
+    if (!is_readable($file)) {
+        return;
+    }
+    wp_enqueue_script(
+        "djs-share",
+        DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "js/djs-share.js",
+        [],
+        (string) filemtime($file),
+        ["strategy" => "defer", "in_footer" => true]
+    );
+}
+add_action("wp_enqueue_scripts", "plugin_posttype_enqueue_tool_share");
 ?>

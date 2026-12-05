@@ -1,5 +1,14 @@
 ### Versionhistory
 
+#### Version 1.18.0:
+
+    1. Tools: share bar below the tools - buttons "Link mit Eingaben kopieren" (the link
+       carries the current inputs and restores them when opened) and "Drucken". Password,
+       file and hidden fields never get into the link, on password tools there is no link
+       button at all. Script assets/js/djs-share.js, loaded only where the content calls it:
+       (window.djsShareQ = window.djsShareQ || []).push({}) - options strikt and keinLink,
+       filter djs_tool_share_enqueue. The styles (.djs-share) are already in djs-tools.css
+
 #### Version 1.17.0:
 
     1. Tools: look of the building calculators - picture buttons instead of select fields,
