@@ -1,5 +1,12 @@
 ### Versionhistory
 
+#### Version 1.18.2:
+
+    1. Tools: look of the building calculators (djs-bk.js) - picture buttons that head a group
+       with further fields get a group of their own in front of it, with the name of the
+       choice as its legend; the remaining fields stay in their group next to it. A group
+       whose fields are all hidden disappears and comes back with its fields
+
 #### Version 1.18.1:
 
     1. Tools: the share bar script (djs-share.js) is loaded on every single tool, no longer
