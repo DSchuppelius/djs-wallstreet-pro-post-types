@@ -1522,7 +1522,7 @@ msgid "Layout of toolbox and databox"
 msgstr ""
 
 #: functions/tools/settings.php
-msgid "The page templates \"Tools: list\", \"Tools: tiles\" and \"Tools: tabs\" show an overview on any page, regardless of this setting."
+msgid "The page templates \"Tools: list\", \"Tools: tiles\", \"Tools: tabs\" and \"Tools: hub\" show an overview on any page, regardless of this setting."
 msgstr ""
 
 #: functions/tools/settings.php
@@ -1770,4 +1770,8 @@ msgstr ""
 
 #: functions/tools/settings.php
 msgid "Address of the page with the detailed terms for using the tools, e.g. /nutzungshinweise/. Shown as a link at the end of the notice; empty: no link."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Hub: search, popular and remembered tools, one card per area - for many tools (theme 3.21.0 or newer)"
 msgstr ""
