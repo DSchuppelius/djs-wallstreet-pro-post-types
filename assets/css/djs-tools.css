@@ -206,10 +206,24 @@
 
 .djs-share { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1.25rem 0 .75rem; }
 
+/* Hinweis "ohne Gewaehr" am Ende jedes Tools (functions/tools/notice.php); --strict: deutliche
+   Fassung in Bereichen, in denen es um Sicherheit geht. Bleibt im Druck stehen. */
+.djs-tool-notice {
+    margin: 1.5rem 0 .75rem; padding: .7rem .9rem;
+    border: 1px solid color-mix(in oklab, currentColor 14%, transparent);
+    border-left: 3px solid var(--color-info, #38bdf8); border-radius: .6rem;
+    background: color-mix(in oklab, currentColor 4%, transparent);
+    font-size: .875rem; line-height: 1.5;
+}
+.djs-tool-notice--strict { border-left-color: var(--color-warning, #f5a524); }
+.djs-tool-notice p { margin: 0; }
+.djs-tool-notice a { white-space: nowrap; }
+
 @media print {
     header, footer, nav, aside, #wpadminbar, #page_fader, #script_fullscreen, #angularJSHomeWidgetID,
     .page_scrollup, .skip-link, .djs-share, [class*="site-header"], [class*="site-footer"], [class*="cookie"] { display: none !important; }
     html, body { background: #fff !important; color: #000 !important; }
+    .djs-tool-notice { background: none !important; border-color: #000 !important; break-inside: avoid; }
     .djs-sb__card, .surface-card { box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; break-inside: avoid; }
 }
 

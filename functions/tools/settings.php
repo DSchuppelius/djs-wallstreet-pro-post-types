@@ -61,6 +61,25 @@ function djs_tool_settings_fields(): array {
                 "tool_comments_open" => ["checkbox", __("Open comments on all tools", DJS_POSTTYPE_PLUGIN), __("Regardless of the age of a tool and of the setting \"Allow comments\" at the single tool. Without this, comments follow the setting at each tool (editor: Discussion; list: Quick Edit).", DJS_POSTTYPE_PLUGIN)],
             ],
         ],
+        "notice" => [
+            "title" => __("Notice below the tools", DJS_POSTTYPE_PLUGIN),
+            "fields" => [
+                "tool_notice_off" => ["checkbox", __("Do not show the notice \"without guarantee\" below the tools", DJS_POSTTYPE_PLUGIN), __("By default every single tool and table ends with a short notice: results without guarantee, errors possible, check before use.", DJS_POSTTYPE_PLUGIN)],
+                "tool_notice_style" => ["select", __("Form of the notice", DJS_POSTTYPE_PLUGIN), __("The tile is always visible. The symbol only shows the text after a click - in print the notice is added below the tool. Needs a theme that supports the notice (DJS-Wallstreet-Pro from 3.19.0); other themes show it at the end of the content.", DJS_POSTTYPE_PLUGIN), [
+                    "tile" => __("Tile of its own below the tool", DJS_POSTTYPE_PLUGIN),
+                    "icon" => __("Red symbol in the upper right corner of the tool, the text opens as a dialog", DJS_POSTTYPE_PLUGIN),
+                    "both" => __("Both: symbol and tile", DJS_POSTTYPE_PLUGIN),
+                ]],
+                "tool_notice_text" => ["textarea", __("Text of the notice", DJS_POSTTYPE_PLUGIN), __("Empty: the default text.", DJS_POSTTYPE_PLUGIN)],
+                "tool_notice_strict_text" => ["textarea", __("Text of the stronger notice", DJS_POSTTYPE_PLUGIN), __("For tools in areas where safety is at stake. Empty: the default text (does not replace planning or advice by a qualified professional).", DJS_POSTTYPE_PLUGIN)],
+                "tool_notice_strict_areas" => ["text", __("Areas with the stronger notice", DJS_POSTTYPE_PLUGIN), sprintf(
+                    /* translators: %s: comma-separated list of area slugs */
+                    __("Slugs of areas or sub-areas, separated by commas; an area includes its sub-areas. Empty: %s. A single hyphen (-): no area.", DJS_POSTTYPE_PLUGIN),
+                    DJS_TOOL_NOTICE_STRICT_AREAS
+                )],
+                "tool_notice_url" => ["text", __("Link to the terms of use", DJS_POSTTYPE_PLUGIN), __("Address of the page with the detailed terms for using the tools, e.g. /nutzungshinweise/. Shown as a link at the end of the notice; empty: no link.", DJS_POSTTYPE_PLUGIN)],
+            ],
+        ],
         "hits" => [
             "title" => __("Popular tools", DJS_POSTTYPE_PLUGIN),
             "fields" => [

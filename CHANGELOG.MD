@@ -1,5 +1,21 @@
 ### Versionhistory
 
+#### Version 1.19.0:
+
+    1. Tools: notice "without guarantee" on every single tool and table - results without
+       guarantee, errors possible, check before use. One text for all tools of the site, no
+       tool has to be touched. In areas where safety is at stake (default: statik,
+       dach-und-fundament, bau-und-ausbau, haustechnik, tiefbau-und-wasser, elektroinstallation,
+       gesundheit-und-sport) a stronger text is shown: does not replace planning or advice by
+       a qualified professional
+    2. Tools: settings for the notice (Toolbox > Settings > Notice below the tools) - form
+       (tile of its own below the tool, red symbol in the upper right corner with the text in
+       a dialog, or both), both texts, the areas with the stronger text, a link to a page with
+       the detailed terms of use, and a switch to turn the notice off
+    3. Tools: a theme places the notice itself with djs_tool_notice() and turns off the
+       fallback with the filter djs_tool_notice_in_content; without that the notice is added
+       to the end of the content. Further filters: djs_tool_notice, djs_tool_notice_strict
+
 #### Version 1.18.2:
 
     1. Tools: look of the building calculators (djs-bk.js) - picture buttons that head a group
