@@ -1707,3 +1707,88 @@ msgstr "Suchbegriffe"
 #: functions/meta-box/tool-meta.php
 msgid "Words under which the tool should also be found in the search of the toolbox and in the search suggestions - synonyms, abbreviations, colloquial terms. Not shown on the page. Separate with commas."
 msgstr "Wörter, unter denen das Tool in der Suche der Toolbox und in den Suchvorschlägen zusätzlich gefunden werden soll – Synonyme, Abkürzungen, umgangssprachliche Begriffe. Auf der Seite nicht sichtbar. Mit Kommas trennen."
+
+#: functions/tools/notice.php
+msgid "This tool only gives a rough orientation and may contain errors. It does not replace planning, calculation, inspection or advice by a qualified professional (e.g. structural engineer, electrician, physician). Never base safety-relevant decisions on it alone. All information without guarantee."
+msgstr "Dieses Werkzeug liefert nur eine grobe Orientierung und kann Fehler enthalten. Es ersetzt keine Planung, Berechnung, Prüfung oder Beratung durch eine dafür qualifizierte Fachperson (z. B. Statiker, Elektrofachkraft, Arzt). Sicherheitsrelevante Entscheidungen niemals allein auf dieser Grundlage treffen. Alle Angaben ohne Gewähr."
+
+#: functions/tools/notice.php
+msgid "All information and results without guarantee. The tools and tables were created with care, but may contain errors - please check the results yourself before using them. They do not replace professional advice."
+msgstr "Alle Angaben und Ergebnisse ohne Gewähr. Die Werkzeuge und Tabellen wurden sorgfältig erstellt, können aber Fehler enthalten – Ergebnisse vor der Verwendung bitte selbst prüfen. Sie ersetzen keine fachliche Beratung."
+
+#: functions/tools/notice.php
+msgid "Important notice:"
+msgstr "Wichtiger Hinweis:"
+
+#: functions/tools/notice.php
+msgid "Notice:"
+msgstr "Hinweis:"
+
+#: functions/tools/notice.php
+msgid "Terms of use of the tools"
+msgstr "Nutzungshinweise zu den Werkzeugen"
+
+#: functions/tools/settings.php
+msgid "Notice below the tools"
+msgstr "Hinweis unter den Tools"
+
+#: functions/tools/settings.php
+msgid "Do not show the notice \"without guarantee\" below the tools"
+msgstr "Den Hinweis „ohne Gewähr“ unter den Tools nicht zeigen"
+
+#: functions/tools/settings.php
+msgid "By default every single tool and table ends with a short notice: results without guarantee, errors possible, check before use."
+msgstr "Ohne dieses Häkchen endet jedes einzelne Tool und jede Tabelle mit einem kurzen Hinweis: Ergebnisse ohne Gewähr, Fehler möglich, vor der Verwendung prüfen."
+
+#: functions/tools/settings.php
+msgid "Form of the notice"
+msgstr "Form des Hinweises"
+
+#: functions/tools/settings.php
+msgid "The tile is always visible. The symbol only shows the text after a click - in print the notice is added below the tool. Needs a theme that supports the notice (DJS-Wallstreet-Pro from 3.19.0); other themes show it at the end of the content."
+msgstr "Die Kachel ist immer sichtbar. Das Symbol zeigt den Text erst nach einem Klick – im Druck steht der Hinweis dann unter dem Tool. Braucht ein Theme, das den Hinweis unterstützt (DJS-Wallstreet-Pro ab 3.19.0); andere Themes zeigen ihn am Ende des Inhalts."
+
+#: functions/tools/settings.php
+msgid "Tile of its own below the tool"
+msgstr "Eigene Kachel unter dem Tool"
+
+#: functions/tools/settings.php
+msgid "Red symbol in the upper right corner of the tool, the text opens as a dialog"
+msgstr "Rotes Symbol in der Ecke oben rechts des Tools, der Text öffnet sich als Dialog"
+
+#: functions/tools/settings.php
+msgid "Both: symbol and tile"
+msgstr "Beides: Symbol und Kachel"
+
+#: functions/tools/settings.php
+msgid "Text of the notice"
+msgstr "Text des Hinweises"
+
+#: functions/tools/settings.php
+msgid "Empty: the default text."
+msgstr "Leer: der Standardtext."
+
+#: functions/tools/settings.php
+msgid "Text of the stronger notice"
+msgstr "Text des deutlichen Hinweises"
+
+#: functions/tools/settings.php
+msgid "For tools in areas where safety is at stake. Empty: the default text (does not replace planning or advice by a qualified professional)."
+msgstr "Für Tools in Bereichen, in denen es um Sicherheit geht. Leer: der Standardtext (ersetzt keine Planung oder Beratung durch eine qualifizierte Fachperson)."
+
+#: functions/tools/settings.php
+msgid "Areas with the stronger notice"
+msgstr "Bereiche mit dem deutlichen Hinweis"
+
+#: functions/tools/settings.php
+#, php-format
+msgid "Slugs of areas or sub-areas, separated by commas; an area includes its sub-areas. Empty: %s. A single hyphen (-): no area."
+msgstr "Titelformen (Slugs) von Bereichen oder Unterbereichen, mit Kommas getrennt; ein Bereich schließt seine Unterbereiche ein. Leer: %s. Ein einzelner Bindestrich (-): kein Bereich."
+
+#: functions/tools/settings.php
+msgid "Link to the terms of use"
+msgstr "Link zu den Nutzungshinweisen"
+
+#: functions/tools/settings.php
+msgid "Address of the page with the detailed terms for using the tools, e.g. /nutzungshinweise/. Shown as a link at the end of the notice; empty: no link."
+msgstr "Adresse der Seite mit den ausführlichen Hinweisen zur Nutzung der Tools, z. B. /nutzungshinweise/. Steht als Link am Ende des Hinweises; leer: kein Link."

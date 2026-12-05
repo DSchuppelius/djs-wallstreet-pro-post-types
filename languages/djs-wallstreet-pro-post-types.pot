@@ -1686,3 +1686,88 @@ msgstr ""
 #: functions/meta-box/tool-meta.php
 msgid "Words under which the tool should also be found in the search of the toolbox and in the search suggestions - synonyms, abbreviations, colloquial terms. Not shown on the page. Separate with commas."
 msgstr ""
+
+#: functions/tools/notice.php
+msgid "This tool only gives a rough orientation and may contain errors. It does not replace planning, calculation, inspection or advice by a qualified professional (e.g. structural engineer, electrician, physician). Never base safety-relevant decisions on it alone. All information without guarantee."
+msgstr ""
+
+#: functions/tools/notice.php
+msgid "All information and results without guarantee. The tools and tables were created with care, but may contain errors - please check the results yourself before using them. They do not replace professional advice."
+msgstr ""
+
+#: functions/tools/notice.php
+msgid "Important notice:"
+msgstr ""
+
+#: functions/tools/notice.php
+msgid "Notice:"
+msgstr ""
+
+#: functions/tools/notice.php
+msgid "Terms of use of the tools"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Notice below the tools"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Do not show the notice \"without guarantee\" below the tools"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "By default every single tool and table ends with a short notice: results without guarantee, errors possible, check before use."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Form of the notice"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "The tile is always visible. The symbol only shows the text after a click - in print the notice is added below the tool. Needs a theme that supports the notice (DJS-Wallstreet-Pro from 3.19.0); other themes show it at the end of the content."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Tile of its own below the tool"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Red symbol in the upper right corner of the tool, the text opens as a dialog"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Both: symbol and tile"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Text of the notice"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Empty: the default text."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Text of the stronger notice"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "For tools in areas where safety is at stake. Empty: the default text (does not replace planning or advice by a qualified professional)."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Areas with the stronger notice"
+msgstr ""
+
+#: functions/tools/settings.php
+#, php-format
+msgid "Slugs of areas or sub-areas, separated by commas; an area includes its sub-areas. Empty: %s. A single hyphen (-): no area."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Link to the terms of use"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Address of the page with the detailed terms for using the tools, e.g. /nutzungshinweise/. Shown as a link at the end of the notice; empty: no link."
+msgstr ""
