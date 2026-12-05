@@ -1,5 +1,13 @@
 ### Versionhistory
 
+#### Version 1.18.1:
+
+    1. Tools: the share bar script (djs-share.js) is loaded on every single tool, no longer
+       only where the content already calls it. Before, the file never arrived on a tool that
+       still carried its own buttons - so it could not be checked before switching the tools
+       over. The script does nothing until the content calls it. On pages and posts it is
+       still loaded only where the content calls it
+
 #### Version 1.18.0:
 
     1. Tools: share bar below the tools - buttons "Link mit Eingaben kopieren" (the link
