@@ -117,14 +117,18 @@ function plugin_posttype_enqueue_tool_bk() {
 add_action("wp_enqueue_scripts", "plugin_posttype_enqueue_tool_bk", 21);
 
 // Teilen-Leiste unter den Werkzeugen (assets/js/djs-share.js): Knoepfe "Link mit Eingaben kopieren"
-// und "Drucken", Stile in djs-tools.css (.djs-share). Geladen nur, wo der Inhalt sie aufruft -
-// (window.djsShareQ = window.djsShareQ || []).push({}) - egal ob Tool, Seite oder Beitrag.
+// und "Drucken", Stile in djs-tools.css (.djs-share). Geladen auf jedem einzelnen Werkzeug, auf
+// Seiten und Beitraegen nur, wo der Inhalt sie aufruft. Das Skript tut nichts, solange der Inhalt
+// es nicht aufruft - (window.djsShareQ = window.djsShareQ || []).push({}). Es muss aber schon da
+// sein, bevor die Werkzeuge auf den Aufruf umgestellt werden: Hinge das Laden am Aufruf im
+// Inhalt, liesse sich vor der Umstellung nicht pruefen, ob die Datei ankommt.
 function plugin_posttype_enqueue_tool_share() {
     if (!is_singular()) {
         return;
     }
     $post = get_queried_object();
-    $needed = $post instanceof WP_Post && str_contains((string) $post->post_content, "djsShareQ");
+    $needed = $post instanceof WP_Post
+        && ($post->post_type === TOOL_POST_TYPE || str_contains((string) $post->post_content, "djsShareQ"));
     if (!apply_filters("djs_tool_share_enqueue", $needed, $post)) {
         return;
     }
