@@ -93,4 +93,26 @@ function plugin_posttype_enqueue_tool_styles() {
     wp_enqueue_style("djs-tools", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "css/djs-tools.css", [], (string) filemtime($file));
 }
 add_action("wp_enqueue_scripts", "plugin_posttype_enqueue_tool_styles", 20);
+
+// Optik-Baustein der Baurechner (assets/js/djs-bk.js, assets/css/djs-bk.css): Bildknoepfe statt
+// Auswahlfeldern, Kennzahl-Kacheln, Reiter und Tacho. Geladen auf jedem einzelnen Werkzeug; der
+// Inhalt ruft ihn ueber die Warteschlange auf - (window.djsBKq = window.djsBKq || []).push(["wurzel-id", {...}]).
+// Das Skript steht im Footer, ein direkter Aufruf von window.djsBK() im Inhalt kaeme zu frueh.
+function plugin_posttype_enqueue_tool_bk() {
+    if (!is_singular(TOOL_POST_TYPE)) {
+        return;
+    }
+    if (!apply_filters("djs_tool_bk_enqueue", true, get_queried_object())) {
+        return;
+    }
+    $css = DJS_POSTTYPE_PLUGIN_ASSETS_PATH . "css/djs-bk.css";
+    $js  = DJS_POSTTYPE_PLUGIN_ASSETS_PATH . "js/djs-bk.js";
+    if (is_readable($css)) {
+        wp_enqueue_style("djs-bk", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "css/djs-bk.css", [], (string) filemtime($css));
+    }
+    if (is_readable($js)) {
+        wp_enqueue_script("djs-bk", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "js/djs-bk.js", [], (string) filemtime($js), true);
+    }
+}
+add_action("wp_enqueue_scripts", "plugin_posttype_enqueue_tool_bk", 21);
 ?>

@@ -1,5 +1,14 @@
 ### Versionhistory
 
+#### Version 1.17.0:
+
+    1. Tools: look of the building calculators - picture buttons instead of select fields,
+       tiles for the key figures, tabs for inputs and results, check marks in test rows and a
+       gauge for the utilisation (drawn with djs-draw if it is loaded). Script
+       assets/js/djs-bk.js and styles assets/css/djs-bk.css, loaded on every single tool
+       (filter djs_tool_bk_enqueue). The script sits in the footer, so the content calls it
+       through the queue: (window.djsBKq = window.djsBKq || []).push(["root-id", {...}])
+
 #### Version 1.16.0:
 
     1. Tools: result tables of the calculators (table.djs-pt in .djs-sb__out) can be sorted by
