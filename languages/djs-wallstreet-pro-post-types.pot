@@ -1775,3 +1775,11 @@ msgstr ""
 #: functions/tools/settings.php
 msgid "Hub: search, popular and remembered tools, one card per area - for many tools (theme 3.21.0 or newer)"
 msgstr ""
+
+#: functions/tools/settings.php
+msgid "Licence of the tables"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Address of the licence under which the tables of the databox may be used, e.g. https://creativecommons.org/licenses/by/4.0/ or a page of your own such as /nutzungshinweise/. Passed on to search engines with every table (structured data, \"license\"); empty: no statement."
+msgstr ""

@@ -1,5 +1,15 @@
 ### Versionhistory
 
+#### Version 1.22.0:
+
+    1. Structured data of a table (Dataset): the databox is named as its catalogue
+       (includedInDataCatalog, DataCatalog). Before, isPartOf pointed to a CollectionPage, which
+       Google's Search Console reported as an invalid object type. Calculators (WebApplication)
+       keep isPartOf
+    2. Dataset: "creator" - the author of the table (filter djs_tool_dataset_creator)
+    3. Dataset: "license" - new setting "Licence of the tables" (Toolbox > Settings > Overview):
+       address of a licence or of a page of your own; empty: no statement
+
 #### Version 1.21.0:
 
     1. Tools: every entry of the catalogue carries the time it was published - the theme

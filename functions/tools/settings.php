@@ -41,6 +41,7 @@ function djs_tool_settings_fields(): array {
                 "tool_archive_intro" => ["textarea", __("Introduction of the toolbox", DJS_POSTTYPE_PLUGIN), __("Shown above the search field.", DJS_POSTTYPE_PLUGIN)],
                 "tool_data_title" => ["text", __("Title of the databox", DJS_POSTTYPE_PLUGIN), ""],
                 "tool_data_intro" => ["textarea", __("Introduction of the databox", DJS_POSTTYPE_PLUGIN), ""],
+                "tool_data_license" => ["text", __("Licence of the tables", DJS_POSTTYPE_PLUGIN), __("Address of the licence under which the tables of the databox may be used, e.g. https://creativecommons.org/licenses/by/4.0/ or a page of your own such as /nutzungshinweise/. Passed on to search engines with every table (structured data, \"license\"); empty: no statement.", DJS_POSTTYPE_PLUGIN)],
                 "tool_overview_style" => ["select", __("Layout of toolbox and databox", DJS_POSTTYPE_PLUGIN), __("The page templates \"Tools: list\", \"Tools: tiles\", \"Tools: tabs\" and \"Tools: hub\" show an overview on any page, regardless of this setting.", DJS_POSTTYPE_PLUGIN), [
                     "list" => __("List: one box with links per area", DJS_POSTTYPE_PLUGIN),
                     "tiles" => __("Tiles: image or icon and short text, grouped by area", DJS_POSTTYPE_PLUGIN),

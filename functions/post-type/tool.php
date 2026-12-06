@@ -266,14 +266,28 @@ add_action("wp_head", function (): void {
     // Teil der Toolbox bzw. Databox - der gemeinsamen des Netzwerks, wenn es sie gibt
     $box_url = function_exists("djs_tools_hub_url") ? djs_tools_hub_url($kind) : "";
     $box_title = $box_url !== "" ? djs_tools_hub_title($kind) : (string) djs_tool_setting($is_data ? "tool_data_title" : "tool_archive_title", "");
-    $data["isPartOf"] = [
-        "@type" => "CollectionPage",
+    $box = [
         "name" => $box_title !== "" ? $box_title : ($is_data ? "Databox" : "Toolbox"),
         "url" => $box_url !== "" ? $box_url : djs_tool_archive_url($kind),
     ];
     if ($is_data) {
+        // Datensatz: Die Databox ist sein Katalog. isPartOf darf bei einem Dataset nur wieder ein
+        // Dataset nennen - Google meldete die CollectionPage dort als ungueltigen Objekttyp.
+        $data["includedInDataCatalog"] = ["@type" => "DataCatalog"] + $box;
         $data["isAccessibleForFree"] = true;
+        // Urheber (von Google empfohlen): der Autor der Tabelle. Aendern: Filter djs_tool_dataset_creator
+        $author = trim((string) get_the_author_meta("display_name", (int) $post->post_author));
+        $creator = apply_filters("djs_tool_dataset_creator", $author !== "" ? ["@type" => "Person", "name" => $plain($author), "url" => home_url("/")] : [], $post);
+        if ($creator) {
+            $data["creator"] = $creator;
+        }
+        // Lizenz (von Google empfohlen): Adresse aus Toolbox > Einstellungen, sonst keine Angabe
+        $license = trim((string) djs_tool_setting("tool_data_license", ""));
+        if ($license !== "") {
+            $data["license"] = preg_match('~^https?://~i', $license) ? esc_url_raw($license) : home_url("/" . ltrim($license, "/"));
+        }
     } else {
+        $data["isPartOf"] = ["@type" => "CollectionPage"] + $box;
         $data["applicationCategory"] = "UtilitiesApplication";
         $data["operatingSystem"] = "Any";
         $data["browserRequirements"] = "Requires JavaScript";
