@@ -20,7 +20,7 @@ const DJS_TOOLS_INDEX_PREFIX = "djs_tools_index_";
 const DJS_TOOLS_NETWORK_CACHE = "djs_tools_catalog_network";
 const DJS_TOOLS_NO_AREA = "sonstige";
 // Aendert sich der Aufbau der Eintraege, wird der Index jeder Seite beim naechsten Zugriff neu gebaut.
-const DJS_TOOLS_INDEX_VERSION = 7;
+const DJS_TOOLS_INDEX_VERSION = 8;
 // Reihenfolge der Bereiche in Uebersicht und Menue: [slug => Zahl], je Seite einstellbar.
 const DJS_TOOLS_AREA_ORDER_OPTION = "djs_tool_area_order";
 
@@ -219,6 +219,8 @@ function djs_tools_build_site_index(): array {
             "icon" => (string) get_post_meta($post->ID, "_djs_tool_icon", true),
             "in_menu" => (bool) get_post_meta($post->ID, "_djs_tool_in_menu", true),
             "order" => (int) $post->menu_order,
+            // Zeitpunkt der Veroeffentlichung (Unix, GMT) - fuer die Ansicht "Neu" des Themes
+            "date" => (int) get_post_time("U", true, $post),
             "area" => $path[0] ?? null,
             "sub" => count($path) > 1 ? end($path) : null,
         ];
