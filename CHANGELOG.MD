@@ -1,5 +1,11 @@
 ### Versionhistory
 
+#### Version 1.21.0:
+
+    1. Tools: every entry of the catalogue carries the time it was published - the theme
+       (DJS-Wallstreet-Pro 3.22.0 or newer) shows the newest tools with it. The index of
+       every site rebuilds itself on its next visit
+
 #### Version 1.20.0:
 
     1. Tools: new choice "Hub" for the layout of toolbox and databox (Toolbox > Settings) -
