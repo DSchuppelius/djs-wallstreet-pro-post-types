@@ -281,8 +281,12 @@ add_action("wp_head", function (): void {
         if ($creator) {
             $data["creator"] = $creator;
         }
-        // Lizenz (von Google empfohlen): Adresse aus Toolbox > Einstellungen, sonst keine Angabe
+        // Lizenz (von Google empfohlen): Adresse aus Toolbox > Einstellungen; ohne sie die Seite mit
+        // den Nutzungshinweisen ("Link to the terms of use"), falls es eine gibt - sonst keine Angabe
         $license = trim((string) djs_tool_setting("tool_data_license", ""));
+        if ($license === "") {
+            $license = trim((string) djs_tool_setting("tool_notice_url", ""));
+        }
         if ($license !== "") {
             $data["license"] = preg_match('~^https?://~i', $license) ? esc_url_raw($license) : home_url("/" . ltrim($license, "/"));
         }

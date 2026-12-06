@@ -1,5 +1,10 @@
 ### Versionhistory
 
+#### Version 1.22.1:
+
+    1. Dataset "license": without the setting "Licence of the tables" the page with the terms
+       of use is named ("Link to the terms of use" of the notice), if there is one
+
 #### Version 1.22.0:
 
     1. Structured data of a table (Dataset): the databox is named as its catalogue
