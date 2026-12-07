@@ -1,5 +1,10 @@
 ### Versionhistory
 
+#### Version 1.22.2:
+
+    1. Notice boxes: red level "djs-tool-notice--gefahr" for boxes in the content of a tool.
+       Tools that already carry the class appeared yellow (--strict) or blue until now
+
 #### Version 1.22.1:
 
     1. Dataset "license": without the setting "Licence of the tables" the page with the terms

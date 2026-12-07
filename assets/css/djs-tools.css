@@ -216,6 +216,8 @@
     font-size: .875rem; line-height: 1.5;
 }
 .djs-tool-notice--strict { border-left-color: var(--color-warning, #f5a524); }
+/* --gefahr: rote Stufe fuer Hinweiskaesten im Inhalt eines Werkzeugs */
+.djs-tool-notice--gefahr { border-left-color: var(--color-error, #e5484d); }
 .djs-tool-notice p { margin: 0; }
 .djs-tool-notice a { white-space: nowrap; }
 
