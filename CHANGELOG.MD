@@ -1,5 +1,10 @@
 ### Versionhistory
 
+#### Version 1.22.3:
+
+    1. Notice boxes: the red level "djs-tool-notice--gefahr" has a bright red background, a red
+       frame and a soft glow, so that it stands out clearly from the yellow level
+
 #### Version 1.22.2:
 
     1. Notice boxes: red level "djs-tool-notice--gefahr" for boxes in the content of a tool.

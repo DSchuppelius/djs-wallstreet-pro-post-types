@@ -216,8 +216,15 @@
     font-size: .875rem; line-height: 1.5;
 }
 .djs-tool-notice--strict { border-left-color: var(--color-warning, #f5a524); }
-/* --gefahr: rote Stufe fuer Hinweiskaesten im Inhalt eines Werkzeugs */
-.djs-tool-notice--gefahr { border-left-color: var(--color-error, #e5484d); }
+/* --gefahr: rote Stufe fuer Hinweiskaesten im Inhalt eines Werkzeugs - leuchtrot hinterlegt,
+   damit sie sich von der gelben Stufe (nur die Kante) deutlich abhebt */
+.djs-tool-notice--gefahr {
+    --gefahr: #ff2d2d;
+    border-color: color-mix(in oklab, var(--gefahr) 55%, transparent);
+    border-left-color: var(--gefahr);
+    background: linear-gradient(90deg, color-mix(in oklab, var(--gefahr) 42%, transparent), color-mix(in oklab, var(--gefahr) 22%, transparent));
+    box-shadow: 0 0 .9rem color-mix(in oklab, var(--gefahr) 35%, transparent);
+}
 .djs-tool-notice p { margin: 0; }
 .djs-tool-notice a { white-space: nowrap; }
 
