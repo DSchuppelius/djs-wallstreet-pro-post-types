@@ -1,5 +1,19 @@
 ### Versionhistory
 
+#### Version 1.23.0:
+
+    1. Tool catalog: language fields. A plugin for multilingual sites (DJS-Wallstreet-Pro
+       Multilingual) supplies translated titles, short texts, addresses and area names when the
+       index is built (filters djs_tools_index_i18n, djs_tools_area_i18n, djs_tools_site_i18n)
+       and names the requested language (filter djs_tools_language). Overview, menu, search and
+       related tools then show translated tools in that language, also those of other sites of
+       a network; tools without a translation stay as they are and lead to the main language
+    2. The index is always built in the main language of the site (actions
+       djs_tools_index_before_build, djs_tools_index_after_build)
+    3. Address of toolbox and databox: filter djs_tool_archive_url
+    4. Share bar: the labels "Copy link with inputs", "Link copied" and "Print" follow the
+       language of the page (were fixed German)
+
 #### Version 1.22.3:
 
     1. Notice boxes: the red level "djs-tool-notice--gefahr" has a bright red background, a red

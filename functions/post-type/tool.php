@@ -43,6 +43,8 @@ function djs_tool_archive_url(string $kind = "", string $area = ""): string {
     $url = $kind === DJS_TOOL_KIND_DATA
         ? home_url(user_trailingslashit(djs_tool_slug("tool_data_slug", "datenbox")))
         : (string) get_post_type_archive_link(TOOL_POST_TYPE);
+    // Ein Plugin fuer Mehrsprachigkeit setzt hier die Adresse der aufgerufenen Sprache ein.
+    $url = (string) apply_filters("djs_tool_archive_url", $url, $kind === DJS_TOOL_KIND_DATA ? DJS_TOOL_KIND_DATA : DJS_TOOL_KIND_TOOL);
     return $area !== "" ? add_query_arg("tab", $area, $url) : $url;
 }
 

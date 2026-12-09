@@ -20,12 +20,59 @@ const DJS_TOOLS_INDEX_PREFIX = "djs_tools_index_";
 const DJS_TOOLS_NETWORK_CACHE = "djs_tools_catalog_network";
 const DJS_TOOLS_NO_AREA = "sonstige";
 // Aendert sich der Aufbau der Eintraege, wird der Index jeder Seite beim naechsten Zugriff neu gebaut.
-const DJS_TOOLS_INDEX_VERSION = 8;
+const DJS_TOOLS_INDEX_VERSION = 9;
 // Reihenfolge der Bereiche in Uebersicht und Menue: [slug => Zahl], je Seite einstellbar.
 const DJS_TOOLS_AREA_ORDER_OPTION = "djs_tool_area_order";
 
 function djs_tools_index_key(?int $blog_id = null): string {
     return DJS_TOOLS_INDEX_PREFIX . ($blog_id ?? get_current_blog_id());
+}
+
+// Sprache, in der der Katalog seine Eintraege zeigt: "" = wie gespeichert, also die Hauptsprache
+// der Seite. Ein Plugin fuer Mehrsprachigkeit (DJS-Wallstreet-Pro Multilingual) nennt hier das
+// Kuerzel der aufgerufenen Sprache und liefert beim Bau des Index die Sprachfelder
+// (Filter djs_tools_index_i18n, djs_tools_area_i18n, djs_tools_site_i18n).
+function djs_tools_language(): string {
+    return (string) apply_filters("djs_tools_language", "");
+}
+
+// Ein Bereich, wie er im Index steht. "i18n" (nur wenn vorhanden): [sprache => ["name", "desc"]].
+function djs_tools_area_entry(WP_Term $term): array {
+    $entry = ["slug" => $term->slug, "name" => $term->name, "desc" => trim(wp_strip_all_tags($term->description))];
+    $i18n = array_filter((array) apply_filters("djs_tools_area_i18n", [], $term), "is_array");
+    return $i18n ? $entry + ["i18n" => $i18n] : $entry;
+}
+
+// Eintraege in der aufgerufenen Sprache: Titel, Kurztext, Adresse und Bereichsnamen aus den
+// Sprachfeldern. Eintraege ohne Uebersetzung bleiben, wie sie sind, und fuehren zur Fassung in
+// der Hauptsprache; "lang" nennt die Sprache, in der ein Eintrag erscheint ("" = Hauptsprache).
+function djs_tools_localized(array $tools): array {
+    $lang = djs_tools_language();
+    if ($lang === "") {
+        return $tools;
+    }
+    foreach ($tools as $index => $tool) {
+        $tr = $tool["i18n"][$lang] ?? null;
+        $tools[$index]["lang"] = "";
+        if (is_array($tr) && ($tr["title"] ?? "") !== "") {
+            $tools[$index]["lang"] = $lang;
+            $tools[$index]["title"] = (string) $tr["title"];
+            // ohne eigene Kurzbeschriftung gilt der uebersetzte Titel, nicht die Beschriftung der Hauptsprache
+            $tools[$index]["menu_title"] = (string) ($tr["menu_title"] ?? "");
+            $tools[$index]["url"] = ($tr["url"] ?? "") !== "" ? (string) $tr["url"] : $tool["url"];
+            $tools[$index]["text"] = ($tr["text"] ?? "") !== "" ? (string) $tr["text"] : $tool["text"];
+            // die Suche findet das Tool in beiden Sprachen
+            $tools[$index]["keywords"] = trim(($tr["keywords"] ?? "") . " " . $tool["title"] . " " . $tool["keywords"]);
+        }
+        foreach (["area", "sub"] as $level) {
+            $names = $tool[$level]["i18n"][$lang] ?? null;
+            if (is_array($names) && ($names["name"] ?? "") !== "") {
+                $tools[$index][$level]["name"] = (string) $names["name"];
+                $tools[$index][$level]["desc"] = ($names["desc"] ?? "") !== "" ? (string) $names["desc"] : (string) ($tool[$level]["desc"] ?? "");
+            }
+        }
+    }
+    return $tools;
 }
 
 // Bereich eines Tools als Kette von der obersten Ebene bis zum zugewiesenen Begriff.
@@ -41,10 +88,10 @@ function djs_tools_area_path(int $post_id): array {
         foreach (array_reverse(get_ancestors($term->term_id, TOOL_TAXONOMY, "taxonomy")) as $ancestor_id) {
             $ancestor = get_term($ancestor_id, TOOL_TAXONOMY);
             if ($ancestor instanceof WP_Term) {
-                $path[] = ["slug" => $ancestor->slug, "name" => $ancestor->name, "desc" => trim(wp_strip_all_tags($ancestor->description))];
+                $path[] = djs_tools_area_entry($ancestor);
             }
         }
-        $path[] = ["slug" => $term->slug, "name" => $term->name, "desc" => trim(wp_strip_all_tags($term->description))];
+        $path[] = djs_tools_area_entry($term);
         if (count($path) > count($best) || (count($path) === count($best) && strcmp($term->name, end($best)["name"]) < 0)) {
             $best = $path;
         }
@@ -172,7 +219,7 @@ function djs_tools_image(WP_Post $post): array {
 // ganzen Netzwerks zeigt. Andere Seiten lesen daraus, wohin der Weg zur gemeinsamen Toolbox fuehrt
 // (djs_tools_hub) - wie bei den Tools ohne switch_to_blog().
 function djs_tools_site_record(): array {
-    return [
+    $record = [
         "blog_id" => get_current_blog_id(),
         "name" => wp_specialchars_decode(get_bloginfo("name"), ENT_QUOTES),
         "home" => home_url("/"),
@@ -186,6 +233,9 @@ function djs_tools_site_record(): array {
             DJS_TOOL_KIND_DATA => (string) djs_tool_setting("tool_data_title", ""),
         ],
     ];
+    // "i18n" (nur wenn vorhanden): [sprache => ["archives" => [...], "titles" => [...]]]
+    $i18n = array_filter((array) apply_filters("djs_tools_site_i18n", [], $record), "is_array");
+    return $i18n ? $record + ["i18n" => $i18n] : $record;
 }
 
 function djs_tools_build_site_index(): array {
@@ -204,7 +254,9 @@ function djs_tools_build_site_index(): array {
     foreach ($posts as $post) {
         $text = djs_tool_summary($post, 160);
         $path = djs_tools_area_path($post->ID);
-        $tools[] = djs_tools_image($post) + [
+        // "i18n" (nur wenn vorhanden): [sprache => ["title", "menu_title", "text", "keywords", "url"]]
+        $i18n = array_filter((array) apply_filters("djs_tools_index_i18n", [], $post), "is_array");
+        $tools[] = djs_tools_image($post) + ($i18n ? ["i18n" => $i18n] : []) + [
             "id" => $post->ID,
             "blog_id" => $blog_id,
             "site" => $site,
@@ -229,9 +281,14 @@ function djs_tools_build_site_index(): array {
 }
 
 function djs_tools_rebuild_site_index(): array {
+    // Der Index gilt fuer alle Sprachen: Zwischen den beiden Aktionen liefert ein Plugin fuer
+    // Mehrsprachigkeit Titel und Adressen der Hauptsprache, auch wenn der ausloesende Aufruf
+    // eine andere Sprache traegt.
+    do_action("djs_tools_index_before_build");
     $tools = djs_tools_build_site_index();
-    $before = get_site_option(djs_tools_index_key());
     $site = djs_tools_site_record();
+    do_action("djs_tools_index_after_build");
+    $before = get_site_option(djs_tools_index_key());
     update_site_option(djs_tools_index_key(), ["built" => time(), "v" => DJS_TOOLS_INDEX_VERSION, "site" => $site, "tools" => $tools]);
     delete_site_transient(DJS_TOOLS_NETWORK_CACHE);
     // Nur wenn sich wirklich etwas geaendert hat - Speichern ohne Aenderung laesst den Seiten-Cache stehen.
@@ -330,7 +387,7 @@ function djs_tools_catalog(string $scope = ""): array {
 
     $own = djs_tools_site_index();
     if ($scope !== "network" || !is_multisite()) {
-        return $cache[$scope] = djs_tools_sort($own);
+        return $cache[$scope] = djs_tools_sort(djs_tools_localized($own));
     }
 
     $all = get_site_transient(DJS_TOOLS_NETWORK_CACHE);
@@ -345,7 +402,7 @@ function djs_tools_catalog(string $scope = ""): array {
         }
         set_site_transient(DJS_TOOLS_NETWORK_CACHE, $all, DAY_IN_SECONDS);
     }
-    return $cache[$scope] = djs_tools_sort(djs_tools_localize_areas(djs_tools_unique($all)));
+    return $cache[$scope] = djs_tools_sort(djs_tools_localized(djs_tools_localize_areas(djs_tools_unique($all))));
 }
 
 // Tools anderer Seiten in die Gliederung dieser Seite einsortieren.
@@ -375,10 +432,7 @@ function djs_tools_localize_areas(array $tools): array {
             if ((int) $top->parent !== 0) {
                 continue;
             }
-            $map["sub"][$term->slug] = [
-                "area" => ["slug" => $top->slug, "name" => $top->name, "desc" => trim(wp_strip_all_tags($top->description))],
-                "sub" => ["slug" => $term->slug, "name" => $term->name, "desc" => trim(wp_strip_all_tags($term->description))],
-            ];
+            $map["sub"][$term->slug] = ["area" => djs_tools_area_entry($top), "sub" => djs_tools_area_entry($term)];
         }
     }
     if (!$map["sub"]) {
@@ -587,7 +641,8 @@ function djs_tools_hub(): ?array {
 function djs_tools_hub_url(string $kind = "", string $area = ""): string {
     $hub = djs_tools_hub();
     $kind = $kind === DJS_TOOL_KIND_DATA ? DJS_TOOL_KIND_DATA : DJS_TOOL_KIND_TOOL;
-    $url = (string) ($hub["archives"][$kind] ?? "");
+    $lang = djs_tools_language();
+    $url = (string) ($hub["i18n"][$lang]["archives"][$kind] ?? $hub["archives"][$kind] ?? "");
     if ($url === "") {
         return "";
     }
@@ -598,5 +653,5 @@ function djs_tools_hub_url(string $kind = "", string $area = ""): string {
 function djs_tools_hub_title(string $kind = ""): string {
     $hub = djs_tools_hub();
     $kind = $kind === DJS_TOOL_KIND_DATA ? DJS_TOOL_KIND_DATA : DJS_TOOL_KIND_TOOL;
-    return (string) ($hub["titles"][$kind] ?? "");
+    return (string) ($hub["i18n"][djs_tools_language()]["titles"][$kind] ?? $hub["titles"][$kind] ?? "");
 }

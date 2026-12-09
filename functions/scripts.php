@@ -143,6 +143,12 @@ function plugin_posttype_enqueue_tool_share() {
         (string) filemtime($file),
         ["strategy" => "defer", "in_footer" => true]
     );
+    // Beschriftungen in der Sprache der Seite
+    wp_localize_script("djs-share", "djsShareL10n", [
+        "link" => __("Copy link with inputs", DJS_POSTTYPE_PLUGIN),
+        "copied" => __("Link copied", DJS_POSTTYPE_PLUGIN),
+        "print" => __("Print", DJS_POSTTYPE_PLUGIN),
+    ]);
 }
 add_action("wp_enqueue_scripts", "plugin_posttype_enqueue_tool_share");
 ?>
