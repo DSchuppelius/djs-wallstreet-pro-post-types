@@ -219,6 +219,13 @@ function djs_tools_image(WP_Post $post): array {
 // ganzen Netzwerks zeigt. Andere Seiten lesen daraus, wohin der Weg zur gemeinsamen Toolbox fuehrt
 // (djs_tools_hub) - wie bei den Tools ohne switch_to_blog().
 function djs_tools_site_record(): array {
+    // Titel aus der gespeicherten Option, nicht aus den geladenen Einstellungen: Der Index entsteht
+    // in der Hauptsprache, die Einstellungen im Speicher koennen die einer anderen Sprache tragen.
+    $stored = get_option(DJS_TOOL_OPTIONS, []);
+    $title = static function (string $key) use ($stored): string {
+        $value = is_array($stored) ? trim((string) ($stored[$key] ?? "")) : "";
+        return $value !== "" ? $value : (string) PostTypes_Plugin_Setup::instance()->__get($key);
+    };
     $record = [
         "blog_id" => get_current_blog_id(),
         "name" => wp_specialchars_decode(get_bloginfo("name"), ENT_QUOTES),
@@ -229,8 +236,8 @@ function djs_tools_site_record(): array {
             DJS_TOOL_KIND_DATA => djs_tool_archive_url(DJS_TOOL_KIND_DATA),
         ],
         "titles" => [
-            DJS_TOOL_KIND_TOOL => (string) djs_tool_setting("tool_archive_title", ""),
-            DJS_TOOL_KIND_DATA => (string) djs_tool_setting("tool_data_title", ""),
+            DJS_TOOL_KIND_TOOL => $title("tool_archive_title"),
+            DJS_TOOL_KIND_DATA => $title("tool_data_title"),
         ],
     ];
     // "i18n" (nur wenn vorhanden): [sprache => ["archives" => [...], "titles" => [...]]]

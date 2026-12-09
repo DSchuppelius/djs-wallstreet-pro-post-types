@@ -9,7 +9,9 @@
        related tools then show translated tools in that language, also those of other sites of
        a network; tools without a translation stay as they are and lead to the main language
     2. The index is always built in the main language of the site (actions
-       djs_tools_index_before_build, djs_tools_index_after_build)
+       djs_tools_index_before_build, djs_tools_index_after_build); the titles of toolbox and
+       databox come from the stored option, so that a rebuild started by a page in another
+       language does not store translated titles
     3. Address of toolbox and databox: filter djs_tool_archive_url
     4. Share bar: the labels "Copy link with inputs", "Link copied" and "Print" follow the
        language of the page (were fixed German)
