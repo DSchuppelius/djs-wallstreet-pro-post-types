@@ -1783,3 +1783,15 @@ msgstr ""
 #: functions/tools/settings.php
 msgid "Address of the licence under which the tables of the databox may be used, e.g. https://creativecommons.org/licenses/by/4.0/ or a page of your own such as /nutzungshinweise/. Passed on to search engines with every table (structured data, \"license\"); empty: no statement."
 msgstr ""
+
+#: functions/scripts.php
+msgid "Copy link with inputs"
+msgstr ""
+
+#: functions/scripts.php
+msgid "Link copied"
+msgstr ""
+
+#: functions/scripts.php
+msgid "Print"
+msgstr ""

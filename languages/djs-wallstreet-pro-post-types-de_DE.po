@@ -1804,3 +1804,15 @@ msgstr "Lizenz der Tabellen"
 #: functions/tools/settings.php
 msgid "Address of the licence under which the tables of the databox may be used, e.g. https://creativecommons.org/licenses/by/4.0/ or a page of your own such as /nutzungshinweise/. Passed on to search engines with every table (structured data, \"license\"); empty: no statement."
 msgstr "Adresse der Lizenz, unter der die Tabellen der Databox genutzt werden dürfen, z. B. https://creativecommons.org/licenses/by/4.0/ oder eine eigene Seite wie /nutzungshinweise/. Wird Suchmaschinen mit jeder Tabelle mitgegeben (strukturierte Daten, \"license\"); leer: keine Angabe."
+
+#: functions/scripts.php
+msgid "Copy link with inputs"
+msgstr "Link mit Eingaben kopieren"
+
+#: functions/scripts.php
+msgid "Link copied"
+msgstr "Link kopiert"
+
+#: functions/scripts.php
+msgid "Print"
+msgstr "Drucken"
