@@ -1836,3 +1836,170 @@ msgstr "Ergebnisse"
 #: functions/scripts.php
 msgid "Inputs"
 msgstr "Eingaben"
+
+#: functions/tools/numbers.php
+msgid "Numbers in tools"
+msgstr "Zahlen in Tools"
+
+#: functions/tools/numbers.php
+msgid "The content has no script."
+msgstr "Der Inhalt hat kein Skript."
+
+#: functions/tools/numbers.php
+#, php-format
+msgid "Change %1$d: expected %2$d times, found %3$d times. The tool was changed since the file was made."
+msgstr "Änderung %1$d: erwartet %2$d-mal, gefunden %3$d-mal. Das Tool wurde geändert, seit die Datei erstellt wurde."
+
+#: functions/tools/numbers.php
+msgid "Already converted."
+msgstr "Schon umgestellt."
+
+#: functions/tools/numbers.php
+msgid "Could not keep the old content."
+msgstr "Der alte Inhalt ließ sich nicht sichern."
+
+#: functions/tools/numbers.php
+msgid "Not a converted tool."
+msgstr "Kein umgestelltes Tool."
+
+#: functions/tools/numbers.php
+msgid "The old content is empty."
+msgstr "Der alte Inhalt ist leer."
+
+#: functions/tools/numbers.php
+msgid "The file is not valid JSON."
+msgstr "Die Datei ist kein gültiges JSON."
+
+#: functions/tools/numbers.php
+#, php-format
+msgid "The file is not a list of changes (format %s)."
+msgstr "Die Datei ist keine Liste von Änderungen (Format %s)."
+
+#: functions/tools/numbers.php
+msgid "The file contains no tools."
+msgstr "Die Datei enthält keine Tools."
+
+#: functions/tools/numbers.php
+#, php-format
+msgid "Tool \"%1$s\", change %2$d: incomplete or not allowed. Nothing was loaded."
+msgstr "Tool „%1$s“, Änderung %2$d: unvollständig oder nicht erlaubt. Es wurde nichts geladen."
+
+#: functions/tools/numbers.php
+msgid "No file was uploaded."
+msgstr "Es wurde keine Datei hochgeladen."
+
+#: functions/tools/numbers.php
+msgid "Not in the loaded file."
+msgstr "Nicht in der geladenen Datei."
+
+#: functions/tools/numbers.php
+msgid "Convert tools"
+msgstr "Tools umstellen"
+
+#: functions/tools/numbers.php
+msgid "Already converted"
+msgstr "Schon umgestellt"
+
+#: functions/tools/numbers.php
+msgid "Ready"
+msgstr "Bereit"
+
+#: functions/tools/numbers.php
+msgid "Content differs"
+msgstr "Inhalt passt nicht"
+
+#: functions/tools/numbers.php
+msgid "No tool with this name on this site"
+msgstr "Kein Tool mit diesem Namen auf dieser Seite"
+
+#: functions/tools/numbers.php
+msgid "Switches the scripts of the tools to the number module, so that they read and write numbers in the language of the page. A file names the exact changes for each tool; only scripts are changed, and the old content stays with the tool."
+msgstr "Stellt die Skripte der Tools auf den Zahlen-Baustein um, damit sie Zahlen in der Sprache der Seite lesen und schreiben. Eine Datei nennt die genauen Änderungen je Tool; geändert werden nur Skripte, der alte Inhalt bleibt am Tool."
+
+#: functions/tools/numbers.php
+#, php-format
+msgid "File loaded: %d tools. Check the dry run below."
+msgstr "Datei geladen: %d Tools. Prüf den Probelauf unten."
+
+#: functions/tools/numbers.php
+#, php-format
+msgid "Done. Tools changed: %d"
+msgstr "Fertig. Geänderte Tools: %d"
+
+#: functions/tools/numbers.php
+msgid "tools ready to convert"
+msgstr "Tools bereit zum Umstellen"
+
+#: functions/tools/numbers.php
+msgid "tools the file does not fit"
+msgstr "Tools, zu denen die Datei nicht passt"
+
+#: functions/tools/numbers.php
+msgid "tools already converted"
+msgstr "Tools schon umgestellt"
+
+#: functions/tools/numbers.php
+msgid "Load file"
+msgstr "Datei laden"
+
+#: functions/tools/numbers.php
+msgid "List of changes (JSON). Loading changes nothing yet."
+msgstr "Liste der Änderungen (JSON). Das Laden ändert noch nichts."
+
+#: functions/tools/numbers.php
+msgid "Load and check"
+msgstr "Laden und prüfen"
+
+#: functions/tools/numbers.php
+#, php-format
+msgid "Dry run: %s"
+msgstr "Probelauf: %s"
+
+#: functions/tools/numbers.php
+msgid "Nothing is changed until you press the button. Tools whose content no longer fits the file are highlighted and cannot be selected."
+msgstr "Geändert wird erst mit dem Knopf. Tools, deren Inhalt nicht mehr zur Datei passt, sind hervorgehoben und lassen sich nicht auswählen."
+
+#: functions/tools/numbers.php
+msgid "Status"
+msgstr "Status"
+
+#: functions/tools/numbers.php
+msgid "Convert selected tools"
+msgstr "Ausgewählte Tools umstellen"
+
+#: functions/tools/numbers.php
+msgid "Discard file"
+msgstr "Datei verwerfen"
+
+#: functions/tools/numbers.php
+msgid "No tool of this site has been converted yet."
+msgstr "Auf dieser Seite ist noch kein Tool umgestellt."
+
+#: functions/tools/numbers.php
+msgid "Turning a tool back restores its content exactly as it was before the conversion. Changes made to the tool since then are lost."
+msgstr "Zurückstellen holt den Inhalt genau so zurück, wie er vor dem Umstellen war. Was seitdem am Tool geändert wurde, geht verloren."
+
+#: functions/tools/numbers.php
+msgid "Converted"
+msgstr "Umgestellt"
+
+#: functions/tools/numbers.php
+msgid "Turn selected tools back"
+msgstr "Ausgewählte Tools zurückstellen"
+
+#: functions/meta-box/tool-meta.php
+#, php-format
+msgid "Convert the scripts of the %d selected tools?"
+msgstr "Die Skripte der %d ausgewählten Tools umstellen?"
+
+#: functions/meta-box/tool-meta.php
+#, php-format
+msgid "Restore the content of the %d selected tools as it was before the conversion?"
+msgstr "Den Inhalt der %d ausgewählten Tools wie vor dem Umstellen zurückholen?"
+
+#: functions/tools/numbers.php
+#, php-format
+msgid "%d change"
+msgid_plural "%d changes"
+msgstr[0] "%d Änderung"
+msgstr[1] "%d Änderungen"

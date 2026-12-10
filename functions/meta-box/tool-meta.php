@@ -52,6 +52,8 @@ add_action("admin_enqueue_scripts", function (): void {
         "untitled" => __("Title of the tool", DJS_POSTTYPE_PLUGIN),
         "confirmConvert" => __("Convert the %d selected pages to tools?", DJS_POSTTYPE_PLUGIN),
         "confirmRevert" => __("Turn the %d selected tools back into pages?", DJS_POSTTYPE_PLUGIN),
+        "confirmNumbers" => __("Convert the scripts of the %d selected tools?", DJS_POSTTYPE_PLUGIN),
+        "confirmNumbersRevert" => __("Restore the content of the %d selected tools as it was before the conversion?", DJS_POSTTYPE_PLUGIN),
         "selected" => __("%d selected", DJS_POSTTYPE_PLUGIN),
     ]);
 

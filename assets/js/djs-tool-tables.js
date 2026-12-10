@@ -18,7 +18,8 @@
  *   - weder die Tabelle noch ein Elternteil traegt die Klasse no-tools
  *
  * Wann eine Spalte sortierbar ist:
- *   - alle Werte sind Zahlen mit derselben Einheit ("1.250,50 €", "12 mm") oder
+ *   - alle Werte sind Zahlen mit derselben Einheit ("1.250,50 €", "12 mm"), geschrieben wie in
+ *     der Sprache der Seite (djs-number.js) oder technisch mit Punkt ("12.5"), oder
  *   - alle Werte sind Daten ("24.12.2026") oder
  *   - alle Werte sind Text, der nicht mit einer Ziffer beginnt ("Jahr 2" vor "Jahr 10")
  *   Gemischte Spalten ("5 kB", "3 MB") bleiben ohne Knopf, damit nichts falsch sortiert wird.
@@ -41,13 +42,20 @@
 
     var german = (doc.documentElement.lang || "de").slice(0, 2) === "de";
     var TEXT = german ? { sort: "Sortieren", csv: "Als CSV speichern", file: "tabelle" } : { sort: "Sort", csv: "Save as CSV", file: "table" };
-    // \s deckt auch geschuetzte und schmale Leerzeichen ab (Tausendertrennung "1 250")
-    var VALUE = /^[~≈]?\s*([+\-−]?\d[\d.\s]*(?:,\d+)?)\s*(.*)$/;
-    var THOUSANDS = /^[+-]?\d{1,3}(?:\.\d{3})+(?:,\d+)?$/;
-    var GERMAN = /^[+-]?\d+(?:,\d+)?$/;
+    var N = window.djsNumber;
+    if (!N) return;
+    function escape(text) {
+        return text.replace(/[\\^$.*+?()[\]{}|\/-]/g, "\\$&");
+    }
+    // Zahl, dann Einheit. Ein Leerzeichen trennt Tausender nur vor genau drei Ziffern ("1 250"), sonst
+    // beginnt dort die Einheit ("12 mm"); \s deckt auch geschuetzte und schmale Leerzeichen ab.
+    var VALUE = /^[~\u2248]?\s*([+\-\u2212]?\d(?:[\d.,'\u2019]|\s(?=\d{3}(?!\d)))*)\s*(.*)$/;
+    // Gueltig: wie die Seite Zahlen schreibt (mit oder ohne Tausendertrenner) oder technisch mit Punkt
+    var GROUPED = new RegExp("^[+-]?\\d{1,3}(?:" + escape(N.thousands) + "\\d{3})+(?:" + escape(N.decimal) + "\\d+)?$");
+    var PLAIN = new RegExp("^[+-]?\\d+(?:" + escape(N.decimal) + "\\d+)?$");
     var POINT = /^[+-]?\d+\.\d+$/;
     var DATE = /^(?:[A-Za-zÄÖÜäöü]+\.?,?\s+)?(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})$/;
-    var DIGIT = /^[~≈]?\s*[+\-−]?\d/;
+    var DIGIT = /^[~\u2248]?\s*[+\-\u2212]?\d/;
     var TOTAL = /^(summe|gesamt|zusammen|insgesamt|total)/i;
     var compareText = new Intl.Collator(doc.documentElement.lang || undefined, { numeric: true, sensitivity: "base" }).compare;
 
@@ -59,10 +67,9 @@
     function number(text) {
         var match = VALUE.exec(text);
         if (!match) return null;
-        var raw = match[1].replace(/\s/g, "").replace("−", "-");
-        if (THOUSANDS.test(raw) || GERMAN.test(raw)) raw = raw.replace(/\./g, "").replace(",", ".");
-        else if (!POINT.test(raw)) return null;
-        return [parseFloat(raw), match[2].trim()];
+        var raw = match[1].replace(/\s/g, "").replace("\u2212", "-");
+        if (!GROUPED.test(raw) && !PLAIN.test(raw) && !POINT.test(raw)) return null;
+        return [N.parse(raw), match[2].trim()];
     }
 
     function date(text) {
@@ -132,7 +139,7 @@
         var slug = location.pathname.split("/").filter(Boolean).pop() || TEXT.file;
         var link = doc.createElement("a");
         // BOM vorneweg: Excel liest die Datei sonst nicht als UTF-8 (Umlaute, €)
-        link.href = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" }));
+        link.href = URL.createObjectURL(new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8" }));
         link.download = slug + (index ? "-" + (index + 1) : "") + ".csv";
         link.click();
         setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
