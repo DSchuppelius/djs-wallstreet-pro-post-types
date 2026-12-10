@@ -43,16 +43,51 @@ function djs_tools_area_entry(WP_Term $term): array {
     return $i18n ? $entry + ["i18n" => $i18n] : $entry;
 }
 
+// Die uebersetzten Tools des Netzwerks: [djs_tools_url_key der Hauptsprache => Sprachfelder].
+// Nur die Tools selbst, nicht die Verweise anderer Seiten auf sie - deren Adresse ist in jeder
+// Sprache dieselbe.
+function djs_tools_language_versions(string $lang): array {
+    static $versions = [];
+    if (!isset($versions[$lang])) {
+        $versions[$lang] = [];
+        foreach (is_multisite() ? djs_tools_network_index() : [] as $tool) {
+            $tr = $tool["i18n"][$lang] ?? null;
+            $key = djs_tools_url_key((string) $tool["url"]);
+            if (is_array($tr) && ($tr["title"] ?? "") !== "" && ($tr["url"] ?? "") !== "" && djs_tools_url_key((string) $tr["url"]) !== $key) {
+                $versions[$lang][$key] = $tr;
+            }
+        }
+    }
+    return $versions[$lang];
+}
+
+// Adresse eines Tools im Netzwerk in der aufgerufenen Sprache; ohne Fassung bleibt sie, wie sie ist.
+function djs_tools_language_url(string $url): string {
+    $lang = djs_tools_language();
+    return $lang === "" ? $url : (string) (djs_tools_language_versions($lang)[djs_tools_url_key($url)]["url"] ?? $url);
+}
+
 // Eintraege in der aufgerufenen Sprache: Titel, Kurztext, Adresse und Bereichsnamen aus den
 // Sprachfeldern. Eintraege ohne Uebersetzung bleiben, wie sie sind, und fuehren zur Fassung in
 // der Hauptsprache; "lang" nennt die Sprache, in der ein Eintrag erscheint ("" = Hauptsprache).
+// "main_url" behaelt die Adresse der Hauptsprache - unter ihr zaehlen die Aufrufe.
+// Ein Verweis auf das Tool einer anderen Seite des Netzwerks fuehrt zu dessen Sprachfassung; was
+// am Verweis selbst nicht uebersetzt ist, kommt ebenfalls von dort.
 function djs_tools_localized(array $tools): array {
     $lang = djs_tools_language();
     if ($lang === "") {
         return $tools;
     }
+    $versions = djs_tools_language_versions($lang);
     foreach ($tools as $index => $tool) {
         $tr = $tool["i18n"][$lang] ?? null;
+        $version = $versions[djs_tools_url_key((string) $tool["url"])] ?? null;
+        if ($version) {
+            $tr = is_array($tr) && ($tr["title"] ?? "") !== "" ? $tr : $version;
+            $tr["url"] = $version["url"];
+            $tr["text"] = ($tr["text"] ?? "") !== "" ? $tr["text"] : ($version["text"] ?? "");
+        }
+        $tools[$index]["main_url"] = $tool["url"];
         $tools[$index]["lang"] = "";
         if (is_array($tr) && ($tr["title"] ?? "") !== "") {
             $tools[$index]["lang"] = $lang;
@@ -383,6 +418,23 @@ function djs_tools_sort(array $tools): array {
     return $tools;
 }
 
+// Die Eintraege aller Seiten des Netzwerks, wie sie in deren Index stehen.
+function djs_tools_network_index(): array {
+    $all = get_site_transient(DJS_TOOLS_NETWORK_CACHE);
+    if (!is_array($all)) {
+        $all = [];
+        $site_ids = get_sites(["fields" => "ids", "number" => 500, "deleted" => 0, "archived" => 0, "spam" => 0]);
+        foreach ($site_ids as $site_id) {
+            $index = get_site_option(djs_tools_index_key((int) $site_id));
+            if (is_array($index) && !empty($index["tools"]) && is_array($index["tools"])) {
+                $all = array_merge($all, $index["tools"]);
+            }
+        }
+        set_site_transient(DJS_TOOLS_NETWORK_CACHE, $all, DAY_IN_SECONDS);
+    }
+    return $all;
+}
+
 // Alle Tools, die diese Seite zeigen soll: nur die eigenen ("own") oder die des
 // ganzen Netzwerks ("network"). Ohne Angabe gilt die Einstellung der Seite.
 function djs_tools_catalog(string $scope = ""): array {
@@ -397,19 +449,7 @@ function djs_tools_catalog(string $scope = ""): array {
         return $cache[$scope] = djs_tools_sort(djs_tools_localized($own));
     }
 
-    $all = get_site_transient(DJS_TOOLS_NETWORK_CACHE);
-    if (!is_array($all)) {
-        $all = [];
-        $site_ids = get_sites(["fields" => "ids", "number" => 500, "deleted" => 0, "archived" => 0, "spam" => 0]);
-        foreach ($site_ids as $site_id) {
-            $index = get_site_option(djs_tools_index_key((int) $site_id));
-            if (is_array($index) && !empty($index["tools"]) && is_array($index["tools"])) {
-                $all = array_merge($all, $index["tools"]);
-            }
-        }
-        set_site_transient(DJS_TOOLS_NETWORK_CACHE, $all, DAY_IN_SECONDS);
-    }
-    return $cache[$scope] = djs_tools_sort(djs_tools_localized(djs_tools_localize_areas(djs_tools_unique($all))));
+    return $cache[$scope] = djs_tools_sort(djs_tools_localized(djs_tools_localize_areas(djs_tools_unique(djs_tools_network_index()))));
 }
 
 // Tools anderer Seiten in die Gliederung dieser Seite einsortieren.

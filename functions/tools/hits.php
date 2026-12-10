@@ -250,9 +250,9 @@ function djs_tools_hits_map(): array {
     return $map;
 }
 
-// Aufrufe eines Katalog-Eintrags im Zeitfenster.
+// Aufrufe eines Katalog-Eintrags im Zeitfenster - gezaehlt je Tool, gleich in welcher Sprache.
 function djs_tools_hits_of(array $tool): int {
-    return (int) (djs_tools_hits_map()[djs_tools_url_key((string) ($tool["url"] ?? ""))] ?? 0);
+    return (int) (djs_tools_hits_map()[djs_tools_url_key((string) ($tool["main_url"] ?? $tool["url"] ?? ""))] ?? 0);
 }
 
 // Die meistaufgerufenen Tools des Katalogs dieser Seite, haeufigste zuerst. Jeder Eintrag ist
