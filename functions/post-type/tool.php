@@ -189,13 +189,14 @@ add_action("pre_get_posts", function (WP_Query $query): void {
     }
 });
 
-// Eintraege mit externer Adresse zeigen ueberall direkt dorthin.
+// Eintraege mit externer Adresse zeigen ueberall direkt dorthin - bei einem Tool des Netzwerks in
+// der aufgerufenen Sprache, wenn es diese Fassung gibt.
 add_filter("post_type_link", function (string $url, WP_Post $post): string {
     if ($post->post_type !== TOOL_POST_TYPE) {
         return $url;
     }
     $external = (string) get_post_meta($post->ID, "_djs_tool_external_url", true);
-    return $external !== "" ? $external : $url;
+    return $external !== "" ? djs_tools_language_url($external) : $url;
 }, 10, 2);
 
 add_action("template_redirect", function (): void {
@@ -204,7 +205,8 @@ add_action("template_redirect", function (): void {
     }
     $external = (string) get_post_meta(get_queried_object_id(), "_djs_tool_external_url", true);
     if ($external !== "") {
-        wp_redirect(esc_url_raw($external), 301, "DJS-Wallstreet-Pro");
+        // In einer weiteren Sprache nur vorlaeufig: Das Ziel aendert sich, sobald es dort uebersetzt ist.
+        wp_redirect(esc_url_raw(djs_tools_language_url($external)), djs_tools_language() === "" ? 301 : 302, "DJS-Wallstreet-Pro");
         exit;
     }
 });

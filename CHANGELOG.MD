@@ -1,5 +1,16 @@
 ### Versionhistory
 
+#### Version 1.23.1:
+
+    1. Fixed: on a multilingual site, entries that refer to a tool of another site of the
+       network (external address) led to the tool in the main language even if it exists in the
+       requested language. Cards, menu, search, related tools and the direct address of the
+       entry now lead to the language version; a title or short text that is not translated at
+       the entry itself comes from the tool. Without a language version nothing changes
+    2. Fixed: "most used first" counted translated tools as never used in a further language
+    3. New functions: djs_tools_language_url() (address of a tool of the network in the
+       requested language), djs_tools_network_index()
+
 #### Version 1.23.0:
 
     1. Tool catalog: language fields. A plugin for multilingual sites (DJS-Wallstreet-Pro
