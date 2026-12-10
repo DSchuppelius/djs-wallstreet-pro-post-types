@@ -1816,3 +1816,23 @@ msgstr "Link kopiert"
 #: functions/scripts.php
 msgid "Print"
 msgstr "Drucken"
+
+#: functions/scripts.php
+msgid "Highest load:"
+msgstr "Am stärksten belastet:"
+
+#: functions/scripts.php
+msgid "percent"
+msgstr "Prozent"
+
+#: functions/scripts.php
+msgid "Extras"
+msgstr "Dazu"
+
+#: functions/scripts.php
+msgid "Results"
+msgstr "Ergebnisse"
+
+#: functions/scripts.php
+msgid "Inputs"
+msgstr "Eingaben"

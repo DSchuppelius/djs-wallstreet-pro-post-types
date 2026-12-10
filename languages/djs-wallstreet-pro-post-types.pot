@@ -1795,3 +1795,23 @@ msgstr ""
 #: functions/scripts.php
 msgid "Print"
 msgstr ""
+
+#: functions/scripts.php
+msgid "Highest load:"
+msgstr ""
+
+#: functions/scripts.php
+msgid "percent"
+msgstr ""
+
+#: functions/scripts.php
+msgid "Extras"
+msgstr ""
+
+#: functions/scripts.php
+msgid "Results"
+msgstr ""
+
+#: functions/scripts.php
+msgid "Inputs"
+msgstr ""
