@@ -1,5 +1,26 @@
 ### Versionhistory
 
+#### Version 1.24.0:
+
+    1. New number module (assets/js/djs-number.js, window.djsNumber): numbers in the notation of
+       the page language, with the separators of Intl.NumberFormat. Read back a displayed value
+       (parse), rewrite a typed amount (normalize), trim zeros after the decimal mark (trimZeros,
+       stripIfInteger), set the decimal mark or thousands separators by hand (plain, fixed,
+       decimal, group, ungroup), search numbers in text (pattern) and show fixed numbers of the
+       source in the page language (localize). On a German page every function returns exactly
+       what the German expression it replaces returned. Loaded in the head on every tool and
+       wherever the content calls it (filter djs_number_enqueue). Guide: docs/ZAHLEN.md
+    2. Tools > Numbers in tools: switches the scripts of existing tools to the number module. A
+       file names the exact changes per tool; they apply only inside scripts and only if each
+       one occurs as often as the file says. Dry run first; the old content stays with the tool
+       and can be restored. Only for users who may write scripts (unfiltered_html)
+    3. Fixed: result tables sorted numbers only in German notation; on a page in another
+       language numeric columns were not sortable or sorted wrongly. They now read the notation
+       of the page (and technical notation with a point)
+    4. Calculators without AngularJS (calc.js): text fields read the notation of the page.
+       Changed: "1.500" in a text field on a German page is now 1500 (was 1.5)
+    5. Tests: tests/djs-number.test.js (node --test), tests/tool-numbers.test.php
+
 #### Version 1.23.2:
 
     1. Fixed: the look module of the building calculators (djs-bk.js) recognized check marks,

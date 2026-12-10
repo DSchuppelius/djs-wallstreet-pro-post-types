@@ -19,6 +19,32 @@ function plugin_posttype_custom_enqueue_css() {
 }
 add_action("admin_print_styles", "plugin_posttype_custom_enqueue_css", 10);
 
+// Zahlen in der Schreibweise der Seite (assets/js/djs-number.js, Anleitung: docs/ZAHLEN.md): window.djsNumber
+// fuer Tools, die eine formatierte Zahl weiterverarbeiten. Steht im <head> und ohne defer, weil die Skripte
+// im Inhalt es beim Laden sofort aufrufen. Registriert auf jeder Seite (Rechner und Ergebnistabellen lesen
+// Zahlen damit), eingebunden auf jedem einzelnen Tool und ueberall, wo der Inhalt es aufruft.
+function plugin_posttype_register_number() {
+    $file = DJS_POSTTYPE_PLUGIN_ASSETS_PATH . "js/djs-number.js";
+    if (!is_readable($file)) {
+        return;
+    }
+    wp_register_script("djs-number", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "js/djs-number.js", [], (string) filemtime($file), false);
+}
+add_action("wp_enqueue_scripts", "plugin_posttype_register_number", 1);
+
+function plugin_posttype_enqueue_number() {
+    if (!is_singular() || !wp_script_is("djs-number", "registered")) {
+        return;
+    }
+    $post = get_queried_object();
+    $needed = $post instanceof WP_Post
+        && ($post->post_type === TOOL_POST_TYPE || str_contains((string) $post->post_content, "djsNumber"));
+    if (apply_filters("djs_number_enqueue", $needed, $post)) {
+        wp_enqueue_script("djs-number");
+    }
+}
+add_action("wp_enqueue_scripts", "plugin_posttype_enqueue_number");
+
 // Rechner ohne AngularJS (assets/js/calc.js, Anleitung: docs/RECHNER.md): Das Skript wird nur
 // geladen, wo der Inhalt einen solchen Rechner enthaelt - egal ob Tool, Seite oder Beitrag.
 function plugin_posttype_enqueue_calc() {
@@ -34,7 +60,7 @@ function plugin_posttype_enqueue_calc() {
     wp_enqueue_script(
         "djs-calc",
         DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "js/calc.js",
-        [],
+        ["djs-number"],
         is_file($file) ? (string) filemtime($file) : null,
         ["strategy" => "defer", "in_footer" => true]
     );
@@ -60,7 +86,7 @@ function plugin_posttype_enqueue_tool_tables() {
     wp_enqueue_script(
         "djs-tool-tables",
         DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "js/djs-tool-tables.js",
-        [],
+        ["djs-number"],
         (string) filemtime($file),
         ["strategy" => "defer", "in_footer" => true]
     );

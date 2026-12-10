@@ -159,14 +159,15 @@
     const SHARE = "#calc&";
     const lang = document.documentElement.lang || undefined;
 
-    // Eingabe -> Zahl. Textfelder duerfen ein Dezimalkomma haben ("1,5" und "1.234,5").
+    // Eingabe -> Zahl. Textfelder lesen die Schreibweise der Seite (djs-number.js): "1,5" und "1.234,5" auf
+    // Deutsch, "1.5" und "1,234.5" auf Englisch.
     function read(field) {
         if (field.type === "checkbox") return field.checked ? Number(field.value === "on" ? 1 : field.value) || 1 : 0;
         if (field.type === "radio") return null;
         const raw = String(field.value).trim();
         if (raw === "") return NaN;
         if (field.type === "number" || field.type === "range") return Number(raw);
-        const text = raw.includes(",") ? raw.replace(/[.\s]/g, "").replace(",", ".") : raw.replace(/\s/g, "");
+        const text = window.djsNumber.normalize(raw);
         return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(text) ? Number(text) : NaN;
     }
 

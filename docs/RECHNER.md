@@ -1,7 +1,7 @@
 # Rechner ohne AngularJS
 
 Neue Rechner brauchen kein AngularJS mehr. Die Rechnung steht als Formel im HTML; das Skript
-`assets/js/calc.js` (ca. 14 kB, ohne Abhängigkeiten) rechnet sie aus. Es wird nur auf Seiten
+`assets/js/calc.js` (ca. 14 kB, braucht nur den Zahlen-Baustein `djs-number.js`) rechnet sie aus. Es wird nur auf Seiten
 geladen, deren Inhalt `data-djs-calc` enthält – egal ob Tool, Seite oder Beitrag.
 
 Bestehende AngularJS-Rechner laufen unverändert weiter.
@@ -44,7 +44,7 @@ schon für Rechner und Buttons gestaltet.
 | Baustein | Bedeutung |
 | --- | --- |
 | `data-djs-calc` | Der Rechner: alles darin gehört zusammen. Mehrere je Seite sind möglich. |
-| `<input name="x">`, `<select name="x">` | Eingabe; der Name ist die Variable in den Formeln. Textfelder dürfen ein Dezimalkomma haben. Checkbox = 1 oder 0 (bzw. ihr `value`), Radio = `value` der gewählten Option. |
+| `<input name="x">`, `<select name="x">` | Eingabe; der Name ist die Variable in den Formeln. Textfelder lesen Zahlen in der Schreibweise der Seite (`1,5` und `1.234,5` auf Deutsch, `1.5` und `1,234.5` auf Englisch, siehe [ZAHLEN.md](ZAHLEN.md)). Checkbox = 1 oder 0 (bzw. ihr `value`), Radio = `value` der gewählten Option. |
 | `data-calc="Formel"` | Ausgabe an beliebiger Stelle: im Text, in einer Tabelle, in einem Code-Block. An einem `<input readonly>` wird dessen Wert gesetzt. |
 | `data-digits="2"` | Feste Zahl an Nachkommastellen. Ohne Angabe: höchstens vier. |
 | `data-unit="mm"` | Einheit hinter der Zahl. |

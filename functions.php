@@ -35,6 +35,7 @@ if (defined('DJS_CORE_PLUGIN_CLASSES_PATH') && file_exists(DJS_CORE_PLUGIN_CLASS
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/notice.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/redirects.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/migration.php");
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/numbers.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/settings.php");
 
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "customizer/plugin_customizer.php");

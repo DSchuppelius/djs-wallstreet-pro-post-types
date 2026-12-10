@@ -1815,3 +1815,170 @@ msgstr ""
 #: functions/scripts.php
 msgid "Inputs"
 msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Numbers in tools"
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "The content has no script."
+msgstr ""
+
+#: functions/tools/numbers.php
+#, php-format
+msgid "Change %1$d: expected %2$d times, found %3$d times. The tool was changed since the file was made."
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Already converted."
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Could not keep the old content."
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Not a converted tool."
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "The old content is empty."
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "The file is not valid JSON."
+msgstr ""
+
+#: functions/tools/numbers.php
+#, php-format
+msgid "The file is not a list of changes (format %s)."
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "The file contains no tools."
+msgstr ""
+
+#: functions/tools/numbers.php
+#, php-format
+msgid "Tool \"%1$s\", change %2$d: incomplete or not allowed. Nothing was loaded."
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "No file was uploaded."
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Not in the loaded file."
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Convert tools"
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Already converted"
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Ready"
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Content differs"
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "No tool with this name on this site"
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Switches the scripts of the tools to the number module, so that they read and write numbers in the language of the page. A file names the exact changes for each tool; only scripts are changed, and the old content stays with the tool."
+msgstr ""
+
+#: functions/tools/numbers.php
+#, php-format
+msgid "File loaded: %d tools. Check the dry run below."
+msgstr ""
+
+#: functions/tools/numbers.php
+#, php-format
+msgid "Done. Tools changed: %d"
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "tools ready to convert"
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "tools the file does not fit"
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "tools already converted"
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Load file"
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "List of changes (JSON). Loading changes nothing yet."
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Load and check"
+msgstr ""
+
+#: functions/tools/numbers.php
+#, php-format
+msgid "Dry run: %s"
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Nothing is changed until you press the button. Tools whose content no longer fits the file are highlighted and cannot be selected."
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Status"
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Convert selected tools"
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Discard file"
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "No tool of this site has been converted yet."
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Turning a tool back restores its content exactly as it was before the conversion. Changes made to the tool since then are lost."
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Converted"
+msgstr ""
+
+#: functions/tools/numbers.php
+msgid "Turn selected tools back"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+#, php-format
+msgid "Convert the scripts of the %d selected tools?"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+#, php-format
+msgid "Restore the content of the %d selected tools as it was before the conversion?"
+msgstr ""
+
+#: functions/tools/numbers.php
+#, php-format
+msgid "%d change"
+msgid_plural "%d changes"
+msgstr[0] ""
+msgstr[1] ""
