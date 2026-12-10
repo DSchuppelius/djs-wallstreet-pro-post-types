@@ -1,5 +1,13 @@
 ### Versionhistory
 
+#### Version 1.24.1:
+
+    1. Fixed: the key figure tiles of the building calculators (djs-bk.js) split a number with a
+       space as thousands separator (French, Polish, Swedish) at that space: "885 × 2 005 mm" became
+       "885 × 2" with the unit "005 mm". The tiles now know the thousands separator of the page
+       (djs-number.js); German and English pages split exactly as before.
+       Test: tests/djs-bk.test.js
+
 #### Version 1.24.0:
 
     1. New number module (assets/js/djs-number.js, window.djsNumber): numbers in the notation of
