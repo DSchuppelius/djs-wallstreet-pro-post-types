@@ -137,7 +137,9 @@ function plugin_posttype_enqueue_tool_bk() {
         wp_enqueue_style("djs-bk", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "css/djs-bk.css", [], (string) filemtime($css));
     }
     if (is_readable($js)) {
-        wp_enqueue_script("djs-bk", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "js/djs-bk.js", [], (string) filemtime($js), true);
+        // Kennzahl-Kacheln trennen Zahl und Einheit mit dem Tausendertrenner der Seite (djs-number.js)
+        $deps = wp_script_is("djs-number", "registered") ? ["djs-number"] : [];
+        wp_enqueue_script("djs-bk", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "js/djs-bk.js", $deps, (string) filemtime($js), true);
         // Beschriftungen in der Sprache der Seite
         wp_localize_script("djs-bk", "djsBKL10n", [
             "highest" => __("Highest load:", DJS_POSTTYPE_PLUGIN),

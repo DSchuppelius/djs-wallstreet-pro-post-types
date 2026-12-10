@@ -24,6 +24,10 @@ Ausdrücke. Ein umgestelltes Tool verhält sich auf Deutsch also wie vorher.
 | zeigt eine fest im Quelltext stehende Zahl in einem Text **ohne Wörter** (`"0,01"` in einer Tabelle, `" / 2,8"` in einer Formel, `"0,00 %"`) | **ja** – `djsNumber.localize("0,00 %")`; solche Texte bekommt kein Wörterbuch zu sehen |
 | zeigt eine feste Zahl in einem Text **mit Wörtern** (`"etwa 0,18"`, `"je 1.000 € Nennwert"`) | nein – das übersetzt das Wörterbuch, die Übersetzung schreibt die Zahl in ihrer Sprache |
 
+Den Baustein benutzen auch die Bausteine um die Tools herum: Rechner ohne AngularJS (`calc.js`,
+Textfelder), Ergebnistabellen (`djs-tool-tables.js`, Sortieren), Kennzahl-Kacheln der Baurechner
+(`djs-bk.js`, Zahl und Einheit trennen) und im Theme das Sortieren statischer Tabellen (`tools.js`).
+
 ## Die Funktionen
 
 | Funktion | Bisher (deutsch) | Ergebnis |
@@ -113,6 +117,7 @@ Tool muss auf Deutsch zeichengleich rechnen und in anderen Sprachen dieselben Za
 ## Tests
 
 ```sh
-node --test "tests/*.test.js"      # djs-number.js: deutsch wie bisher, 13 Sprachen gegen Intl
+node --test "tests/*.test.js"      # djs-number.js: deutsch wie bisher, 13 Sprachen gegen Intl;
+                                   # djs-bk.js: Kennzahl-Kacheln trennen Zahl und Einheit in jeder Sprache
 php tests/tool-numbers.test.php     # Lesen und Anwenden der Ersetzungsdatei
 ```
