@@ -1,5 +1,14 @@
 ### Versionhistory
 
+#### Version 1.23.2:
+
+    1. Fixed: the look module of the building calculators (djs-bk.js) recognized check marks,
+       tiles, the gauge and the tabs by the German text and therefore lost most of them on
+       translated tools. On a translated page it now tests its patterns against the source
+       text, which DJS-Wallstreet-Pro Multilingual (0.9.6 or later) hands over. Nothing changes
+       on pages in the main language
+    2. The module's own labels (highest load, percent, extras, results, inputs) are translatable
+
 #### Version 1.23.1:
 
     1. Fixed: on a multilingual site, entries that refer to a tool of another site of the

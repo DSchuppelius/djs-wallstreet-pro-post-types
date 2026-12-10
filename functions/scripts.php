@@ -112,6 +112,14 @@ function plugin_posttype_enqueue_tool_bk() {
     }
     if (is_readable($js)) {
         wp_enqueue_script("djs-bk", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "js/djs-bk.js", [], (string) filemtime($js), true);
+        // Beschriftungen in der Sprache der Seite
+        wp_localize_script("djs-bk", "djsBKL10n", [
+            "highest" => __("Highest load:", DJS_POSTTYPE_PLUGIN),
+            "percent" => __("percent", DJS_POSTTYPE_PLUGIN),
+            "extras" => __("Extras", DJS_POSTTYPE_PLUGIN),
+            "results" => __("Results", DJS_POSTTYPE_PLUGIN),
+            "inputs" => __("Inputs", DJS_POSTTYPE_PLUGIN),
+        ]);
     }
 }
 add_action("wp_enqueue_scripts", "plugin_posttype_enqueue_tool_bk", 21);
