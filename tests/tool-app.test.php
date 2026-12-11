@@ -113,5 +113,48 @@ check("Zeilentrenner U+2028 maskiert", str_contains($sw, "\u{2028}"), false);
 $json = substr($sw, strlen("self.DJS_APP = "), strpos($sw, ";\n") - strlen("self.DJS_APP = "));
 check("Einstellungen lesbar zurueck", json_decode($json, true)["strings"]["text"], "Zeile\u{2028}Trenner 'a' \"b\" & c");
 
+// ---------- Content-Security-Policy ----------
+$self = "https://example.org/toolbox/";
+$source = static fn(string $source, string $url): bool => DJS_Tool_App::csp_source($source, $url, $self);
+check("CSP self", $source("'self'", "https://example.org/?djs_app=sw"), true);
+check("CSP self: andere Herkunft", $source("'SELF'", "https://cdn.example/a.js"), false);
+check("CSP self: anderer Port", $source("'self'", "https://example.org:8443/"), false);
+check("CSP *", $source("*", "https://cdn.example/a.js"), true);
+check("CSP Schema https:", $source("https:", "https://cdn.example/a.js"), true);
+check("CSP Schema http: deckt https ab", $source("http:", "https://cdn.example/a.js"), true);
+check("CSP Schema blob: nicht", $source("blob:", "https://example.org/?djs_app=sw"), false);
+check("CSP Host ohne Schema", $source("example.org", "https://example.org/a/"), true);
+check("CSP Host ohne Schema: nicht http", $source("example.org", "http://example.org/a/"), false);
+check("CSP Wildcard: Subdomain", $source("*.example.org", "https://www.example.org/"), true);
+check("CSP Wildcard: nicht die Domain selbst", $source("*.example.org", "https://example.org/"), false);
+check("CSP Wildcard: kein Anhaengsel", $source("*.example.org", "https://badexample.org/"), false);
+check("CSP Port: ohne nur der uebliche", $source("https://example.org", "https://example.org:8443/"), false);
+check("CSP Port: ausgeschrieben 443", $source("https://example.org:443", "https://example.org/"), true);
+check("CSP Port: *", $source("https://example.org:*", "https://example.org:8443/"), true);
+check("CSP Pfad: Verzeichnis", $source("https://example.org/wp-content/", "https://example.org/wp-content/a.js"), true);
+check("CSP Pfad: Datei genau", $source("https://example.org/a.js", "https://example.org/a.jsx"), false);
+check("CSP Pfad: Startseite mit Abfrage", $source("https://example.org/", "https://example.org/?djs_app=manifest"), true);
+foreach (["'none'", "'unsafe-inline'", "'nonce-abc'", "'sha256-abc='", "'strict-dynamic'"] as $keyword) {
+    check("CSP $keyword erlaubt nichts", $source($keyword, "https://example.org/"), false);
+}
+
+// Die Richtlinie der Live-Seite, an der die App zuerst scheiterte (gekuerzt)
+$live = "base-uri 'self'; default-src 'none'; worker-src blob:; media-src 'self'; img-src https: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' unpkg.com; connect-src 'self' unpkg.com *.wp.com";
+$sw_url = "https://example.org/?djs_app=sw";
+check("CSP live: Service Worker verboten (worker-src blob:)", DJS_Tool_App::csp_allows($live, "worker", $sw_url, $self), false);
+check("CSP live: Manifest verboten (default-src 'none')", DJS_Tool_App::csp_allows($live, "manifest", "https://example.org/?djs_app=manifest", $self), false);
+check("CSP live: Abrufe des Service Workers erlaubt", DJS_Tool_App::csp_allows($live, "connect", "https://example.org/", $self), true);
+$fixed = str_replace("worker-src blob:;", "worker-src 'self' blob:; manifest-src 'self';", $live);
+check("CSP korrigiert: Service Worker", DJS_Tool_App::csp_allows($fixed, "worker", $sw_url, $self), true);
+check("CSP korrigiert: Manifest", DJS_Tool_App::csp_allows($fixed, "manifest", "https://example.org/?djs_app=manifest", $self), true);
+check("CSP ohne worker-src: script-src gilt", DJS_Tool_App::csp_allows("default-src 'none'; script-src 'self'", "worker", $sw_url, $self), true);
+check("CSP ohne worker-src: child-src vor script-src", DJS_Tool_App::csp_allows("child-src blob:; script-src 'self'", "worker", $sw_url, $self), false);
+check("CSP leer: alles erlaubt", DJS_Tool_App::csp_allows("", "worker", $sw_url, $self), true);
+check("CSP ohne passende Direktive", DJS_Tool_App::csp_allows("img-src https:; frame-ancestors 'self'", "manifest", "https://example.org/?djs_app=manifest", $self), true);
+check("CSP doppelte Direktive: die erste gilt", DJS_Tool_App::csp_allows("worker-src blob:; worker-src 'self'", "worker", $sw_url, $self), false);
+check("CSP zwei Richtlinien: beide muessen erlauben", DJS_Tool_App::csp_allows("worker-src *, worker-src blob:", "worker", $sw_url, $self), false);
+check("CSP Direktive gross geschrieben", DJS_Tool_App::csp_allows("WORKER-SRC 'SELF'", "worker", $sw_url, $self), true);
+check("CSP unbekannte Art: nichts eingeschraenkt", DJS_Tool_App::csp_allows("default-src 'none'", "unbekannt", $sw_url, $self), true);
+
 echo "\n$passed bestanden, $failed fehlgeschlagen\n";
 exit($failed ? 1 : 0);

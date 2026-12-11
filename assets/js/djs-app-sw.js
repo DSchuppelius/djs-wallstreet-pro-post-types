@@ -24,6 +24,10 @@
  * - Nachrichten der Seite (djs-app.js): "store" (Seiten und Dateien speichern, gemerkte abgleichen),
  *   "status" (gespeicherte Seiten), "clear" (alles loeschen). Antwort ueber den mitgegebenen Port.
  * - enabled: false (Web-App abgeschaltet): loescht die Speicher und meldet sich ab.
+ * - Content-Security-Policy: Der Service Worker unterliegt der Richtlinie, mit der sein Skript kam,
+ *   und holt nur, was deren connect-src (sonst default-src) erlaubt. Alles andere faengt er nicht
+ *   ab - die Seite laedt es dann selbst, nach ihren eigenen Regeln. Sperrt die Richtlinie die
+ *   Website selbst, startet er nicht.
  */
 "use strict";
 
@@ -34,7 +38,7 @@ const CONFIG = Object.assign(
 const LIMITS = Object.assign({ pages: 60, assets: 400 }, CONFIG.limits);
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = "djs-app:" + SCOPE.pathname + ":";
-const STORES = { pinned: PREFIX + "pinned:1", pages: PREFIX + "pages:1", assets: PREFIX + "assets:1" };
+const STORES = { pinned: PREFIX + "pinned:1", pages: PREFIX + "pages:1", assets: PREFIX + "assets:1", meta: PREFIX + "meta:1" };
 // Kopfzeilen, die der Service Worker an gespeicherte Seiten haengt
 const STAMP = "X-DJS-App-Stored";
 const TITLE = "X-DJS-App-Title";
@@ -80,6 +84,88 @@ function assetKind(url, destination) {
     }
     // Fremde Herkunft: Bibliotheken der Tools, keine Bilder (Zaehlpixel, Werbung)
     return ["style", "script", "font"].includes(destination) || (!destination && FOREIGN_FILE.test(url.pathname)) ? destination || "file" : "";
+}
+
+/* ---------- Content-Security-Policy ---------- */
+
+// Abrufe des Service Workers prueft der Browser gegen connect-src seiner eigenen Richtlinie (fehlt
+// sie: default-src) - nicht gegen script-src, style-src oder font-src wie die der Seite. Eine Datei,
+// die die Seite laden darf, kann ihm also verboten sein; finge er sie ab, fiele sie auf der Seite aus.
+
+/** Quellenlisten fuer Abrufe, je Richtlinie eine (mehrere Kopfzeilen kommen durch Kommas getrennt). Leer: keine Einschraenkung. */
+function parsePolicy(header) {
+    const lists = [];
+    for (const policy of String(header || "").split(",")) {
+        const directives = new Map();
+        for (const part of policy.split(";")) {
+            const [name, ...sources] = part.trim().split(/\s+/);
+            // Doppelte Direktive: die erste gilt
+            if (name && !directives.has(name.toLowerCase())) directives.set(name.toLowerCase(), sources);
+        }
+        const list = directives.get("connect-src") || directives.get("default-src");
+        if (list) lists.push(list);
+    }
+    return lists;
+}
+
+// Schema der Quelle => Schemata der Adresse, die es abdeckt (http deckt https ab usw.)
+const SCHEMES = { "http:": ["http:", "https:"], "https:": ["https:"], "ws:": ["ws:", "wss:", "http:", "https:"], "wss:": ["wss:", "https:"] };
+const schemeMatches = (source, actual) => source === actual || (SCHEMES[source] || []).includes(actual);
+const DEFAULT_PORTS = { "http:": "80", "https:": "443", "ws:": "80", "wss:": "443" };
+const HOST_SOURCE = /^(?:([a-z][a-z0-9+.-]*):\/\/)?(\*|(?:\*\.)?[a-z0-9_-]+(?:\.[a-z0-9_-]+)*)(?::(\*|\d+))?(\/[^?#]*)?$/i;
+
+/** Erlaubt die Quelle (CSP Level 3: 'self', *, Schema, Host mit Port und Pfad) die Adresse? */
+function sourceMatches(source, url) {
+    const token = source.toLowerCase();
+    if (token === "'self'") return url.origin === SCOPE.origin;
+    if (token === "*") return /^(?:https?|wss?):$/.test(url.protocol);
+    if (/^[a-z][a-z0-9+.-]*:$/.test(token)) return schemeMatches(token, url.protocol);
+    // Sonst ein Host - 'none', 'unsafe-inline', Nonces und Hashes erlauben keinen Abruf
+    const match = HOST_SOURCE.exec(source);
+    if (!match) return false;
+    const [, scheme, host, port, path] = match;
+    // Ohne Schema: das der Website
+    if (!schemeMatches(scheme ? scheme.toLowerCase() + ":" : SCOPE.protocol, url.protocol)) return false;
+    const name = host.toLowerCase();
+    // *.example.org: nur Subdomains, nicht example.org selbst
+    if (name !== "*" && !(name.startsWith("*.") ? url.hostname.endsWith(name.slice(1)) : url.hostname === name)) return false;
+    // Ohne Port nur der uebliche des Schemas (URL laesst ihn dann leer)
+    if (!port ? url.port !== "" : port !== "*" && port !== (url.port || DEFAULT_PORTS[url.protocol])) return false;
+    // Pfad mit Schraegstrich am Ende: alles darunter; sonst genau diese Datei
+    return !path || (path.endsWith("/") ? url.pathname.startsWith(path) : url.pathname === path);
+}
+
+/** Erlauben alle Richtlinien die Adresse? */
+function permits(lists, url) {
+    return lists.every((list) => list.some((source) => sourceMatches(source, url)));
+}
+
+// Die Richtlinie kennt der Service Worker ab seiner Installation (sie liegt im Speicher "meta").
+// Solange sie fehlt, holt er nur von der eigenen Herkunft - die Installation hat sie geprueft.
+let rules = null;
+const permitted = (url) => (rules ? permits(rules, url) : url.origin === SCOPE.origin);
+const RULES_KEY = SCOPE.origin + SCOPE.pathname + "?djs_app=csp";
+
+/** Richtlinie des eigenen Skripts neu holen und ablegen. Scheitert ohne Netz - oder wenn sie die Website selbst sperrt. */
+async function readRules() {
+    const response = await fetch(self.location.href, { cache: "no-store", credentials: "omit" });
+    if (!response.ok) throw new Error("service worker " + response.status);
+    const header = response.headers.get("Content-Security-Policy") || "";
+    await (await caches.open(STORES.meta)).put(RULES_KEY, new Response(header, { headers: { "Content-Type": "text/plain" } }));
+    rules = parsePolicy(header);
+    return rules;
+}
+
+/** Richtlinie aus dem Speicher; fehlt sie dort (geloescht) und darf es ins Netz gehen, neu holen. */
+async function loadRules(network) {
+    if (rules) return rules;
+    const hit = await (await caches.open(STORES.meta)).match(RULES_KEY);
+    if (hit) {
+        const text = await hit.text();
+        if (!rules) rules = parsePolicy(text);
+        return rules;
+    }
+    return network ? readRules() : null;
 }
 
 /* ---------- Speicher ---------- */
@@ -322,8 +408,10 @@ async function storeAssets(entries) {
     const seen = new Set(queue.map(([href]) => href));
     let stored = 0;
     await pool(queue, 4, async ([href, { destination, cors }]) => {
-        if (await store.match(href, { ignoreVary: true })) return;
-        const foreign = new URL(href).origin !== SCOPE.origin;
+        const url = new URL(href);
+        // Verbotenes gar nicht erst versuchen: Der Abruf scheiterte, die Seite laedt es selbst
+        if (!permitted(url) || (await store.match(href, { ignoreVary: true }))) return;
+        const foreign = url.origin !== SCOPE.origin;
         try {
             const response = await fetch(href, foreign ? { mode: cors ? "cors" : "no-cors", credentials: "omit" } : { credentials: "same-origin" });
             if (!(response.ok || response.type === "opaque")) return;
@@ -404,6 +492,8 @@ async function ensure(key, kind) {
  */
 async function storeAll(data) {
     const result = { stored: 0, failed: [] };
+    // Ohne bekannte Richtlinie blieben fremde Dateien aussen vor
+    await loadRules(true).catch(() => null);
     const keys = (list) => (Array.isArray(list) ? list.map(pageKey).filter(Boolean) : []);
     const run = async (key, kind) => {
         try {
@@ -481,10 +571,18 @@ async function clear() {
 
 self.addEventListener("install", (event) => {
     self.skipWaiting();
-    if (CONFIG.enabled && CONFIG.offline) {
-        const key = pageKey(CONFIG.offline);
-        if (key) event.waitUntil(ensure(key, "base").catch(() => false));
-    }
+    if (!CONFIG.enabled) return;
+    event.waitUntil(
+        (async () => {
+            // Die Richtlinie kann sich mit dem Skript geaendert haben. Ist sie nicht zu lesen oder
+            // sperrt sie die Website selbst, bricht die Installation ab: Der Service Worker koennte
+            // keine Seite holen und finge sie trotzdem ab. Die Seite meldet dann "nicht moeglich".
+            await readRules();
+            if (!permits(rules, SCOPE)) throw new Error("Content-Security-Policy: connect-src");
+            const key = CONFIG.offline ? pageKey(CONFIG.offline) : null;
+            if (key) await ensure(key, "base").catch(() => false);
+        })(),
+    );
 });
 
 self.addEventListener("activate", (event) => {
@@ -524,6 +622,9 @@ self.addEventListener("message", (event) => {
 });
 
 if (CONFIG.enabled) {
+    // Nach einem Neustart (der Browser beendet ruhende Service Worker) die Richtlinie aus dem Speicher
+    loadRules(false).catch(() => null);
+
     self.addEventListener("fetch", (event) => {
         const request = event.request;
         if (request.method !== "GET") return;
@@ -533,6 +634,8 @@ if (CONFIG.enabled) {
         } catch (e) {
             return;
         }
+        // Was der Service Worker nicht holen darf, holt die Seite selbst (Content-Security-Policy)
+        if (!permitted(url)) return;
         if (request.mode === "navigate") {
             const key = within(url) && !never(url) ? pageKey(url.href) : null;
             if (key) event.respondWith(navigate(event, key));

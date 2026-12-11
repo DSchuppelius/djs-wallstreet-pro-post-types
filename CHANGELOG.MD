@@ -1,5 +1,25 @@
 ### Versionhistory
 
+#### Version 1.25.1:
+
+    1. Web app and Content-Security-Policy: on the live sites "Save offline" only said "not
+       possible right now" - the server's policy (worker-src blob:, default-src 'none' without
+       manifest-src) forbids the service worker and the manifest. New check under Tools > Site
+       Health ("Web app and Content-Security-Policy"): it requests the start page and the service
+       worker of the site and names the missing sources (worker-src 'self', manifest-src 'self',
+       connect-src 'self'). Guide: docs/APP.md, section Content-Security-Policy
+    2. The service worker follows its own Content-Security-Policy: requests of a service worker
+       are checked against connect-src, not script-src/style-src/font-src like the page's. It
+       reads the policy when it installs, keeps it (store "meta") and only takes over what it may
+       fetch itself - a font or library from a server outside connect-src would otherwise fail on
+       the page. A policy that blocks the site itself stops the installation
+    3. djs-app.js: if the browser refuses the service worker, nothing stays switched on - before,
+       the page kept "Save offline" on (and the button said "Delete saved pages") and tried again
+       on every page. enable() answers { ok: false, error: "blocked" | "failed" | "unsupported" };
+       a failed installation no longer leaves enable() waiting forever
+    4. Tests: tests/djs-app.test.js (script of the page with a simulated browser), CSP matching in
+       tests/djs-app-sw.test.js and tests/tool-app.test.php
+
 #### Version 1.25.0:
 
     1. New: web app. Visitors can install the website like an app - it opens without the browser

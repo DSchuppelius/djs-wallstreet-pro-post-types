@@ -373,3 +373,85 @@ add_action("wp_enqueue_scripts", function (): void {
         "offline" => djs_app_url("offline"),
     ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) . ";", "before");
 });
+
+// ---------- Website-Zustand ----------
+
+// Werkzeuge > Website-Zustand: Laesst die Content-Security-Policy die App zu? Ohne worker-src 'self'
+// meldet der Browser keinen Service Worker an ("Offline speichern" scheitert), ohne manifest-src
+// 'self' laedt er das Manifest nicht (keine Installation), ohne connect-src 'self' kann der Service
+// Worker keine Seite holen. Die Kopfzeile setzt oft erst der Webserver - PHP sieht sie nicht -,
+// deshalb fragt die Pruefung die eigene Website ab: die Startseite der App und den Service Worker.
+add_filter("site_status_tests", function (array $tests): array {
+    if (djs_app_enabled()) {
+        $tests["direct"]["djs_app_csp"] = ["label" => __("Web app and Content-Security-Policy", DJS_POSTTYPE_PLUGIN), "test" => "djs_app_health_csp"];
+    }
+    return $tests;
+});
+
+/** Content-Security-Policy einer Adresse der eigenen Website (mehrere Kopfzeilen durch Kommas getrennt) - oder WP_Error. */
+function djs_app_policy_of(string $url) {
+    $response = wp_remote_get($url, [
+        "timeout" => 10,
+        "redirection" => 3,
+        "sslverify" => (bool) apply_filters("https_local_ssl_verify", false),
+        "headers" => ["Cache-Control" => "no-cache"],
+    ]);
+    if (is_wp_error($response)) {
+        return $response;
+    }
+    $code = (int) wp_remote_retrieve_response_code($response);
+    if ($code >= 400) {
+        return new WP_Error("djs_app_http", "HTTP " . $code . " - " . $url);
+    }
+    return implode(", ", array_filter((array) wp_remote_retrieve_header($response, "content-security-policy")));
+}
+
+/** Ergebnis fuer den Website-Zustand: Was die Richtlinie der App verbietet - und wie es frei wird. */
+function djs_app_health_csp(): array {
+    $result = [
+        "label" => __("The website can run as an app", DJS_POSTTYPE_PLUGIN),
+        "status" => "good",
+        "badge" => ["label" => __("Toolbox", DJS_POSTTYPE_PLUGIN), "color" => "blue"],
+        "description" => "<p>" . esc_html__("Visitors can install the website as an app and save pages for use without a network (Toolbox > Settings > Web app).", DJS_POSTTYPE_PLUGIN) . "</p>",
+        "actions" => "",
+        "test" => "djs_app_csp",
+    ];
+    $self = djs_app_root();
+    $start = djs_app_start();
+    $page = djs_app_policy_of($start);
+    $worker = djs_app_policy_of(djs_app_url("sw"));
+    foreach ([$page, $worker] as $policy) {
+        if (is_wp_error($policy)) {
+            $result["status"] = "recommended";
+            $result["label"] = __("The Content-Security-Policy for the web app could not be checked", DJS_POSTTYPE_PLUGIN);
+            /* translators: %s: error message of the request */
+            $result["description"] .= "<p>" . esc_html(sprintf(__("The website did not answer the check: %s", DJS_POSTTYPE_PLUGIN), $policy->get_error_message())) . "</p>";
+            return $result;
+        }
+    }
+
+    $problems = [];
+    $code = static fn(string $text): string => "<code>" . esc_html($text) . "</code>";
+    if (!DJS_Tool_App::csp_allows($page, "worker", djs_app_url("sw"), $self)) {
+        /* translators: 1: source ('self'), 2: directive (worker-src) */
+        $problems[] = sprintf(esc_html__("the service worker - \"Save offline\" fails. Add %1\$s to %2\$s.", DJS_POSTTYPE_PLUGIN), $code("'self'"), $code("worker-src"));
+    }
+    if (!DJS_Tool_App::csp_allows($page, "manifest", djs_app_url("manifest"), $self)) {
+        /* translators: 1: source ('self'), 2: directive (manifest-src) */
+        $problems[] = sprintf(esc_html__("the manifest - browsers do not offer to install the app. Add %1\$s to %2\$s.", DJS_POSTTYPE_PLUGIN), $code("'self'"), $code("manifest-src"));
+    }
+    if (!DJS_Tool_App::csp_allows($worker, "connect", $start, $self)) {
+        /* translators: 1: source ('self'), 2: directive (connect-src) */
+        $problems[] = sprintf(esc_html__("the requests of the service worker - it cannot save any page. Add %1\$s to %2\$s.", DJS_POSTTYPE_PLUGIN), $code("'self'"), $code("connect-src"));
+    }
+    if (!$problems) {
+        $result["description"] .= "<p>" . esc_html__("The Content-Security-Policy of the website allows the service worker, the manifest and the requests of the service worker.", DJS_POSTTYPE_PLUGIN) . "</p>";
+        return $result;
+    }
+    $result["status"] = "recommended";
+    $result["label"] = __("The Content-Security-Policy blocks the web app", DJS_POSTTYPE_PLUGIN);
+    $result["description"] .= "<p>" . esc_html__("The Content-Security-Policy sent with the pages prevents", DJS_POSTTYPE_PLUGIN) . "</p>"
+        . '<ul class="ul-disc"><li>' . implode("</li><li>", $problems) . "</li></ul>"
+        . "<p>" . esc_html__("The header usually comes from the configuration of the web server or from a security plugin and then applies to every website on the server. Keep the sources the directive already lists (e.g. blob:).", DJS_POSTTYPE_PLUGIN) . "</p>";
+    return $result;
+}
