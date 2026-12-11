@@ -118,6 +118,14 @@ function djs_tool_settings_fields(): array {
                 "tool_menu_per_area" => ["number", __("Maximum number of tools per area", DJS_POSTTYPE_PLUGIN), __("Give a menu item the CSS class djs-toolbox-menu or djs-databox-menu; its dropdown is then filled automatically.", DJS_POSTTYPE_PLUGIN)],
             ],
         ],
+        "app" => [
+            "title" => __("Web app", DJS_POSTTYPE_PLUGIN),
+            "fields" => [
+                "tool_app_off" => ["checkbox", __("Do not offer the website as an app", DJS_POSTTYPE_PLUGIN), __("By default visitors can install the website like an app: it opens without the browser bar, straight into the toolbox. They can also save pages for use without a network - the start page of the toolbox, their remembered tools and every page they open afterwards. Nothing is stored on a device before a visitor installs the app or switches on \"Save offline\". The symbol of the app is the site icon (Customizer > Site Identity); without one the plugin brings its own. Switching off here also deletes the saved pages on the devices the next time they open the website (at the latest an hour later).", DJS_POSTTYPE_PLUGIN)],
+                "tool_app_name" => ["text", __("Name of the app", DJS_POSTTYPE_PLUGIN), __("Shown when installing and in the list of apps. Empty: the title of the toolbox and the name of the website.", DJS_POSTTYPE_PLUGIN)],
+                "tool_app_short_name" => ["text", __("Name below the symbol", DJS_POSTTYPE_PLUGIN), __("At most about 12 characters, longer names are shortened. Empty: the title of the toolbox.", DJS_POSTTYPE_PLUGIN)],
+            ],
+        ],
         "urls" => [
             "title" => __("Addresses", DJS_POSTTYPE_PLUGIN),
             "fields" => [

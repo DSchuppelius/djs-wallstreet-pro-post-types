@@ -1,0 +1,375 @@
+<?php
+/*
+ * Created on   : Fri Dec 11 2026
+ * Author       : Daniel Jörg Schuppelius
+ * Author Uri   : https://schuppelius.org
+ * Filename     : app.php
+ * License      : GNU General Public License v3 or later
+ * License Uri  : http://www.gnu.org/licenses/gpl.html
+ */
+defined('ABSPATH') or die('Hm, Are you ok?');
+
+// Web-App der Website (Anleitung: docs/APP.md): Besucher koennen die Website wie eine App
+// installieren - sie startet ohne Browserleiste in der Toolbox - und Seiten fuer unterwegs ohne
+// Netz speichern. Drei Adressen, alle an der Startadresse der Website:
+//   ?djs_app=manifest  Manifest in der Sprache der Adresse (Name, Start, Symbole, Farben)
+//   ?djs_app=sw        Service Worker - immer an der Wurzel, damit er fuer alle Sprachen im Verzeichnis gilt
+//   ?djs_app=offline   Ersatzseite, wenn eine Seite ohne Netz noch nicht gespeichert ist
+// Der Service Worker startet erst, wenn jemand die App installiert oder "Offline speichern"
+// einschaltet (assets/js/djs-app.js, die Knoepfe baut das Theme). Vorher legt die Website nichts
+// auf dem Geraet ab. Abschalten: Toolbox > Einstellungen > Web-App.
+
+require_once DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/class-tool-app.php";
+
+/** Bietet sich die Website als App an? Toolbox > Einstellungen > Web-App, Filter djs_app_enabled. */
+function djs_app_enabled(): bool {
+    return (bool) apply_filters("djs_app_enabled", !djs_tool_setting("tool_app_off", false));
+}
+
+/**
+ * Wurzel der Website (absolut, mit Schraegstrich): Wirkungsbereich von App und Service Worker.
+ * home_url() ohne Pfad - ein Plugin fuer Mehrsprachigkeit setzt dort keine Sprache ein; eine
+ * Sprach-Subdomain ist ohnehin eine eigene Herkunft mit eigenem Service Worker.
+ */
+function djs_app_root(): string {
+    return DJS_Tool_App::directory((string) apply_filters("djs_app_root", home_url()));
+}
+
+/** Startadresse der aufgerufenen Sprache (absolut, mit Schraegstrich). Ein Plugin fuer Mehrsprachigkeit setzt sie ueber den Filter. */
+function djs_app_base(): string {
+    $base = DJS_Tool_App::directory((string) apply_filters("djs_app_language_base", djs_app_root()));
+    return DJS_Tool_App::within($base, djs_app_root()) ? $base : djs_app_root();
+}
+
+/** Adresse von Manifest, Service Worker oder Ersatzseite. */
+function djs_app_url(string $what): string {
+    return ($what === "sw" ? djs_app_root() : djs_app_base()) . "?" . DJS_Tool_App::QUERY . "=" . $what;
+}
+
+/** Erste Seite der App: die Toolbox, sofern sie Tools zeigt - sonst die Startseite der Sprache. */
+function djs_app_start(): string {
+    $url = djs_tools_catalog() ? djs_tool_archive_url() : djs_app_base();
+    return (string) apply_filters("djs_app_start", $url);
+}
+
+/**
+ * Angaben, aus denen das Manifest entsteht (DJS_Tool_App::manifest). Das Theme setzt die Farben
+ * ueber den Filter djs_app_site (theme_color, background_color).
+ */
+function djs_app_site(): array {
+    static $site = null;
+    if ($site !== null) {
+        return $site;
+    }
+    $title = (string) djs_tool_setting("tool_archive_title", __("Toolbox", DJS_POSTTYPE_PLUGIN));
+    $blog = trim(wp_strip_all_tags((string) get_bloginfo("name")));
+    $name = trim((string) djs_tool_setting("tool_app_name", ""));
+    $short = trim((string) djs_tool_setting("tool_app_short_name", ""));
+    $site = (array) apply_filters("djs_app_site", [
+        "root" => djs_app_root(),
+        "base" => djs_app_base(),
+        "name" => $name !== "" ? $name : ($blog !== "" ? $title . " – " . $blog : $title),
+        "short_name" => $short !== "" ? $short : $title,
+        "description" => (string) get_bloginfo("description"),
+        "lang" => (string) get_bloginfo("language"),
+        "dir" => is_rtl() ? "rtl" : "ltr",
+        "theme_color" => "",
+        "background_color" => "",
+    ]);
+    return $site;
+}
+
+/** Symbole der App: das Website-Icon (Customizer > Website-Informationen), sonst die des Plugins. */
+function djs_app_icons(): array {
+    $icons = [];
+    if (has_site_icon()) {
+        foreach ([192, 512] as $size) {
+            $src = (string) get_site_icon_url($size);
+            if ($src !== "") {
+                $icons[] = [$src, $size . "x" . $size, DJS_Tool_App::image_type($src), "any"];
+            }
+        }
+    }
+    if (!$icons) {
+        $base = DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "images/app/";
+        $icons = [
+            [$base . "icon-192.png", "192x192", "image/png", "any"],
+            [$base . "icon-512.png", "512x512", "image/png", "any"],
+            [$base . "icon-maskable-512.png", "512x512", "image/png", "maskable"],
+        ];
+    }
+    return (array) apply_filters("djs_app_icons", $icons);
+}
+
+function djs_app_manifest(): array {
+    $site = djs_app_site();
+    $site["start"] = djs_app_start();
+    $site["icons"] = djs_app_icons();
+    // Schnellzugriffe (langes Druecken auf das Symbol): Toolbox und Databox, soweit es sie gibt
+    $site["shortcuts"] = [];
+    $catalog = djs_tools_catalog();
+    foreach ([DJS_TOOL_KIND_TOOL => ["tool_archive_title", __("Toolbox", DJS_POSTTYPE_PLUGIN)], DJS_TOOL_KIND_DATA => ["tool_data_title", __("Databox", DJS_POSTTYPE_PLUGIN)]] as $kind => [$key, $fallback]) {
+        if (djs_tools_of_kind($catalog, $kind)) {
+            $site["shortcuts"][] = [(string) djs_tool_setting($key, $fallback), djs_tool_archive_url($kind)];
+        }
+    }
+    return (array) apply_filters("djs_app_manifest", DJS_Tool_App::manifest($site), $site);
+}
+
+/**
+ * Einstellungen des Service Workers (assets/js/djs-app-sw.js). Abgeschaltet nur "enabled" => false:
+ * Der Service Worker loescht dann seine Speicher und meldet sich ab.
+ */
+function djs_app_worker_config(): array {
+    $file = DJS_POSTTYPE_PLUGIN_ASSETS_PATH . "js/djs-app-sw.js";
+    $config = ["enabled" => djs_app_enabled(), "version" => is_readable($file) ? (string) filemtime($file) : "0"];
+    if (!$config["enabled"]) {
+        return $config;
+    }
+    // Daten, die ohne Netz aus dem Speicher kommen duerfen (REST-Routen, z. B. der Katalog der Suche)
+    $prefix = "/" . trim(rest_get_url_prefix(), "/") . "/";
+    $data = [];
+    foreach ((array) apply_filters("djs_app_data", []) as $route) {
+        $route = trim((string) $route, "/");
+        if ($route !== "") {
+            $data[] = ["path" => $prefix . $route, "route" => "/" . $route];
+        }
+    }
+    return (array) apply_filters("djs_app_worker", $config + [
+        "offline" => djs_app_url("offline"),
+        "data" => $data,
+        // Besuchte Seiten und Dateien: die aeltesten fallen heraus. Gemerkte Seiten bleiben.
+        "limits" => ["pages" => 60, "assets" => 400],
+        // So lange wartet eine Seite auf das Netz, bevor die gespeicherte Fassung kommt (Millisekunden)
+        "timeout" => 4000,
+        // Gemerkte Seiten aelter als das holt der Service Worker neu (Sekunden)
+        "refresh" => DAY_IN_SECONDS,
+        "strings" => [
+            "title" => __("You are offline", DJS_POSTTYPE_PLUGIN),
+            "text" => __("This page has not been saved on this device yet. It will be available again as soon as there is a network.", DJS_POSTTYPE_PLUGIN),
+        ],
+    ]);
+}
+
+// ---------- Die drei Adressen ----------
+
+// Frueh beantworten: nach "init" (Inhaltstypen, Sprache, Einstellungen), aber vor der Abfrage der Seite
+// und vor jeder Weiterleitung (template_redirect) - auch der eines Plugins fuer Mehrsprachigkeit.
+add_action("wp_loaded", function (): void {
+    if (!isset($_GET[DJS_Tool_App::QUERY]) || is_admin() || wp_doing_ajax() || wp_doing_cron()) {
+        return;
+    }
+    $what = sanitize_key(wp_unslash((string) $_GET[DJS_Tool_App::QUERY]));
+    if (!in_array($what, ["manifest", "sw", "offline"], true)) {
+        return;
+    }
+    // Nur an der Startadresse - unter jeder anderen Adresse bleibt der Parameter ohne Wirkung
+    $path = (string) wp_parse_url((string) ($_SERVER["REQUEST_URI"] ?? "/"), PHP_URL_PATH);
+    if (rtrim($path, "/") !== rtrim((string) wp_parse_url(home_url(), PHP_URL_PATH), "/")) {
+        return;
+    }
+    if (!defined("DONOTCACHEPAGE")) {
+        define("DONOTCACHEPAGE", true);
+    }
+    header("X-Robots-Tag: noindex");
+    header("X-Content-Type-Options: nosniff");
+
+    if ($what === "sw") {
+        $file = DJS_POSTTYPE_PLUGIN_ASSETS_PATH . "js/djs-app-sw.js";
+        header("Content-Type: application/javascript; charset=utf-8");
+        // Der Browser prueft ihn bei jedem Seitenaufruf der App auf Neues - hoechstens stuendlich (updateViaCache "all")
+        header("Cache-Control: private, max-age=3600");
+        echo DJS_Tool_App::service_worker(djs_app_worker_config(), is_readable($file) ? (string) file_get_contents($file) : "");
+        exit;
+    }
+    if (!djs_app_enabled()) {
+        status_header(404);
+        header("Content-Type: text/plain; charset=utf-8");
+        echo "Not found";
+        exit;
+    }
+    if ($what === "manifest") {
+        header("Content-Type: application/manifest+json; charset=utf-8");
+        header("Cache-Control: public, max-age=86400");
+        echo wp_json_encode(djs_app_manifest(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        exit;
+    }
+    header("Content-Type: text/html; charset=utf-8");
+    header("Cache-Control: no-cache");
+    djs_app_offline_page();
+    exit;
+}, 20);
+
+/**
+ * Ersatzseite ohne Netz: steht fuer sich allein (Stile und Skript im Dokument), weil ohne Netz
+ * nichts nachgeladen werden kann. Die Liste der gespeicherten Seiten fragt das Skript beim
+ * Service Worker ab.
+ */
+function djs_app_offline_page(): void {
+    $site = djs_app_site();
+    $background = DJS_Tool_App::color((string) ($site["background_color"] ?? "")) ?: "#ffffff";
+    $accent = DJS_Tool_App::color((string) ($site["theme_color"] ?? "")) ?: "#1e73be";
+    $dark = djs_app_is_dark($background);
+    $blog = trim(wp_strip_all_tags((string) get_bloginfo("name")));
+    $title = __("You are offline", DJS_POSTTYPE_PLUGIN);
+    $labels = [
+        "none" => __("No pages saved on this device yet.", DJS_POSTTYPE_PLUGIN),
+        "pinned" => __("Remembered", DJS_POSTTYPE_PLUGIN),
+        // Die Titel der Seiten enden mit dem Namen der Website - in der Liste ueberfluessig
+        "site" => $blog,
+    ]; ?>
+<!DOCTYPE html>
+<html lang="<?php echo esc_attr((string) $site["lang"]); ?>" dir="<?php echo esc_attr((string) $site["dir"]); ?>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="<?php echo esc_attr($accent); ?>">
+<?php /* Kein Symbol nachladen - ohne Netz schlaegt jede Anfrage fehl */ ?>
+<link rel="icon" href="data:,">
+<title><?php echo esc_html($blog !== "" ? $title . " – " . $blog : $title); ?></title>
+<style>
+:root{color-scheme:<?php echo $dark ? "dark" : "light"; ?>;--bg:<?php echo esc_html($background); ?>;--accent:<?php echo esc_html($accent); ?>;--text:<?php echo $dark ? "#e8eaf0" : "#1f2329"; ?>;--muted:<?php echo $dark ? "#a7adba" : "#5b6270"; ?>;--line:<?php echo $dark ? "rgba(255,255,255,.12)" : "rgba(0,0,0,.12)"; ?>}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--accent);color:#fff;padding:.9rem 1.25rem;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+main{max-width:40rem;margin:0 auto;padding:2rem 1.25rem 3rem}
+h1{font-size:1.6rem;margin:0 0 .5rem}
+h2{font-size:1.1rem;margin:2rem 0 .75rem;padding-bottom:.4rem;border-bottom:2px solid var(--accent)}
+p{margin:0 0 1rem;color:var(--muted)}
+ul{list-style:none;margin:0;padding:0}
+li{border-bottom:1px solid var(--line)}
+li a{display:flex;justify-content:space-between;gap:1rem;padding:.65rem .25rem;color:var(--text);text-decoration:none}
+li a:hover,li a:focus-visible{color:var(--accent)}
+li small{color:var(--muted);white-space:nowrap}
+button{font:inherit;font-weight:600;color:#fff;background:var(--accent);border:0;border-radius:.4rem;padding:.6rem 1.2rem;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><?php echo esc_html($blog); ?></header>
+<main>
+<h1><?php echo esc_html($title); ?></h1>
+<p><?php esc_html_e("This page has not been saved on this device yet. It will be available again as soon as there is a network.", DJS_POSTTYPE_PLUGIN); ?></p>
+<p><button type="button" id="retry"><?php esc_html_e("Try again", DJS_POSTTYPE_PLUGIN); ?></button></p>
+<h2><?php esc_html_e("Saved on this device", DJS_POSTTYPE_PLUGIN); ?></h2>
+<ul id="pages"></ul>
+<p id="none" hidden><?php echo esc_html($labels["none"]); ?></p>
+</main>
+<script>
+(function () {
+    "use strict";
+    var labels = <?php echo wp_json_encode($labels, JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+    document.getElementById("retry").addEventListener("click", function () { window.location.reload(); });
+    var list = document.getElementById("pages");
+    var none = document.getElementById("none");
+    var suffix = labels.site ? new RegExp("\\s+[\\u2013\\u2014|\\u00b7:-]\\s+" + labels.site.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&") + "$") : null;
+    var name = function (page) {
+        var title = page.title || "";
+        title = (suffix ? title.replace(suffix, "") : title).trim();
+        return title || new URL(page.url).pathname;
+    };
+    var show = function (pages) {
+        pages.forEach(function (page) { page.name = name(page); });
+        pages.sort(function (a, b) { return (b.pinned - a.pinned) || a.name.localeCompare(b.name) || a.url.localeCompare(b.url); });
+        // Gleicher Titel (z. B. die Uebersicht mit und ohne Bereich): die Adresse dazu
+        var count = {};
+        pages.forEach(function (page) { count[page.name] = (count[page.name] || 0) + 1; });
+        pages.forEach(function (page) {
+            var item = document.createElement("li");
+            var link = document.createElement("a");
+            link.href = page.url;
+            var text = document.createElement("span");
+            var url = new URL(page.url);
+            text.textContent = page.name + (count[page.name] > 1 && url.search ? " (" + decodeURIComponent(url.search.slice(1)) + ")" : "");
+            link.appendChild(text);
+            if (page.pinned) {
+                var mark = document.createElement("small");
+                mark.textContent = labels.pinned;
+                link.appendChild(mark);
+            }
+            item.appendChild(link);
+            list.appendChild(item);
+        });
+        none.hidden = pages.length > 0;
+    };
+    var worker = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (!worker || !window.MessageChannel) { show([]); return; }
+    var channel = new MessageChannel();
+    channel.port1.onmessage = function (event) { show(event.data && event.data.ok && Array.isArray(event.data.pages) ? event.data.pages : []); };
+    worker.postMessage({ type: "status" }, [channel.port2]);
+})();
+</script>
+</body>
+</html>
+<?php
+}
+
+/** Ist eine Hintergrundfarbe dunkel? (relative Helligkeit nach WCAG) */
+function djs_app_is_dark(string $hex): bool {
+    $hex = ltrim($hex, "#");
+    if (strlen($hex) === 3) {
+        $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+    }
+    $channel = static function (string $part): float {
+        $value = hexdec($part) / 255;
+        return $value <= 0.03928 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * $channel(substr($hex, 0, 2)) + 0.7152 * $channel(substr($hex, 2, 2)) + 0.0722 * $channel(substr($hex, 4, 2)) < 0.18;
+}
+
+// ---------- Seiten der Website ----------
+
+// Kopf jeder Seite: Manifest, Farbe der Leiste, Angaben fuer iPhone und iPad
+add_action("wp_head", function (): void {
+    if (!djs_app_enabled()) {
+        return;
+    }
+    $site = djs_app_site();
+    $color = DJS_Tool_App::color((string) ($site["theme_color"] ?? ""));
+    echo '<link rel="manifest" href="' . esc_url(djs_app_url("manifest")) . '">' . "\n";
+    if ($color !== "") {
+        echo '<meta name="theme-color" content="' . esc_attr($color) . '">' . "\n";
+    }
+    echo '<meta name="mobile-web-app-capable" content="yes">' . "\n";
+    // Safari vor 16.4 liest das Manifest nicht
+    echo '<meta name="apple-mobile-web-app-capable" content="yes">' . "\n";
+    echo '<meta name="apple-mobile-web-app-title" content="' . esc_attr(DJS_Tool_App::short_name((string) $site["short_name"])) . '">' . "\n";
+    if (!has_site_icon()) {
+        // Mit Website-Icon gibt WordPress selbst eines aus
+        echo '<link rel="apple-touch-icon" href="' . esc_url(DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "images/app/icon-180.png") . '">' . "\n";
+    }
+}, 2);
+
+// Seiten, die der Service Worker nicht speichern darf, sagen es im Header. Gilt auch hinter einem
+// Seiten-Cache: Der liefert nur Seiten fuer Besucher ohne Anmeldung aus, und die duerfen gespeichert werden.
+add_action("template_redirect", function (): void {
+    if (!djs_app_enabled() || headers_sent()) {
+        return;
+    }
+    $private = is_user_logged_in() || is_preview() || is_search() || is_404() || is_customize_preview()
+        || (is_singular() && post_password_required())
+        || (function_exists("is_cart") && (is_cart() || is_checkout() || is_account_page()));
+    if (apply_filters("djs_app_private", $private)) {
+        header(DJS_Tool_App::HEADER . ": no");
+    }
+}, 1);
+
+// Das Skript, das den Service Worker startet und die App installiert. Im Kopf (mit defer), damit es
+// das Angebot des Browsers zur Installation nicht verpasst.
+add_action("wp_enqueue_scripts", function (): void {
+    if (!djs_app_enabled()) {
+        return;
+    }
+    $file = DJS_POSTTYPE_PLUGIN_ASSETS_PATH . "js/djs-app.js";
+    if (!is_readable($file)) {
+        return;
+    }
+    wp_enqueue_script("djs-app", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "js/djs-app.js", [], (string) filemtime($file), ["strategy" => "defer", "in_footer" => false]);
+    wp_add_inline_script("djs-app", "window.djsAppConfig = " . wp_json_encode([
+        "sw" => djs_app_url("sw"),
+        "scope" => DJS_Tool_App::path(djs_app_root()),
+        "start" => djs_app_start(),
+        "offline" => djs_app_url("offline"),
+    ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) . ";", "before");
+});

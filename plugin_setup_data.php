@@ -178,6 +178,9 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "tool_overview_style" => "list",
             "tool_single_layout" => "full",
             "tool_home_style" => "tiles",
+            "tool_app_off" => false,
+            "tool_app_name" => "",
+            "tool_app_short_name" => "",
 
             // Testimonial Settings
             "testimonial_slide_type" => "scroll",
