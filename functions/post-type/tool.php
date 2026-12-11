@@ -7,6 +7,7 @@
  * License      : GNU General Public License v3 or later
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  */
+defined('ABSPATH') or die('Hm, Are you ok?');
 
 // Rechner und Nachschlagetabellen ("Toolbox" / "Databox") als eigener Inhaltstyp.
 // Jede Seite des Netzwerks pflegt ihre eigenen Eintraege; den seitenuebergreifenden
@@ -247,12 +248,14 @@ add_action("wp_head", function (): void {
     $is_data = $kind === DJS_TOOL_KIND_DATA;
     // Reiner Text: get_the_title/get_the_excerpt liefern HTML-Kuerzel (&ouml;, [&hellip;]), die in JSON nichts zu suchen haben
     $plain = static fn(string $text): string => trim(html_entity_decode(wp_strip_all_tags($text, true), ENT_QUOTES | ENT_HTML5, "UTF-8"));
-    // Kurztext, sonst der Anfang des Fliesstexts in ganzen Saetzen (ohne Formularbeschriftungen)
-    $text = djs_tool_summary($post, 300);
-    $terms = (string) get_post_meta($post->ID, "_djs_tool_keywords", true);
+    // Kurztext, sonst der Anfang des Fliesstexts in ganzen Saetzen (ohne Formularbeschriftungen).
+    // Passwortgeschuetzt: weder Kurztext noch Suchbegriffe - die Angaben stehen auch ohne Passwort im Kopf.
+    $public = djs_tool_public_fields($post, 300);
+    $text = $public["text"];
+    $terms = $public["keywords"];
     // In einer weiteren Sprache Kurztext und Suchbegriffe aus ihrer Fassung (Sprachfelder des Index, wie im
     // Katalog). Die Suchbegriffe der Hauptsprache passen nicht zu einer anderen Sprache: ohne uebersetzte keine.
-    $tr = djs_tool_language_fields($post);
+    $tr = djs_tool_is_protected($post) ? [] : djs_tool_language_fields($post);
     if ($tr) {
         $text = ($tr["text"] ?? "") !== "" ? (string) $tr["text"] : $text;
         $terms = (string) ($tr["keywords"] ?? "");
@@ -311,5 +314,14 @@ add_action("wp_head", function (): void {
         $data["offers"] = ["@type" => "Offer", "price" => "0", "priceCurrency" => "EUR"];
     }
     $data = array_filter($data, static fn($value): bool => $value !== "" && $value !== false);
-    echo '<script type="application/ld+json">' . wp_json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "</script>\n";
+    echo djs_tool_json_ld_tag($data);
 });
+
+// Strukturierte Daten als <script type="application/ld+json">. Die Werte sind reiner Text mit
+// aufgeloesten HTML-Kuerzeln: Aus "&lt;/script&gt;" in Titel, Kurztext, Suchbegriffen oder dem
+// Namen des Autors wird ein echtes "</script>". JSON_HEX_TAG schreibt < und > als \u003C/\u003E,
+// JSON_HEX_AMP & als \u0026 - so kann kein Wert das Skript beenden. Ohne JSON_UNESCAPED_SLASHES
+// steht "/" als "\/"; Suchmaschinen lesen beides gleich.
+function djs_tool_json_ld_tag(array $data): string {
+    return '<script type="application/ld+json">' . wp_json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) . "</script>\n";
+}

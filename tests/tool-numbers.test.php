@@ -10,6 +10,10 @@
  * Tests fuer DJS_Tool_Numbers (Werkzeuge > Zahlen in Tools), ohne WordPress: php tests/tool-numbers.test.php
  */
 
+PHP_SAPI === "cli" or die("Nur auf der Kommandozeile.");
+// Die Plugin-Dateien brechen ohne WordPress ab (ABSPATH-Waechter) - der Test laedt sie ohne.
+defined("ABSPATH") or define("ABSPATH", __DIR__ . "/");
+
 require dirname(__DIR__) . "/functions/tools/class-tool-numbers.php";
 
 $failed = 0;

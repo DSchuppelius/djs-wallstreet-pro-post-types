@@ -7,6 +7,8 @@
  * License      : GNU General Public License v3 or later
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  */
+defined('ABSPATH') or die('Hm, Are you ok?');
+
 function define_customizer_controls($wp_customize) {
     if (class_exists("WP_Customize_Control")) {
         if (!class_exists("WP_GoTo_Customize_Control")) {
@@ -32,14 +34,14 @@ function define_customizer_controls($wp_customize) {
                 */
                 public function render_content() {
                     $current_setup = PostTypes_Plugin_Setup::instance();
-                    $data_enable = is_array($current_setup->get("front_page_data")) ? $current_setup->get("front_page_data") : explode(",", $current_setup->get("front_page_data"));
-                    $defaultenableddata = ["service", "portfolio", "team", "blog", "testimonials", "features", "client", "partner", "content", "tools"];
-                    $layout_disable = array_diff($defaultenableddata, $data_enable); ?>
+                    // Nur bekannte Abschnitte - gespeicherte Werte aus aelteren Versionen koennen anderes enthalten.
+                    $data_enable = array_filter(explode(",", djs_sanitize_front_page_sections($current_setup->get("front_page_data"))));
+                    $layout_disable = array_diff(djs_front_page_sections(), $data_enable); ?>
                     <h3><?php esc_html_e("Enable", DJS_POSTTYPE_PLUGIN); ?></h3>
                     <ul class="sortable customizer_layout" id="enable">
-                        <?php if (!empty($data_enable[0])) {
+                        <?php if (!empty($data_enable)) {
                             foreach ($data_enable as $value) { ?>
-                                <li class="ui-state" id="<?php echo $value; ?>"><?php echo $value; ?></li>
+                                <li class="ui-state" id="<?php echo esc_attr($value); ?>"><?php echo esc_html($value); ?></li>
                             <?php }
                         } ?>
                     </ul>
@@ -48,7 +50,7 @@ function define_customizer_controls($wp_customize) {
                     <ul class="sortable customizer_layout" id="disable">
                         <?php if (!empty($layout_disable)) {
                             foreach ($layout_disable as $value) { ?>
-                                <li class="ui-state" id="<?php echo $value; ?>"><?php echo $value; ?></li>
+                                <li class="ui-state" id="<?php echo esc_attr($value); ?>"><?php echo esc_html($value); ?></li>
                             <?php }
                         } ?>
                     </ul>

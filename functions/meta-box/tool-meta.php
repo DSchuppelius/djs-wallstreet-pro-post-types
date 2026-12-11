@@ -7,6 +7,7 @@
  * License      : GNU General Public License v3 or later
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  */
+defined('ABSPATH') or die('Hm, Are you ok?');
 
 // Admin-Oberflaeche des Inhaltstyps "Tool": Angaben am Tool (mit Icon-Auswahl und Vorschau
 // der Karte) und die Liste der Tools (Menue-Haekchen per Klick, Schnellbearbeitung, Filter).
@@ -137,8 +138,11 @@ function djs_tool_meta_box(WP_Post $post): void {
 
             <div class="djs-tool-field">
                 <label for="djs_tool_external_url"><strong><?php esc_html_e("External address", DJS_POSTTYPE_PLUGIN); ?></strong></label>
-                <input type="url" name="djs_tool_external_url" id="djs_tool_external_url" class="large-text" value="<?php echo esc_attr($external); ?>" placeholder="https://">
+                <input type="url" name="djs_tool_external_url" id="djs_tool_external_url" class="large-text" value="<?php echo esc_attr($external); ?>" placeholder="https://"<?php echo djs_tool_can_set_external_url() ? "" : " readonly"; ?>>
                 <p class="description"><?php esc_html_e("Only for entries without a page of their own: the entry then links there and its content is not shown.", DJS_POSTTYPE_PLUGIN); ?></p>
+                <?php if (!djs_tool_can_set_external_url()) { ?>
+                    <p class="description"><?php esc_html_e("Only editors can set or change the external address.", DJS_POSTTYPE_PLUGIN); ?></p>
+                <?php } ?>
             </div>
         </div>
 
@@ -160,6 +164,14 @@ function djs_tool_meta_box(WP_Post $post): void {
         </div>
     </div>
 <?php }
+
+// Die externe Adresse leitet die Adresse des Tools auf der eigenen Domain (301) dorthin um und steht im
+// Katalog - bei gemeinsamem Katalog auch auf den anderen Seiten des Netzwerks. Setzen und aendern
+// duerfen sie deshalb nur, wer auch fremde Tools bearbeiten darf (Redakteure), nicht jeder Autor.
+function djs_tool_can_set_external_url(): bool {
+    $type = get_post_type_object(TOOL_POST_TYPE);
+    return current_user_can($type ? $type->cap->edit_others_posts : "edit_others_posts");
+}
 
 function djs_tool_save_kind(int $post_id, string $kind): void {
     update_post_meta($post_id, "_djs_tool_kind", array_key_exists($kind, djs_tool_kinds()) ? $kind : DJS_TOOL_KIND_TOOL);
@@ -250,11 +262,14 @@ function djs_tool_meta_save(int $post_id): void {
         delete_post_meta($post_id, "_djs_tool_icon");
     }
 
-    $external = isset($_POST["djs_tool_external_url"]) ? esc_url_raw(trim((string) wp_unslash($_POST["djs_tool_external_url"])), ["http", "https"]) : "";
-    if ($external !== "") {
-        update_post_meta($post_id, "_djs_tool_external_url", $external);
-    } else {
-        delete_post_meta($post_id, "_djs_tool_external_url");
+    // Ohne das Recht bleibt die externe Adresse, wie sie ist (djs_tool_can_set_external_url).
+    if (djs_tool_can_set_external_url()) {
+        $external = isset($_POST["djs_tool_external_url"]) ? esc_url_raw(trim((string) wp_unslash($_POST["djs_tool_external_url"])), ["http", "https"]) : "";
+        if ($external !== "") {
+            update_post_meta($post_id, "_djs_tool_external_url", $external);
+        } else {
+            delete_post_meta($post_id, "_djs_tool_external_url");
+        }
     }
 }
 add_action("save_post_" . TOOL_POST_TYPE, "djs_tool_meta_save");

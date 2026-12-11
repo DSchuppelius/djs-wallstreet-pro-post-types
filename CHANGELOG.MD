@@ -20,6 +20,56 @@
        classes djs-app-offline and djs-app-standalone on <html>; filters djs_app_*.
        DJS-Wallstreet-Pro 3.41.0 builds the buttons. Guide: docs/APP.md
     6. Tests: tests/djs-app-sw.test.js (node --test), tests/tool-app.test.php
+#### Version 1.24.4:
+
+    1. Tool hits: the limit of one counted hit per tool and address in 30 minutes only applies to
+       addresses of visitors. A private or reserved address (10/8, 172.16/12, 192.168/16, fc00::/7,
+       loopback, link-local) belongs to a proxy or cache in front of the site as long as the filter
+       djs_tools_hits_client_ip does not return the forwarded address - all visitors would then
+       share one address and every tool would count only once per 30 minutes
+
+#### Version 1.24.3:
+
+    Security fixes (review of 2026-12-11). On a multisite only super admins may add script or
+    raw HTML; several places let lower roles - or even anonymous visitors - get around that.
+    1. Fixed: every request (front end, wp-login, admin-ajax, REST) with tag_ID, action and
+       taxonomy in its POST data renamed, re-slugged and re-described the portfolio category of
+       that ID - without login, nonce or capability check (create_portfolio_taxonomy). The block
+       is gone; WordPress itself saves the categories (edit-tags.php with nonce and capability).
+    2. Fixed: the structured data (JSON-LD) of a tool page could end its <script>: title, short
+       text, search terms or the author's display name with "&lt;/script&gt;" became a real
+       "</script>" followed by any markup (stored XSS for authors, and for contributors via the
+       preview). Now encoded with JSON_HEX_TAG and JSON_HEX_AMP (djs_tool_json_ld_tag).
+    3. Fixed: the detail boxes of sliders, services, portfolio, team, testimonials, clients and
+       partners checked the capability on the post being saved but wrote to the post named in
+       the form (post_ID): saving an own post - e.g. via the bulk action "Move to Trash" - could
+       overwrite the fields of other users' posts, such as the button link of the home page
+       slider. Now only the saved post is written, with a nonce bound to it and edit_post; text
+       fields missing from the request stay as they are. The page/post fields page_description
+       and content_*_layout (no box of this plugin writes them) are no longer taken from the
+       request; they remain editable as custom fields.
+    4. Fixed: the theme layout manager printed the stored section names unescaped into the
+       Customizer. The settings now keep only known section names (djs_sanitize_front_page_sections)
+       and the output is escaped.
+    5. Fixed: password-protected tools showed the start of their text to everybody - in the
+       structured data, in the catalog index (cards and menus on every site of the network,
+       REST route of the theme) and in the translated language fields. Short text and search
+       terms are now left out for them (djs_tool_public_fields, djs_tool_public_i18n); the
+       catalog index is rebuilt once (index version 10).
+    6. Fixed: for tools without an excerpt the generated excerpt was plain text with decoded
+       HTML entities, returned where WordPress expects HTML - "&amp;lt;img onerror&amp;gt;" in the
+       content became a real <img onerror>. It is now escaped.
+    7. The open hit counter route (/wp-json/djs/v1/tools/<id>/hit) counts a tool at most once
+       per network (IPv4 address, IPv6 /64) and half hour - scripts can no longer push a tool
+       into "Popular" or make every request write the database. Only an irreversible keyed hash
+       is kept until the lock expires. Filters: djs_tools_hits_throttle (seconds, 0 = off),
+       djs_tools_hits_client_ip (address of the visitor behind a proxy).
+    8. The external address of a tool (redirects the tool's own address with 301 and appears in
+       the network catalog) can only be set or changed by users who may edit other users' tools
+       (editors); for authors the field is read-only.
+    9. Every PHP file loaded by WordPress stops when it is requested directly (ABSPATH guard);
+       the test files run only on the command line.
+       Test: tests/security.test.php
 
 #### Version 1.24.2:
 

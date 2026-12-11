@@ -7,6 +7,8 @@
  * License      : GNU General Public License v3 or later
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  */
+defined('ABSPATH') or die('Hm, Are you ok?');
+
 function wallstreet_init() {
     add_meta_box("home_slider_meta", esc_html__("Slider Details", DJS_POSTTYPE_PLUGIN), "wallstreet_meta_slider", SLIDER_POST_TYPE, "normal", "high");
     add_meta_box("home_service_meta", esc_html__("Service Details", DJS_POSTTYPE_PLUGIN), "wallstreet_meta_service", SERVICE_POST_TYPE, "normal", "high");
@@ -24,6 +26,7 @@ add_action("admin_init", "wallstreet_init");
 
 function wallstreet_meta_slider() {
     global $post;
+    wallstreet_meta_nonce_field();
     $slider_title = sanitize_text_field(get_post_meta(get_the_ID(), "slider_title", true));
     $slider_description = sanitize_text_field(get_post_meta(get_the_ID(), "slider_description", true));
     $slider_button_text = sanitize_text_field(get_post_meta(get_the_ID(), "slider_button_text", true));
@@ -42,6 +45,7 @@ function wallstreet_meta_slider() {
 
 function wallstreet_meta_service() {
     global $post;
+    wallstreet_meta_nonce_field();
     $service_icon_image = sanitize_text_field(get_post_meta(get_the_ID(), "service_icon_image", true));
     $service_icon_target = sanitize_text_field(get_post_meta(get_the_ID(), "service_icon_target", true));
     $meta_service_link = sanitize_text_field(get_post_meta(get_the_ID(), "meta_service_link", true));
@@ -69,6 +73,7 @@ function wallstreet_meta_service() {
 
 function wallstreet_meta_portfolio() {
     global $post;
+    wallstreet_meta_nonce_field();
     $show_project_picture_link = sanitize_text_field(get_post_meta(get_the_ID(), "show_project_picture_link", true));
     $meta_project_target = sanitize_text_field(get_post_meta(get_the_ID(), "meta_project_target", true));
     $portfolio_project_summary = sanitize_text_field(get_post_meta(get_the_ID(), "portfolio_project_summary", true));
@@ -84,6 +89,7 @@ function wallstreet_meta_portfolio() {
 
 function wallstreet_meta_portfolio_details() {
     global $post;
+    wallstreet_meta_nonce_field();
     $portfolio_client_project_title = sanitize_text_field(get_post_meta(get_the_ID(), "portfolio_client_project_title", true));
     $portfolio_project_visit_site = sanitize_text_field(get_post_meta(get_the_ID(), "portfolio_project_visit_site", true));
     $portfolio_project_button_text = sanitize_text_field(get_post_meta(get_the_ID(), "portfolio_project_button_text", true));
@@ -103,6 +109,7 @@ function wallstreet_meta_portfolio_details() {
 
 function wallstreet_meta_testimonial() {
     global $post;
+    wallstreet_meta_nonce_field();
     $testimonial_description_text = sanitize_text_field(get_post_meta(get_the_ID(), "testimonial_description_text", true)); ?>	
     <p><label><?php esc_html_e("Description", DJS_POSTTYPE_PLUGIN); ?></label></p>
     <p><textarea name="testimonial_description_text" id="testimonial_description_text" style="width: 550px; height: 100px; padding: 0px;" placeholder="<?php esc_attr_e("Description", DJS_POSTTYPE_PLUGIN); ?>"  rows="3" cols="10" ><?php if (!empty($testimonial_description_text)) { echo esc_textarea($testimonial_description_text); } ?></textarea></p>
@@ -110,6 +117,7 @@ function wallstreet_meta_testimonial() {
 
 function wallstreet_meta_team() {
     global $post;
+    wallstreet_meta_nonce_field();
     $designation_meta_save = sanitize_text_field(get_post_meta(get_the_ID(), "designation_meta_save", true));
     $description_meta_save = sanitize_text_field(get_post_meta(get_the_ID(), "description_meta_save", true));
     $fb_meta_save = sanitize_text_field(get_post_meta(get_the_ID(), "fb_meta_save", true));
@@ -154,6 +162,7 @@ function wallstreet_meta_team() {
 
 function wallstreet_meta_client() {
     global $post;
+    wallstreet_meta_nonce_field();
     $client_link = sanitize_text_field(get_post_meta(get_the_ID(), "clientstrip_link", true));
     $meta_client_target = sanitize_text_field(get_post_meta(get_the_ID(), "meta_client_target", true)); ?>
 
@@ -165,6 +174,7 @@ function wallstreet_meta_client() {
 
 function wallstreet_meta_partner() {
     global $post;
+    wallstreet_meta_nonce_field();
     $partner_link = sanitize_text_field(get_post_meta(get_the_ID(), "partnerstrip_link", true));
     $meta_partner_target = sanitize_text_field(get_post_meta(get_the_ID(), "meta_partner_target", true)); ?>
 
@@ -174,69 +184,98 @@ function wallstreet_meta_partner() {
     <p><label><?php esc_html_e("Upload partner image using feature image. Best fit scenario is using 130 X 130 px image.", DJS_POSTTYPE_PLUGIN); ?></label></p>
 <?php }
 
-function wallstreet_meta_save($post_id) {
-    if ((defined("DOING_AUTOSAVE") && DOING_AUTOSAVE) || (defined("DOING_AJAX") && DOING_AJAX) || isset($_REQUEST["bulk_edit"])) {
-        return;
-    }
+// Felder der Metaboxen je Inhaltstyp: Meta-Schluessel => [Formularfeld, Kaestchen?]
+function wallstreet_meta_fields(): array {
+    $text = static fn(string $field): array => [$field, false];
+    $box = static fn(string $field): array => [$field, true];
+    return [
+        SLIDER_POST_TYPE => [
+            "slider_title" => $text("slider_title"),
+            "slider_description" => $text("slider_description"),
+            "slider_button_text" => $text("slider_button_text"),
+            "slider_button_link" => $text("slider_button_link"),
+            "slider_button_target" => $box("slider_button_target"),
+        ],
+        SERVICE_POST_TYPE => [
+            "service_icon_image" => $text("service_icon_image"),
+            "service_icon_target" => $box("service_icon_target"),
+            "meta_service_link" => $text("meta_service_link"),
+            "meta_service_target" => $box("meta_service_target"),
+            "service_description_text" => $text("service_description_text"),
+            "service_readmore_text" => $text("service_readmore_text"),
+        ],
+        PORTFOLIO_POST_TYPE => [
+            "portfolio_client_project_title" => $text("portfolio_client_project_title"),
+            "show_project_picture_link" => $box("show_project_picture_link"),
+            "meta_project_target" => $box("meta_project_target"),
+            "meta_project_link" => $text("meta_project_link"),
+            "portfolio_project_visit_site" => $text("portfolio_project_visit_site"),
+            "portfolio_project_button_text" => $text("portfolio_project_button_text"),
+            "portfolio_project_summary" => $text("portfolio_project_summary"),
+            "meta_button_target" => $box("meta_button_target"),
+            "meta_button_link" => $text("meta_button_link"),
+        ],
+        TESTIMONIAL_POST_TYPE => [
+            "testimonial_description_text" => $text("testimonial_description_text"),
+        ],
+        TEAM_POST_TYPE => [
+            "designation_meta_save" => $text("designation_meta_save"),
+            "description_meta_save" => $text("description_meta_save"),
+            "fb_meta_save" => $text("fb_meta_save"),
+            "fb_meta_save_chkbx" => $box("fb_meta_save_chkbx"),
+            "skype_meta_save" => $text("skype_meta_save"),
+            "skype_meta_save_chkbx" => $box("skype_meta_save_chkbx"),
+            "rss_meta_save" => $text("rss_meta_save"),
+            "rss_meta_save_chkbx" => $box("rss_meta_save_chkbx"),
+            "lnkd_meta_save" => $text("lnkd_meta_save"),
+            "lnkd_meta_save_chkbx" => $box("lnkd_meta_save_chkbx"),
+            "twt_meta_save" => $text("twt_meta_save"),
+            "twt_meta_save_chkbx" => $box("twt_meta_save_chkbx"),
+        ],
+        CLIENT_POST_TYPE => [
+            "clientstrip_link" => $text("client_link"),
+            "meta_client_target" => $box("meta_client_target"),
+        ],
+        PARTNER_POST_TYPE => [
+            "partnerstrip_link" => $text("partner_link"),
+            "meta_partner_target" => $box("meta_partner_target"),
+        ],
+    ];
+}
 
-    if (!current_user_can("edit_page", $post_id)) {
+// Nonce der Metaboxen, gebunden an den bearbeiteten Beitrag - einmal je Seite, auch wenn ein
+// Inhaltstyp (Portfolio) zwei Metaboxen hat.
+function wallstreet_meta_nonce_field(): void {
+    static $printed = false;
+    if ($printed) {
         return;
     }
-    if (isset($_POST["post_ID"])) {
-        $post_ID = $_POST["post_ID"];
-        $post_type = get_post_type($post_ID);
-        if ($post_type == SLIDER_POST_TYPE) {
-            update_post_meta($post_ID, "slider_title", sanitize_text_field($_POST["slider_title"]));
-            update_post_meta($post_ID, "slider_description", sanitize_text_field($_POST["slider_description"]));
-            update_post_meta($post_ID, "slider_button_text", sanitize_text_field($_POST["slider_button_text"]));
-            update_post_meta($post_ID, "slider_button_link", sanitize_text_field($_POST["slider_button_link"]));
-            update_post_meta($post_ID, "slider_button_target", sanitize_text_field($_POST["slider_button_target"]));
-        } elseif ($post_type == SERVICE_POST_TYPE) {
-            update_post_meta($post_ID, "service_icon_image", sanitize_text_field($_POST["service_icon_image"]));
-            update_post_meta($post_ID, "service_icon_target", sanitize_text_field($_POST["service_icon_target"]));
-            update_post_meta($post_ID, "meta_service_link", sanitize_text_field($_POST["meta_service_link"]));
-            update_post_meta($post_ID, "meta_service_target", sanitize_text_field($_POST["meta_service_target"]));
-            update_post_meta($post_ID, "service_description_text", sanitize_text_field($_POST["service_description_text"]));
-            update_post_meta($post_ID, "service_readmore_text", sanitize_text_field($_POST["service_readmore_text"]));
-        } elseif ($post_type == PORTFOLIO_POST_TYPE) {
-            update_post_meta($post_ID, "portfolio_client_project_title", sanitize_text_field($_POST["portfolio_client_project_title"]));
-            update_post_meta($post_ID, "show_project_picture_link", sanitize_text_field($_POST["show_project_picture_link"]));
-            update_post_meta($post_ID, "meta_project_target", sanitize_text_field($_POST["meta_project_target"]));
-            update_post_meta($post_ID, "meta_project_link", sanitize_text_field($_POST["meta_project_link"]));
-            update_post_meta($post_ID, "portfolio_project_visit_site", sanitize_text_field($_POST["portfolio_project_visit_site"]));
-            update_post_meta($post_ID, "portfolio_project_button_text", sanitize_text_field($_POST["portfolio_project_button_text"]));
-            update_post_meta($post_ID, "portfolio_project_summary", sanitize_text_field($_POST["portfolio_project_summary"]));
-            update_post_meta($post_ID, "meta_button_target", sanitize_text_field($_POST["meta_button_target"]));
-            update_post_meta($post_ID, "meta_button_link", sanitize_text_field($_POST["meta_button_link"]));
-        } elseif ($post_type == "page" || $post_type == "post") {
-            // Fuer Seiten und Beitraege gibt es keine Metabox. Nur speichern, was wirklich
-            // mitgeschickt wurde, sonst leert jedes Speichern im Editor die Werte.
-            foreach ([$post_type . "_description", "content_" . $post_type . "_layout"] as $meta_key) {
-                if (isset($_POST[$meta_key])) {
-                    update_post_meta($post_ID, $meta_key, sanitize_text_field(wp_unslash($_POST[$meta_key])));
-                }
-            }
-        } elseif ($post_type == TESTIMONIAL_POST_TYPE) {
-            update_post_meta($post_ID, "testimonial_description_text", sanitize_text_field($_POST["testimonial_description_text"]));
-        } elseif ($post_type == TEAM_POST_TYPE) {
-            update_post_meta($post_ID, "designation_meta_save", sanitize_text_field($_POST["designation_meta_save"]));
-            update_post_meta($post_ID, "description_meta_save", sanitize_text_field($_POST["description_meta_save"]));
-            update_post_meta($post_ID, "fb_meta_save", sanitize_text_field($_POST["fb_meta_save"]));
-            update_post_meta($post_ID, "fb_meta_save_chkbx", sanitize_text_field($_POST["fb_meta_save_chkbx"]));
-            update_post_meta($post_ID, "skype_meta_save", sanitize_text_field($_POST["skype_meta_save"]));
-            update_post_meta($post_ID, "skype_meta_save_chkbx", sanitize_text_field($_POST["skype_meta_save_chkbx"]));
-            update_post_meta($post_ID, "rss_meta_save", sanitize_text_field($_POST["rss_meta_save"]));
-            update_post_meta($post_ID, "rss_meta_save_chkbx", sanitize_text_field($_POST["rss_meta_save_chkbx"]));
-            update_post_meta($post_ID, "lnkd_meta_save", sanitize_text_field($_POST["lnkd_meta_save"]));
-            update_post_meta($post_ID, "lnkd_meta_save_chkbx", sanitize_text_field($_POST["lnkd_meta_save_chkbx"]));
-            update_post_meta($post_ID, "twt_meta_save", sanitize_text_field($_POST["twt_meta_save"]));
-            update_post_meta($post_ID, "twt_meta_save_chkbx", sanitize_text_field($_POST["twt_meta_save_chkbx"]));
-        } elseif ($post_type == CLIENT_POST_TYPE) {
-            update_post_meta($post_ID, "clientstrip_link", sanitize_text_field($_POST["client_link"]));
-            update_post_meta($post_ID, "meta_client_target", sanitize_text_field($_POST["meta_client_target"]));
-        } elseif ($post_type == PARTNER_POST_TYPE) {
-            update_post_meta($post_ID, "partnerstrip_link", sanitize_text_field($_POST["partner_link"]));
-            update_post_meta($post_ID, "meta_partner_target", sanitize_text_field($_POST["meta_partner_target"]));
+    $printed = true;
+    wp_nonce_field("wallstreet_meta_save_" . (int) get_the_ID(), "wallstreet_meta_nonce", false);
+}
+
+// Speichert die Felder der Metaboxen. Nur fuer den Beitrag, dessen Formular abgeschickt wurde:
+// Der Nonce gehoert zu genau diesem Beitrag, und geschrieben wird nur $post_id des Hooks - nie eine
+// Adresse aus dem Formular. Fruehere Versionen schrieben in $_POST["post_ID"] und prueften die Rechte
+// am Beitrag des Hooks: Wer einen eigenen Beitrag (z. B. per Mehrfachaktion "In den Papierkorb")
+// speicherte, konnte so die Felder fremder Beitraege ueberschreiben.
+// Ohne Metabox im Formular (Schnellbearbeitung, REST, Papierkorb, Import) bleibt alles, wie es ist.
+function wallstreet_meta_save($post_id) {
+    $post_id = (int) $post_id;
+    if ((defined("DOING_AUTOSAVE") && DOING_AUTOSAVE) || wp_is_post_autosave($post_id) || wp_is_post_revision($post_id)) {
+        return;
+    }
+    $nonce = isset($_POST["wallstreet_meta_nonce"]) && is_string($_POST["wallstreet_meta_nonce"]) ? sanitize_key(wp_unslash($_POST["wallstreet_meta_nonce"])) : "";
+    if ($nonce === "" || !wp_verify_nonce($nonce, "wallstreet_meta_save_" . $post_id) || !current_user_can("edit_post", $post_id)) {
+        return;
+    }
+    foreach (wallstreet_meta_fields()[get_post_type($post_id)] ?? [] as $meta_key => [$field, $checkbox]) {
+        $sent = isset($_POST[$field]) && is_string($_POST[$field]);
+        // Textfelder schickt das Formular immer mit - fehlt eines, bleibt der Wert stehen. Ein nicht
+        // angehaktes Kaestchen schickt der Browser nie: Dann ist es aus.
+        if (!$sent && !$checkbox) {
+            continue;
         }
+        update_post_meta($post_id, $meta_key, $sent ? sanitize_text_field(wp_unslash($_POST[$field])) : "");
     }
 } ?>

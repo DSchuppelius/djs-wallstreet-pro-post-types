@@ -1339,6 +1339,10 @@ msgid "Only for entries without a page of their own: the entry then links there 
 msgstr "Nur für Einträge ohne eigene Seite: Der Eintrag verweist dann dorthin, sein Inhalt wird nicht gezeigt."
 
 #: functions/meta-box/tool-meta.php
+msgid "Only editors can set or change the external address."
+msgstr "Nur Redakteure können die externe Adresse setzen oder ändern."
+
+#: functions/meta-box/tool-meta.php
 msgid "Preview of the card"
 msgstr "Vorschau der Karte"
 

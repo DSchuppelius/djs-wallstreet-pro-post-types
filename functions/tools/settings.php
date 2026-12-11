@@ -7,6 +7,7 @@
  * License      : GNU General Public License v3 or later
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  */
+defined('ABSPATH') or die('Hm, Are you ok?');
 
 // Toolbox > Einstellungen: alles, was Uebersicht, Einzelseite, Startseite, Menue und
 // Adressen der Tools betrifft, an einer Stelle. Die Werte liegen weiter in der gemeinsamen
