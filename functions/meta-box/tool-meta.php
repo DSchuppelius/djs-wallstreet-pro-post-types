@@ -9,8 +9,11 @@
  */
 defined('ABSPATH') or die('Hm, Are you ok?');
 
+require_once DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/class-tool-icons.php";
+
 // Admin-Oberflaeche des Inhaltstyps "Tool": Angaben am Tool (mit Icon-Auswahl und Vorschau
 // der Karte) und die Liste der Tools (Menue-Haekchen per Klick, Schnellbearbeitung, Filter).
+// Das Symbol eines Bereichs (Tools > Bereiche) waehlt dasselbe Feld (djs_tool_icon_field).
 
 // Auswahl gaengiger Material Icons; jedes andere Icon laesst sich per Namen eintragen.
 function djs_tool_icon_choices(): array {
@@ -35,7 +38,64 @@ function djs_tool_is_admin_screen(): bool {
     if (!$screen) {
         return false;
     }
-    return $screen->post_type === TOOL_POST_TYPE || str_contains((string) $screen->id, "djs-tool-");
+    return $screen->post_type === TOOL_POST_TYPE || $screen->taxonomy === TOOL_TAXONOMY || str_contains((string) $screen->id, "djs-tool-");
+}
+
+// Seiten mit einem Symbolfeld: Tool bearbeiten, Bereiche
+function djs_tool_has_icon_field(): bool {
+    $screen = function_exists("get_current_screen") ? get_current_screen() : null;
+    return $screen && (($screen->base === "post" && $screen->post_type === TOOL_POST_TYPE) || $screen->taxonomy === TOOL_TAXONOMY);
+}
+
+// Hinweis zu einem eingetragenen Namen, den die Schrift so nicht kennt; "" = keiner noetig.
+// Denselben Text setzt tool-admin.js beim Tippen (djsToolAdmin.iconAlias, iconUnknown).
+function djs_tool_icon_note(string $value): string {
+    $value = trim($value);
+    $icon = DJS_Tool_Icons::resolve($value);
+    if ($value === "" || $icon === DJS_Tool_Icons::clean($value)) {
+        return "";
+    }
+    return $icon !== ""
+        /* translators: 1: icon name as entered, 2: name of the icon font it is replaced with */
+        ? sprintf(__('"%1$s" is not in the icon font. It will be saved as "%2$s".', DJS_POSTTYPE_PLUGIN), $value, $icon)
+        /* translators: %s: icon name as entered */
+        : sprintf(__('"%s" is not in the icon font. Without a known name the default is used.', DJS_POSTTYPE_PLUGIN), $value);
+}
+
+/**
+ * Symbolfeld: Eingabe mit Vorschau, Knopf "Standard", Hinweis bei fremden Namen, Auswahl, Beschreibung.
+ * $args: name, id, value (gespeicherter Wert), fallback (Symbol ohne Eintrag), description (fertiges HTML).
+ * Weitere Vorschauen ([data-djs-tool-icon]) duerfen ausserhalb stehen - tool-admin.js sucht sie im
+ * umgebenden [data-djs-tool-fields], sonst im Feld selbst.
+ */
+function djs_tool_icon_field(array $args): void {
+    $id = (string) $args["id"];
+    $value = (string) ($args["value"] ?? "");
+    $icon = DJS_Tool_Icons::resolve($value);
+    $fallback = (string) ($args["fallback"] ?? "") ?: djs_tool_default_icon(DJS_TOOL_KIND_TOOL);
+    $note = djs_tool_icon_note($value); ?>
+    <div class="djs-tool-iconfield" data-djs-tool-iconfield data-djs-tool-icon-default="<?php echo esc_attr($fallback); ?>">
+        <div class="djs-tool-iconrow">
+            <span class="djs-tool-icon djs-tool-icon--current" aria-hidden="true" data-djs-tool-icon><?php echo esc_html($icon !== "" ? $icon : $fallback); ?></span>
+            <input type="text" name="<?php echo esc_attr((string) $args["name"]); ?>" id="<?php echo esc_attr($id); ?>" value="<?php echo esc_attr($value); ?>" placeholder="<?php echo esc_attr($fallback); ?>" autocomplete="off" spellcheck="false" aria-describedby="<?php echo esc_attr($id . "-note " . $id . "-desc"); ?>">
+            <button type="button" class="button" data-djs-tool-icon-reset><?php esc_html_e("Default", DJS_POSTTYPE_PLUGIN); ?></button>
+        </div>
+        <p class="djs-tool-iconnote" id="<?php echo esc_attr($id . "-note"); ?>" data-djs-tool-icon-note aria-live="polite"<?php echo $note === "" ? " hidden" : ""; ?>><?php echo esc_html($note); ?></p>
+        <details class="djs-tool-iconpicker">
+            <summary><?php esc_html_e("Choose an icon", DJS_POSTTYPE_PLUGIN); ?></summary>
+            <div class="djs-tool-icons" role="group" aria-label="<?php esc_attr_e("Choose an icon", DJS_POSTTYPE_PLUGIN); ?>">
+                <?php foreach (djs_tool_icon_choices() as $choice) { ?>
+                    <button type="button" class="djs-tool-icons__item<?php echo $choice === $icon ? " is-active" : ""; ?>" data-djs-tool-icon-pick="<?php echo esc_attr($choice); ?>" title="<?php echo esc_attr($choice); ?>" aria-pressed="<?php echo $choice === $icon ? "true" : "false"; ?>"><span class="djs-tool-icon" aria-hidden="true"><?php echo esc_html($choice); ?></span><span class="screen-reader-text"><?php echo esc_html($choice); ?></span></button>
+                <?php } ?>
+            </div>
+        </details>
+        <p class="description" id="<?php echo esc_attr($id . "-desc"); ?>"><?php echo wp_kses((string) ($args["description"] ?? ""), ["a" => ["href" => true, "target" => true, "rel" => true]]); ?></p>
+    </div>
+<?php }
+
+// Verweis auf die Uebersicht der Schrift, fuer die Beschreibung eines Symbolfelds
+function djs_tool_icon_font_link(): string {
+    return '<a href="https://fonts.google.com/icons?icon.set=Material+Icons" target="_blank" rel="noopener">fonts.google.com/icons</a>';
 }
 
 add_action("admin_enqueue_scripts", function (): void {
@@ -45,7 +105,16 @@ add_action("admin_enqueue_scripts", function (): void {
     $css = "css/admin/tool-admin.css";
     $js = "js/admin/tool-admin.js";
     wp_enqueue_style("djs-tool-admin", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . $css, [], (string) @filemtime(DJS_POSTTYPE_PLUGIN_ASSETS_PATH . $css));
-    wp_enqueue_script("djs-tool-admin", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . $js, [], (string) @filemtime(DJS_POSTTYPE_PLUGIN_ASSETS_PATH . $js), true);
+    $deps = [];
+    if (djs_tool_has_icon_field()) {
+        // Aufloesung der Symbolnamen wie beim Speichern (class-tool-icons.php); die Namen der Schrift
+        // und die Ersatztabelle kommen nur auf Seiten mit Symbolfeld mit.
+        $icons = "js/admin/tool-icons.js";
+        wp_enqueue_script("djs-tool-icons", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . $icons, [], (string) @filemtime(DJS_POSTTYPE_PLUGIN_ASSETS_PATH . $icons), true);
+        wp_add_inline_script("djs-tool-icons", "window.djsToolIconData=" . wp_json_encode(["names" => DJS_Tool_Icons::names(), "aliases" => (object) DJS_Tool_Icons::aliases()]) . ";", "before");
+        $deps[] = "djs-tool-icons";
+    }
+    wp_enqueue_script("djs-tool-admin", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . $js, $deps, (string) @filemtime(DJS_POSTTYPE_PLUGIN_ASSETS_PATH . $js), true);
     wp_localize_script("djs-tool-admin", "djsToolAdmin", [
         "ajax" => admin_url("admin-ajax.php"),
         "nonce" => wp_create_nonce("djs_tool_toggle_menu"),
@@ -56,6 +125,10 @@ add_action("admin_enqueue_scripts", function (): void {
         "confirmNumbers" => __("Convert the scripts of the %d selected tools?", DJS_POSTTYPE_PLUGIN),
         "confirmNumbersRevert" => __("Restore the content of the %d selected tools as it was before the conversion?", DJS_POSTTYPE_PLUGIN),
         "selected" => __("%d selected", DJS_POSTTYPE_PLUGIN),
+        /* translators: 1: icon name as entered, 2: name of the icon font it is replaced with */
+        "iconAlias" => __('"%1$s" is not in the icon font. It will be saved as "%2$s".', DJS_POSTTYPE_PLUGIN),
+        /* translators: %s: icon name as entered */
+        "iconUnknown" => __('"%s" is not in the icon font. Without a known name the default is used.', DJS_POSTTYPE_PLUGIN),
     ]);
 
     // Die Icon-Schrift liefert das AngularJS-Plugin des Themes; ohne sie steht der Icon-Name als Text da.
@@ -81,7 +154,8 @@ function djs_tool_meta_box(WP_Post $post): void {
     $external = (string) get_post_meta($post->ID, "_djs_tool_external_url", true);
     $menu_title = (string) get_post_meta($post->ID, "_djs_tool_menu_title", true);
     $keywords = (string) get_post_meta($post->ID, "_djs_tool_keywords", true);
-    $shown = $icon !== "" ? $icon : djs_tool_default_icon($kind);
+    $resolved = DJS_Tool_Icons::resolve($icon);
+    $shown = $resolved !== "" ? $resolved : djs_tool_default_icon($kind);
 
     wp_nonce_field("djs_tool_meta_" . $post->ID, "djs_tool_meta_nonce"); ?>
     <div class="djs-tool-fields" data-djs-tool-fields>
@@ -115,25 +189,17 @@ function djs_tool_meta_box(WP_Post $post): void {
 
             <div class="djs-tool-field">
                 <label for="djs_tool_icon"><strong><?php esc_html_e("Icon", DJS_POSTTYPE_PLUGIN); ?></strong></label>
-                <div class="djs-tool-iconrow">
-                    <span class="djs-tool-icon djs-tool-icon--current" aria-hidden="true" data-djs-tool-icon><?php echo esc_html($shown); ?></span>
-                    <input type="text" name="djs_tool_icon" id="djs_tool_icon" value="<?php echo esc_attr($icon); ?>" placeholder="<?php echo esc_attr(djs_tool_default_icon($kind)); ?>" autocomplete="off" spellcheck="false">
-                    <button type="button" class="button" data-djs-tool-icon-reset><?php esc_html_e("Default", DJS_POSTTYPE_PLUGIN); ?></button>
-                </div>
-                <details class="djs-tool-iconpicker">
-                <summary><?php esc_html_e("Choose an icon", DJS_POSTTYPE_PLUGIN); ?></summary>
-                <div class="djs-tool-icons" role="group" aria-label="<?php esc_attr_e("Choose an icon", DJS_POSTTYPE_PLUGIN); ?>">
-                    <?php foreach (djs_tool_icon_choices() as $choice) { ?>
-                        <button type="button" class="djs-tool-icons__item<?php echo $choice === $icon ? " is-active" : ""; ?>" data-djs-tool-icon-pick="<?php echo esc_attr($choice); ?>" title="<?php echo esc_attr($choice); ?>" aria-pressed="<?php echo $choice === $icon ? "true" : "false"; ?>"><span class="djs-tool-icon" aria-hidden="true"><?php echo esc_html($choice); ?></span><span class="screen-reader-text"><?php echo esc_html($choice); ?></span></button>
-                    <?php } ?>
-                </div>
-                </details>
-                <p class="description"><?php
-                    printf(
+                <?php djs_tool_icon_field([
+                    "name" => "djs_tool_icon",
+                    "id" => "djs_tool_icon",
+                    "value" => $icon,
+                    "fallback" => djs_tool_default_icon($kind),
+                    "description" => sprintf(
                         /* translators: %s: link to the Material Icons overview */
-                        esc_html__("Pick one or type the name of any other Material Icon (%s). Without an icon the default of the kind is used.", DJS_POSTTYPE_PLUGIN),
-                        '<a href="https://fonts.google.com/icons?icon.set=Material+Icons" target="_blank" rel="noopener">fonts.google.com/icons</a>'
-                    ); ?></p>
+                        esc_html__("Pick one or type the name of any other icon of the font Material Icons (%s). Names from Material Symbols or Font Awesome become a similar icon where there is one. Without an icon the default of the kind is used.", DJS_POSTTYPE_PLUGIN),
+                        djs_tool_icon_font_link()
+                    ),
+                ]); ?>
             </div>
 
             <div class="djs-tool-field">
@@ -254,8 +320,9 @@ function djs_tool_meta_save(int $post_id): void {
     djs_tool_save_menu_title($post_id, isset($_POST["djs_tool_menu_title"]) ? (string) wp_unslash($_POST["djs_tool_menu_title"]) : "");
     djs_tool_save_keywords($post_id, isset($_POST["djs_tool_keywords"]) ? (string) wp_unslash($_POST["djs_tool_keywords"]) : "");
 
-    // Material-Icon-Namen bestehen nur aus Kleinbuchstaben, Ziffern und Unterstrichen.
-    $icon = isset($_POST["djs_tool_icon"]) ? preg_replace("/[^a-z0-9_]/", "", strtolower((string) wp_unslash($_POST["djs_tool_icon"]))) : "";
+    // Gespeichert wird ein Name der Schrift: fremde Namen (Material Symbols, Font Awesome) aufgeloest,
+    // unbekannte entfallen - dann gilt das Standard-Symbol der Art.
+    $icon = isset($_POST["djs_tool_icon"]) ? DJS_Tool_Icons::resolve((string) wp_unslash($_POST["djs_tool_icon"])) : "";
     if ($icon !== "") {
         update_post_meta($post_id, "_djs_tool_icon", $icon);
     } else {
@@ -299,8 +366,11 @@ add_action("manage_" . TOOL_POST_TYPE . "_posts_custom_column", function (string
     $kind = djs_tool_kind($post_id);
     $in_menu = (bool) get_post_meta($post_id, "_djs_tool_in_menu", true);
     if ($column === "djs_tool_icon") {
-        $icon = (string) get_post_meta($post_id, "_djs_tool_icon", true);
-        echo '<span class="djs-tool-icon djs-tool-icon--list" aria-hidden="true">' . esc_html($icon !== "" ? $icon : djs_tool_default_icon($kind)) . "</span>";
+        // Wie im Katalog: aufgeloest. Ein frueher gespeicherter fremder Name bleibt bis zum naechsten Speichern stehen.
+        $stored = (string) get_post_meta($post_id, "_djs_tool_icon", true);
+        $icon = DJS_Tool_Icons::resolve($stored);
+        $note = djs_tool_icon_note($stored);
+        echo '<span class="djs-tool-icon djs-tool-icon--list" aria-hidden="true"' . ($note !== "" ? ' title="' . esc_attr($note) . '"' : "") . ">" . esc_html($icon !== "" ? $icon : djs_tool_default_icon($kind)) . "</span>";
     } elseif ($column === "djs_tool_kind") {
         // data-Attribute fuellen die Felder der Schnellbearbeitung
         printf('<span data-djs-tool-kind="%s" data-djs-tool-menu="%d">%s</span>', esc_attr($kind), $in_menu ? 1 : 0, esc_html(djs_tool_kinds()[$kind]));
@@ -436,3 +506,106 @@ add_action("pre_get_posts", function (WP_Query $query): void {
         $query->set(TOOL_TAXONOMY, "");
     }
 });
+
+/* -------------------------------------------------------------------------
+ *  Symbol der Bereiche (Tools > Bereiche)
+ * ---------------------------------------------------------------------- */
+
+// Gespeichert wird immer ein Name der Schrift, auch ueber REST oder WP-CLI: update_term_meta() und
+// update_post_meta() schicken den Wert durch sanitize_callback. Ueber REST nur fuer Bereiche, mit dem
+// Recht, den Bereich zu bearbeiten.
+add_action("init", function (): void {
+    $resolve = static fn($value): string => DJS_Tool_Icons::resolve(is_scalar($value) ? (string) $value : "");
+    register_term_meta(TOOL_TAXONOMY, DJS_TOOL_AREA_ICON_META, [
+        "type" => "string",
+        "single" => true,
+        "default" => "",
+        "sanitize_callback" => $resolve,
+        "auth_callback" => static fn($allowed, $meta_key, $term_id): bool => current_user_can("edit_term", (int) $term_id),
+        "show_in_rest" => true,
+    ]);
+    register_post_meta(TOOL_POST_TYPE, "_djs_tool_icon", [
+        "type" => "string",
+        "single" => true,
+        "sanitize_callback" => $resolve,
+        "auth_callback" => static fn($allowed, $meta_key, $post_id): bool => current_user_can("edit_post", (int) $post_id),
+    ]);
+}, 20);
+
+// Symbol, das ein Bereich ohne eigenes zeigt: das des ersten Tools mit Symbol (wie die Karte im Theme),
+// sonst das Standard-Symbol der Art seines ersten Tools.
+function djs_tool_area_fallback_icon(?WP_Term $term): string {
+    $area = $term ? (djs_tools_by_area(djs_tools_catalog())[$term->slug] ?? null) : null;
+    $tools = is_array($area) ? $area["tools"] : [];
+    foreach ($tools as $tool) {
+        if (($tool["icon"] ?? "") !== "") {
+            return (string) $tool["icon"];
+        }
+    }
+    return djs_tool_default_icon($tools ? (string) $tools[0]["kind"] : DJS_TOOL_KIND_TOOL);
+}
+
+function djs_tool_area_icon_field(?WP_Term $term): void {
+    wp_nonce_field("djs_tool_area_icon", "djs_tool_area_icon_nonce");
+    djs_tool_icon_field([
+        "name" => "djs_tool_area_icon",
+        "id" => "djs_tool_area_icon",
+        "value" => $term ? (string) get_term_meta($term->term_id, DJS_TOOL_AREA_ICON_META, true) : "",
+        "fallback" => djs_tool_area_fallback_icon($term),
+        "description" => sprintf(
+            /* translators: %s: link to the Material Icons overview */
+            esc_html__("Shown on the card of the area. Pick one or type the name of any other icon of the font Material Icons (%s). Without an icon the first tool of the area with an icon provides it.", DJS_POSTTYPE_PLUGIN),
+            djs_tool_icon_font_link()
+        ),
+    ]);
+}
+
+add_action(TOOL_TAXONOMY . "_add_form_fields", function (): void { ?>
+    <div class="form-field term-djs-tool-icon-wrap">
+        <label for="djs_tool_area_icon"><?php esc_html_e("Icon", DJS_POSTTYPE_PLUGIN); ?></label>
+        <?php djs_tool_area_icon_field(null); ?>
+    </div>
+<?php });
+
+add_action(TOOL_TAXONOMY . "_edit_form_fields", function (WP_Term $term): void { ?>
+    <tr class="form-field term-djs-tool-icon-wrap">
+        <th scope="row"><label for="djs_tool_area_icon"><?php esc_html_e("Icon", DJS_POSTTYPE_PLUGIN); ?></label></th>
+        <td><?php djs_tool_area_icon_field($term); ?></td>
+    </tr>
+<?php });
+
+// Nur aus den beiden Masken (eigene Nonce); die Schnellbearbeitung der Liste laesst das Symbol stehen.
+function djs_tool_area_icon_save(int $term_id): void {
+    if (!isset($_POST["djs_tool_area_icon_nonce"]) || !wp_verify_nonce(sanitize_key(wp_unslash($_POST["djs_tool_area_icon_nonce"])), "djs_tool_area_icon") || !current_user_can("edit_term", $term_id)) {
+        return;
+    }
+    $icon = isset($_POST["djs_tool_area_icon"]) ? DJS_Tool_Icons::resolve((string) wp_unslash($_POST["djs_tool_area_icon"])) : "";
+    if ($icon !== "") {
+        update_term_meta($term_id, DJS_TOOL_AREA_ICON_META, $icon);
+    } else {
+        delete_term_meta($term_id, DJS_TOOL_AREA_ICON_META);
+    }
+}
+add_action("created_" . TOOL_TAXONOMY, "djs_tool_area_icon_save");
+add_action("edited_" . TOOL_TAXONOMY, "djs_tool_area_icon_save");
+
+add_filter("manage_edit-" . TOOL_TAXONOMY . "_columns", function (array $columns): array {
+    $out = [];
+    foreach ($columns as $key => $label) {
+        if ($key === "name") {
+            $out["djs_tool_area_icon"] = '<span class="screen-reader-text">' . esc_html__("Icon", DJS_POSTTYPE_PLUGIN) . "</span>";
+        }
+        $out[$key] = $label;
+    }
+    return $out;
+});
+
+add_filter("manage_" . TOOL_TAXONOMY . "_custom_column", function ($content, string $column, int $term_id) {
+    if ($column !== "djs_tool_area_icon") {
+        return $content;
+    }
+    $icon = djs_tool_area_icon($term_id);
+    return $icon !== ""
+        ? '<span class="djs-tool-icon djs-tool-icon--list" aria-hidden="true">' . esc_html($icon) . '</span><span class="screen-reader-text">' . esc_html($icon) . "</span>"
+        : '<span aria-hidden="true">&mdash;</span><span class="screen-reader-text">' . esc_html__("No icon", DJS_POSTTYPE_PLUGIN) . "</span>";
+}, 10, 3);

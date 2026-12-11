@@ -9,6 +9,8 @@
  */
 defined('ABSPATH') or die('Hm, Are you ok?');
 
+require_once __DIR__ . "/class-tool-icons.php";
+
 // Katalog der Tools - auf Wunsch ueber alle Seiten des Netzwerks.
 //
 // Push-Prinzip: Jede Seite schreibt ihre eigenen Eintraege fertig aufgeloest (Titel,
@@ -22,7 +24,10 @@ const DJS_TOOLS_NETWORK_CACHE = "djs_tools_catalog_network";
 const DJS_TOOLS_NO_AREA = "sonstige";
 // Aendert sich der Aufbau der Eintraege, wird der Index jeder Seite beim naechsten Zugriff neu gebaut.
 // 10: passwortgeschuetzte Tools ohne Kurztext und Suchbegriffe (auch in den Sprachfeldern).
-const DJS_TOOLS_INDEX_VERSION = 10;
+// 11: Symbole aufgeloest auf Namen der Schrift (DJS_Tool_Icons), Bereiche mit eigenem Symbol ("icon").
+const DJS_TOOLS_INDEX_VERSION = 11;
+// Symbol eines Bereichs (Begriffs-Meta), eingetragen unter Tools > Bereiche.
+const DJS_TOOL_AREA_ICON_META = "_djs_tool_area_icon";
 // Reihenfolge der Bereiche in Uebersicht und Menue: [slug => Zahl], je Seite einstellbar.
 const DJS_TOOLS_AREA_ORDER_OPTION = "djs_tool_area_order";
 
@@ -38,11 +43,38 @@ function djs_tools_language(): string {
     return (string) apply_filters("djs_tools_language", "");
 }
 
-// Ein Bereich, wie er im Index steht. "i18n" (nur wenn vorhanden): [sprache => ["name", "desc"]].
+// Ein Bereich, wie er im Index steht. "icon" (nur wenn eingetragen): Name der Schrift Material Icons.
+// "i18n" (nur wenn vorhanden): [sprache => ["name", "desc"]].
 function djs_tools_area_entry(WP_Term $term): array {
     $entry = ["slug" => $term->slug, "name" => $term->name, "desc" => trim(wp_strip_all_tags($term->description))];
+    $icon = djs_tool_area_icon($term->term_id);
+    if ($icon !== "") {
+        $entry["icon"] = $icon;
+    }
     $i18n = array_filter((array) apply_filters("djs_tools_area_i18n", [], $term), "is_array");
     return $i18n ? $entry + ["i18n" => $i18n] : $entry;
+}
+
+// Symbol eines Bereichs, aufgeloest auf einen Namen der Schrift; "" = keins eingetragen.
+function djs_tool_area_icon(int $term_id): string {
+    return DJS_Tool_Icons::resolve((string) get_term_meta($term_id, DJS_TOOL_AREA_ICON_META, true));
+}
+
+// Symbole eines Eintrags auf Namen der Schrift bringen - auch die in Indexen, die eine andere Seite
+// des Netzwerks noch mit einer aelteren Fassung des Plugins gebaut hat.
+function djs_tools_resolve_icons(array $tool): array {
+    $tool["icon"] = DJS_Tool_Icons::resolve((string) ($tool["icon"] ?? ""));
+    foreach (["area", "sub"] as $level) {
+        if (is_array($tool[$level] ?? null) && isset($tool[$level]["icon"])) {
+            $icon = DJS_Tool_Icons::resolve((string) $tool[$level]["icon"]);
+            if ($icon !== "") {
+                $tool[$level]["icon"] = $icon;
+            } else {
+                unset($tool[$level]["icon"]);
+            }
+        }
+    }
+    return $tool;
 }
 
 // Die uebersetzten Tools des Netzwerks: [djs_tools_url_key der Hauptsprache => Sprachfelder].
@@ -360,7 +392,8 @@ function djs_tools_build_site_index(): array {
             "keywords" => $public["keywords"],
             "url" => get_permalink($post),
             "kind" => djs_tool_kind($post->ID),
-            "icon" => (string) get_post_meta($post->ID, "_djs_tool_icon", true),
+            // Name der Schrift Material Icons; "" = Standard-Symbol der Art
+            "icon" => DJS_Tool_Icons::resolve((string) get_post_meta($post->ID, "_djs_tool_icon", true)),
             "in_menu" => (bool) get_post_meta($post->ID, "_djs_tool_in_menu", true),
             "order" => (int) $post->menu_order,
             // Zeitpunkt der Veroeffentlichung (Unix, GMT) - fuer die Ansicht "Neu" des Themes
@@ -442,6 +475,16 @@ add_action("added_post_meta", "djs_tools_meta_changed", 10, 3);
 add_action("updated_post_meta", "djs_tools_meta_changed", 10, 3);
 add_action("deleted_post_meta", "djs_tools_meta_changed", 10, 3);
 
+// Symbol eines Bereichs geaendert - auch ausserhalb der Maske (REST, WP-CLI).
+function djs_tools_term_meta_changed($meta_id, $object_id, $meta_key): void {
+    if ($meta_key === DJS_TOOL_AREA_ICON_META) {
+        djs_tools_schedule_rebuild();
+    }
+}
+add_action("added_term_meta", "djs_tools_term_meta_changed", 10, 3);
+add_action("updated_term_meta", "djs_tools_term_meta_changed", 10, 3);
+add_action("deleted_term_meta", "djs_tools_term_meta_changed", 10, 3);
+
 // Die Eintraege der aktuellen Seite. Fehlt der Index noch, wird er einmal gebaut.
 function djs_tools_site_index(): array {
     $index = get_site_option(djs_tools_index_key());
@@ -477,7 +520,7 @@ function djs_tools_network_index(): array {
         foreach ($site_ids as $site_id) {
             $index = get_site_option(djs_tools_index_key((int) $site_id));
             if (is_array($index) && !empty($index["tools"]) && is_array($index["tools"])) {
-                $all = array_merge($all, $index["tools"]);
+                $all = array_merge($all, array_map("djs_tools_resolve_icons", array_filter($index["tools"], "is_array")));
             }
         }
         set_site_transient(DJS_TOOLS_NETWORK_CACHE, $all, DAY_IN_SECONDS);
@@ -594,8 +637,9 @@ function djs_tools_of_kind(array $tools, string $kind): array {
 
 // Gruppiert nach oberstem Bereich. Bereiche verschiedener Seiten gelten als derselbe,
 // wenn ihr Slug gleich ist; den Namen gibt die Hauptseite vor, sonst der erste Fund.
-// Die Beschreibung des Bereichs kommt ebenfalls von der Hauptseite, sonst vom ersten Fund.
-// Rueckgabe: [slug => ["slug", "name", "desc", "tools" => [...], "subs" => [slug => name]]]
+// Beschreibung und Symbol des Bereichs kommen ebenfalls von der Hauptseite, sonst vom ersten Fund.
+// Rueckgabe: [slug => ["slug", "name", "desc", "icon", "tools" => [...], "subs" => [slug => name]]]
+// "icon" = "": kein Symbol eingetragen - dann gibt es das erste Tool des Bereichs mit Symbol vor.
 function djs_tools_by_area(array $tools): array {
     $main_blog = is_multisite() ? (int) get_main_site_id() : get_current_blog_id();
     $areas = [];
@@ -604,13 +648,16 @@ function djs_tools_by_area(array $tools): array {
         $slug = is_array($area) ? (string) $area["slug"] : DJS_TOOLS_NO_AREA;
         $name = is_array($area) ? (string) $area["name"] : __("Other", DJS_POSTTYPE_PLUGIN);
         $desc = is_array($area) ? (string) ($area["desc"] ?? "") : "";
+        $icon = is_array($area) ? (string) ($area["icon"] ?? "") : "";
         if (!isset($areas[$slug])) {
-            $areas[$slug] = ["slug" => $slug, "name" => $name, "desc" => $desc, "tools" => [], "subs" => []];
+            $areas[$slug] = ["slug" => $slug, "name" => $name, "desc" => $desc, "icon" => $icon, "tools" => [], "subs" => []];
         } elseif ((int) $tool["blog_id"] === $main_blog) {
             $areas[$slug]["name"] = $name;
             $areas[$slug]["desc"] = $desc !== "" ? $desc : $areas[$slug]["desc"];
-        } elseif ($areas[$slug]["desc"] === "") {
-            $areas[$slug]["desc"] = $desc;
+            $areas[$slug]["icon"] = $icon !== "" ? $icon : $areas[$slug]["icon"];
+        } else {
+            $areas[$slug]["desc"] = $areas[$slug]["desc"] !== "" ? $areas[$slug]["desc"] : $desc;
+            $areas[$slug]["icon"] = $areas[$slug]["icon"] !== "" ? $areas[$slug]["icon"] : $icon;
         }
         $areas[$slug]["tools"][] = $tool;
         if (is_array($tool["sub"] ?? null)) {

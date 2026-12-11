@@ -1309,9 +1309,6 @@ msgstr ""
 msgid "Choose an icon"
 msgstr ""
 
-#: functions/meta-box/tool-meta.php
-msgid "Pick one or type the name of any other Material Icon (%s). Without an icon the default of the kind is used."
-msgstr ""
 
 #: functions/meta-box/tool-meta.php
 msgid "Only for entries without a page of their own: the entry then links there and its content is not shown."
@@ -2089,4 +2086,24 @@ msgstr ""
 
 #: functions/tools/app.php
 msgid "The header usually comes from the configuration of the web server or from a security plugin and then applies to every website on the server. Keep the sources the directive already lists (e.g. blob:)."
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "\"%1$s\" is not in the icon font. It will be saved as \"%2$s\"."
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "\"%s\" is not in the icon font. Without a known name the default is used."
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Pick one or type the name of any other icon of the font Material Icons (%s). Names from Material Symbols or Font Awesome become a similar icon where there is one. Without an icon the default of the kind is used."
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "Shown on the card of the area. Pick one or type the name of any other icon of the font Material Icons (%s). Without an icon the first tool of the area with an icon provides it."
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
+msgid "No icon"
 msgstr ""

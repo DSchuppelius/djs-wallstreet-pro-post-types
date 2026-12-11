@@ -1,5 +1,29 @@
 ### Versionhistory
 
+#### Version 1.26.0:
+
+    1. Icons that stayed empty: the theme shows icons with the font Material Icons. Names from
+       Material Symbols (pulmonology, cardiology ...) or Font Awesome (fa-lightbulb, stored as
+       "falightbulb") are not in it and appeared as empty boxes - on the network 44 tools, and the
+       area "Gesundheit und Sport" took its icon from such a tool. The catalog now resolves every
+       icon to a name of the font: as it is, from a table of similar icons, without a Font Awesome
+       prefix or style suffix; an unknown name falls back to the default of the kind. Indexes other
+       sites built with an older version are resolved when the network catalog is put together;
+       index version 11 rebuilds the index of each site on its next visit
+    2. Icon field of a tool: warns while typing when a name is not in the font and says what will
+       be saved ("pulmonology" -> "air"); saving stores the resolved name. The list of tools shows
+       the resolved icon, a former foreign name names itself in the tooltip until the next save
+    3. New: icon of an area under Tools > Areas, when adding and editing, with the same picker, and
+       as a column in the list. The area card of the theme shows it; without one the first tool of
+       the area with an icon provides it as before. Across the network the main site's icon wins,
+       otherwise the first one found. Term meta _djs_tool_area_icon (also via REST); update_term_meta
+       and update_post_meta store icons resolved, whatever the way (sanitize_callback)
+    4. Data: functions/tools/material-icons.json (all 2193 names of the font; node
+       bin/material-icons.js reads them from the WOFF2 file of the theme), functions/tools/
+       icon-aliases.json (296 foreign names). Tests: tests/tool-icons.test.php and
+       tests/tool-icons.test.js - the list equals the font, PHP and the editor resolve the same
+       cases (tests/icon-cases.json), the icon field in a simulated admin page
+
 #### Version 1.25.1:
 
     1. Web app and Content-Security-Policy: on the live sites "Save offline" only said "not

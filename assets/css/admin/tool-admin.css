@@ -358,3 +358,30 @@
     margin: 0;
     padding: 0;
 }
+
+/* ---- Symbolfeld: Hinweis zu Namen, die die Schrift nicht kennt ------- */
+/* wie ein Hinweis von WordPress (notice-warning), nur kleiner */
+.djs-tool-iconnote {
+    margin: 0 0 10px;
+    padding: 4px 8px;
+    border-left: 4px solid #dba617;
+    background: #fcf9e8;
+    color: #3c434a;
+}
+
+.djs-tool-iconnote[hidden] {
+    display: none;
+}
+
+/* ---- Bereiche: Symbolfeld in den Masken, Spalte in der Liste --------- */
+.term-djs-tool-icon-wrap .djs-tool-iconfield {
+    max-width: 40em;
+}
+
+.term-djs-tool-icon-wrap .djs-tool-iconrow input[type="text"] {
+    width: 0;
+}
+
+.column-djs_tool_area_icon {
+    width: 36px;
+}
