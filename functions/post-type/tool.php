@@ -249,6 +249,14 @@ add_action("wp_head", function (): void {
     $plain = static fn(string $text): string => trim(html_entity_decode(wp_strip_all_tags($text, true), ENT_QUOTES | ENT_HTML5, "UTF-8"));
     // Kurztext, sonst der Anfang des Fliesstexts in ganzen Saetzen (ohne Formularbeschriftungen)
     $text = djs_tool_summary($post, 300);
+    $terms = (string) get_post_meta($post->ID, "_djs_tool_keywords", true);
+    // In einer weiteren Sprache Kurztext und Suchbegriffe aus ihrer Fassung (Sprachfelder des Index, wie im
+    // Katalog). Die Suchbegriffe der Hauptsprache passen nicht zu einer anderen Sprache: ohne uebersetzte keine.
+    $tr = djs_tool_language_fields($post);
+    if ($tr) {
+        $text = ($tr["text"] ?? "") !== "" ? (string) $tr["text"] : $text;
+        $terms = (string) ($tr["keywords"] ?? "");
+    }
     $data = [
         "@context" => "https://schema.org",
         "@type" => $is_data ? "Dataset" : "WebApplication",
@@ -263,7 +271,7 @@ add_action("wp_head", function (): void {
         $data["image"] = $image;
     }
     // Suchbegriffe des Tools als schema.org "keywords" (bei Datensaetzen von Google empfohlen)
-    $keywords = array_values(array_filter(array_map("trim", explode(",", $plain((string) get_post_meta($post->ID, "_djs_tool_keywords", true))))));
+    $keywords = array_values(array_filter(array_map("trim", explode(",", $plain($terms)))));
     if ($keywords) {
         $data["keywords"] = implode(", ", $keywords);
     }
