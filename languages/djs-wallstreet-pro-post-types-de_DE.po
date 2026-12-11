@@ -2059,3 +2059,55 @@ msgstr "Erneut versuchen"
 #: functions/tools/app.php
 msgid "Saved on this device"
 msgstr "Auf diesem Gerät gespeichert"
+
+#: functions/tools/app.php
+msgid "Web app and Content-Security-Policy"
+msgstr "Web-App und Content-Security-Policy"
+
+#: functions/tools/app.php
+msgid "The website can run as an app"
+msgstr "Die Website kann als App laufen"
+
+#: functions/tools/app.php
+msgid "Visitors can install the website as an app and save pages for use without a network (Toolbox > Settings > Web app)."
+msgstr "Besucher können die Website als App installieren und Seiten für unterwegs ohne Netz speichern (Toolbox > Einstellungen > Web-App)."
+
+#: functions/tools/app.php
+msgid "The Content-Security-Policy for the web app could not be checked"
+msgstr "Die Content-Security-Policy für die Web-App ließ sich nicht prüfen"
+
+#: functions/tools/app.php
+#, php-format
+msgid "The website did not answer the check: %s"
+msgstr "Die Website hat auf die Prüfung nicht geantwortet: %s"
+
+#: functions/tools/app.php
+#, php-format
+msgid "the service worker - \"Save offline\" fails. Add %1$s to %2$s."
+msgstr "den Service Worker – „Offline speichern“ scheitert. %1$s in %2$s ergänzen."
+
+#: functions/tools/app.php
+#, php-format
+msgid "the manifest - browsers do not offer to install the app. Add %1$s to %2$s."
+msgstr "das Manifest – Browser bieten keine Installation der App an. %1$s in %2$s ergänzen."
+
+#: functions/tools/app.php
+#, php-format
+msgid "the requests of the service worker - it cannot save any page. Add %1$s to %2$s."
+msgstr "die Abrufe des Service Workers – er kann keine Seite speichern. %1$s in %2$s ergänzen."
+
+#: functions/tools/app.php
+msgid "The Content-Security-Policy of the website allows the service worker, the manifest and the requests of the service worker."
+msgstr "Die Content-Security-Policy der Website erlaubt den Service Worker, das Manifest und die Abrufe des Service Workers."
+
+#: functions/tools/app.php
+msgid "The Content-Security-Policy blocks the web app"
+msgstr "Die Content-Security-Policy sperrt die Web-App"
+
+#: functions/tools/app.php
+msgid "The Content-Security-Policy sent with the pages prevents"
+msgstr "Die Content-Security-Policy, mit der die Seiten ausgeliefert werden, verhindert"
+
+#: functions/tools/app.php
+msgid "The header usually comes from the configuration of the web server or from a security plugin and then applies to every website on the server. Keep the sources the directive already lists (e.g. blob:)."
+msgstr "Die Kopfzeile kommt meist aus der Konfiguration des Webservers oder von einem Sicherheits-Plugin und gilt dann für alle Websites auf dem Server. Die Quellen, die in der Direktive schon stehen (z. B. blob:), bleiben erhalten."

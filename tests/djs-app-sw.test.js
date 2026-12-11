@@ -100,10 +100,15 @@ function network() {
     return net;
 }
 
-function load(config = {}, scope = ORIGIN + "/") {
+/**
+ * Service Worker laden. csp: Kopfzeile Content-Security-Policy, mit der sein Skript ausgeliefert
+ * wird (undefined: keine). caches: Speicher eines frueheren Laufs (Neustart des Service Workers).
+ */
+function load(config = {}, scope = ORIGIN + "/", { csp, caches = new MemoryStorage() } = {}) {
     const handlers = {};
-    const caches = new MemoryStorage();
     const net = network();
+    const script = ORIGIN + "/?djs_app=sw";
+    net.routes.set(script, () => new Response("// sw", { headers: Object.assign({ "Content-Type": "application/javascript" }, csp === undefined ? {} : { "Content-Security-Policy": csp }) }));
     const registration = {
         scope,
         unregistered: false,
@@ -116,6 +121,7 @@ function load(config = {}, scope = ORIGIN + "/") {
     const self = {
         DJS_APP: Object.assign({ enabled: true, version: "1", offline: ORIGIN + "/?djs_app=offline", data: [], limits: { pages: 60, assets: 400 }, timeout: 50, refresh: 86400, strings: { title: "Offline", text: "Nicht gespeichert" } }, config),
         registration,
+        location: new URL(script),
         clients: { claim: async () => undefined },
         skipWaiting: () => undefined,
         addEventListener: (type, handler) => {
@@ -142,10 +148,11 @@ function load(config = {}, scope = ORIGIN + "/") {
             // Abgelehnte Antwort: der Browser meldete einen Netzfehler
             error = e;
         }
-        await Promise.allSettled(pending);
+        const settled = await Promise.allSettled(pending);
         // putPage und Hintergrund-Updates laufen in den waitUntil-Ketten weiter
         await new Promise((resolve) => setTimeout(resolve, 5));
-        return { handled: response !== undefined, response: result, error };
+        // failed: eine waitUntil-Kette scheiterte (bei install: Installation abgebrochen)
+        return { handled: response !== undefined, response: result, error, failed: settled.some((item) => item.status === "rejected") };
     };
     const page = (url) => dispatch("fetch", { request: { url, method: "GET", mode: "navigate", destination: "document" } });
     const asset = (url, destination, mode = "no-cors") => dispatch("fetch", { request: { url, method: "GET", mode, destination } });
@@ -162,6 +169,7 @@ function load(config = {}, scope = ORIGIN + "/") {
         pinned: "djs-app:" + new URL(scope).pathname + ":pinned:1",
         pages: "djs-app:" + new URL(scope).pathname + ":pages:1",
         assets: "djs-app:" + new URL(scope).pathname + ":assets:1",
+        meta: "djs-app:" + new URL(scope).pathname + ":meta:1",
     };
     return { handlers, caches, net, registration, dispatch, page, asset, message, now, stores, context };
 }
@@ -286,6 +294,9 @@ test("Dateien: gespeicherte sofort, im Hintergrund erneuert", async () => {
 
 test("Dateien fremder Herkunft: Skripte ja, Bilder nein; undurchsichtig nie fuer eine CORS-Anfrage", async () => {
     const sw = load();
+    // Fremdes erst, wenn die Richtlinie bekannt ist (Installation)
+    assert.equal((await sw.asset("https://cdn.example/lib.js", "script")).handled, false);
+    await sw.dispatch("install");
     assert.equal((await sw.asset("https://cdn.example/lib.js", "script")).handled, true);
     assert.equal((await sw.asset("https://stats.example/pixel.gif", "image")).handled, false);
     assert.equal((await sw.asset(ORIGIN + "/wp-content/bild.png", "image")).handled, true);
@@ -456,11 +467,93 @@ test("install: legt die Ersatzseite ab; activate: raeumt alte eigene Speicher, f
     assert.equal(sw.registration.unregistered, false);
 });
 
-test("install ohne Netz: scheitert nicht", async () => {
+test("install ohne Netz: bricht ab - die Richtlinie ist nicht zu lesen", async () => {
     const sw = load();
     sw.net.offline = true;
-    await sw.dispatch("install");
+    assert.equal((await sw.dispatch("install")).failed, true);
     assert.deepEqual(sw.caches.urls(sw.stores.pinned), []);
+});
+
+test("install ohne Ersatzseite: bricht nicht ab", async () => {
+    const sw = load();
+    const { failed } = await sw.dispatch("install");
+    assert.equal(failed, false);
+    assert.deepEqual(sw.caches.urls(sw.stores.pinned), []);
+    assert.deepEqual(sw.caches.urls(sw.stores.meta), [ORIGIN + "/?djs_app=csp"]);
+});
+
+/* ---------- Content-Security-Policy ---------- */
+
+test("CSP: Quellen nach Level 3 - self, *, Schema, Host mit Wildcard, Port und Pfad", () => {
+    const sw = load();
+    const match = (source, url) => sw.context.sourceMatches(source, new URL(url));
+    assert.equal(match("'self'", ORIGIN + "/toolbox/"), true);
+    assert.equal(match("'self'", "https://cdn.example/a.js"), false);
+    assert.equal(match("*", "https://cdn.example/a.js"), true);
+    assert.equal(match("https:", "https://cdn.example/a.js"), true);
+    assert.equal(match("http:", "https://cdn.example/a.js"), true, "http: deckt https ab");
+    assert.equal(match("data:", "https://cdn.example/a.js"), false);
+    assert.equal(match("cdn.example", "https://cdn.example/a.js"), true, "ohne Schema: das der Website");
+    assert.equal(match("cdn.example", "http://cdn.example/a.js"), false);
+    assert.equal(match("CDN.Example", "https://cdn.example/a.js"), true, "Host ohne Gross/klein");
+    assert.equal(match("*.example", "https://cdn.example/a.js"), true);
+    assert.equal(match("*.example", "https://example/a.js"), false, "Wildcard: nur Subdomains");
+    assert.equal(match("*.example", "https://evilexample/a.js"), false);
+    assert.equal(match("https://cdn.example", "https://cdn.example:8443/a.js"), false, "ohne Port: nur der uebliche");
+    assert.equal(match("https://cdn.example:8443", "https://cdn.example:8443/a.js"), true);
+    assert.equal(match("https://cdn.example:443", "https://cdn.example/a.js"), true);
+    assert.equal(match("https://cdn.example:*", "https://cdn.example:9000/a.js"), true);
+    assert.equal(match("https://cdn.example/libs/", "https://cdn.example/libs/x/a.js"), true);
+    assert.equal(match("https://cdn.example/libs/", "https://cdn.example/other.js"), false);
+    assert.equal(match("https://cdn.example/a.js", "https://cdn.example/a.js"), true, "Pfad ohne Schraegstrich: genau die Datei");
+    assert.equal(match("https://cdn.example/a.js", "https://cdn.example/a.jsx"), false);
+    for (const keyword of ["'none'", "'unsafe-inline'", "'nonce-abc'", "'sha256-abc='", "'strict-dynamic'"]) {
+        assert.equal(match(keyword, "https://cdn.example/a.js"), false, keyword);
+    }
+});
+
+test("CSP: connect-src vor default-src, jede Richtlinie muss erlauben, ohne Direktive frei", () => {
+    const sw = load();
+    const allowed = (header, url) => sw.context.permits(sw.context.parsePolicy(header), new URL(url));
+    assert.equal(allowed("", "https://cdn.example/a.js"), true);
+    assert.equal(allowed("img-src https:; frame-ancestors 'self'", "https://cdn.example/a.js"), true);
+    assert.equal(allowed("default-src 'none'", ORIGIN + "/"), false);
+    assert.equal(allowed("default-src 'none'; connect-src 'self'", ORIGIN + "/"), true);
+    assert.equal(allowed("default-src *; connect-src 'self'", "https://cdn.example/a.js"), false, "connect-src geht vor");
+    assert.equal(allowed("connect-src 'self'; connect-src *", "https://cdn.example/a.js"), false, "doppelt: die erste gilt");
+    assert.equal(allowed("connect-src *, connect-src 'self'", "https://cdn.example/a.js"), false, "zwei Richtlinien: beide muessen erlauben");
+    assert.equal(allowed("connect-src *, connect-src 'self'", ORIGIN + "/a/"), true);
+    assert.equal(allowed("CONNECT-SRC 'SELF'", ORIGIN + "/a/"), true);
+});
+
+test("CSP: Verbotenes faengt der Service Worker nicht ab und holt es nicht", async () => {
+    const sw = load({}, ORIGIN + "/", { csp: "default-src 'none'; worker-src 'self'; connect-src 'self' https://cdn.example; font-src https://fonts.example" });
+    assert.equal((await sw.dispatch("install")).failed, false);
+    assert.equal((await sw.asset("https://cdn.example/lib.js", "script")).handled, true);
+    assert.equal((await sw.asset("https://fonts.example/a.woff2", "font", "cors")).handled, false, "Seite darf, Service Worker nicht");
+    assert.equal((await sw.asset(ORIGIN + "/wp-content/a.css", "style")).handled, true);
+
+    sw.net.routes.set(ORIGIN + "/a/", () => html("A", '<link rel="stylesheet" href="https://fonts.example/a.css"><script src="https://cdn.example/b.js"></script>'));
+    sw.net.routes.set("https://cdn.example/b.js", () => new Response("b", { status: 200 }));
+    const reply = await sw.message({ type: "store", pages: [ORIGIN + "/a/"], assets: ["https://fonts.example/b.woff2"] });
+    assert.equal(reply.ok, true);
+    const fetched = sw.net.calls.map((call) => call.url);
+    assert.equal(fetched.some((url) => url.startsWith("https://fonts.example/")), false, "nicht einmal versucht");
+    assert.deepEqual(sw.caches.urls(sw.stores.assets).filter((url) => !url.startsWith(ORIGIN)), ["https://cdn.example/b.js"]);
+});
+
+test("CSP: sperrt die Richtlinie die Website selbst, bricht die Installation ab", async () => {
+    const sw = load({}, ORIGIN + "/", { csp: "default-src 'none'; connect-src https://api.example" });
+    assert.equal((await sw.dispatch("install")).failed, true);
+});
+
+test("CSP: nach einem Neustart aus dem Speicher - ohne neuen Abruf", async () => {
+    const first = load({}, ORIGIN + "/", { csp: "connect-src 'self'" });
+    await first.dispatch("install");
+    const second = load({}, ORIGIN + "/", { csp: "connect-src *", caches: first.caches });
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.equal((await second.asset("https://cdn.example/lib.js", "script")).handled, false, "die gespeicherte Richtlinie gilt");
+    assert.equal(second.net.calls.some((call) => call.url === ORIGIN + "/?djs_app=sw"), false);
 });
 
 test("Abgeschaltet: loescht die eigenen Speicher, meldet sich ab, faengt keine Abrufe ab", async () => {

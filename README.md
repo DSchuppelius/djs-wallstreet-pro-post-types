@@ -6,7 +6,7 @@
 ## Developing
 
 -   **Contributors:** DSchuppelius
--   **Version:** 1.25.0
+-   **Version:** 1.25.1
 -   **Requires at least:** 5.3
 -   **Tested up to:** 6.0
 -   **Requires PHP:** 5.6
@@ -28,6 +28,7 @@ page writes them. Tools use it wherever they keep working with a number they hav
 
 Visitors can install the website like an app (it opens in the toolbox) and save pages for use
 without a network. Nothing is stored on a device before a visitor asks for it. The theme builds the
-buttons from `window.djsApp`. Setting: Toolbox > Settings > Web app. Guide (German): [docs/APP.md](docs/APP.md).
+buttons from `window.djsApp`. Setting: Toolbox > Settings > Web app. A Content-Security-Policy has to allow
+`worker-src 'self'` and `manifest-src 'self'` - Tools > Site Health checks it. Guide (German): [docs/APP.md](docs/APP.md).
 
 Tests: `node --test "tests/*.test.js"`, `php tests/tool-numbers.test.php` and `php tests/tool-app.test.php`.

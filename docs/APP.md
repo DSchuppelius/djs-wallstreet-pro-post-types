@@ -59,7 +59,8 @@ jeden Seiten-Cache (der Parameter schließt das Zwischenspeichern aus, zusätzli
   Er gilt auch hinter einem Seiten-Cache: Der liefert nur Seiten für Besucher ohne Anmeldung aus.
   `Cache-Control` taugt dafür nicht – die Live-Seite schickt `no-store` auf jeder Seite.
 
-Drei Speicher je Website (`djs-app:<Pfad>:pinned|pages|assets:1`):
+Drei Speicher je Website (`djs-app:<Pfad>:pinned|pages|assets:1`), dazu `meta:1` mit der
+Content-Security-Policy des Service Workers:
 
 - **pinned** – Start- und Ersatzseite je Sprache („base“) und gemerkte Tools („pin“). Bleiben.
   Gemerkte holt der Service Worker neu, wenn sie älter als einen Tag sind.
@@ -68,6 +69,28 @@ Drei Speicher je Website (`djs-app:<Pfad>:pinned|pages|assets:1`):
 
 Gespeicherte Seiten holt der Service Worker **ohne Anmeldung** (`credentials: "omit"`), auch wenn
 gerade jemand angemeldet ist: im Speicher liegt immer die Fassung für alle Besucher.
+
+## Content-Security-Policy
+
+Schickt der Server eine Content-Security-Policy, muss sie drei Dinge erlauben – sonst scheitert die
+App, ohne dass die Seite selbst etwas falsch macht:
+
+| Direktive (sonst) | prüft | ohne `'self'` |
+| --- | --- | --- |
+| `worker-src` (`child-src`, `script-src`, `default-src`) | Anmelden des Service Workers | „Offline speichern“ scheitert, das Fenster sagt „Diese Website lässt das Speichern auf diesem Gerät zurzeit nicht zu“ |
+| `manifest-src` (`default-src`) | Laden des Manifests | Browser bieten keine Installation an |
+| `connect-src` (`default-src`) | Abrufe des Service Workers | er installiert sich nicht |
+
+Mit `default-src 'none'` also ausdrücklich `worker-src 'self'` und `manifest-src 'self'` setzen
+(vorhandene Quellen wie `blob:` bleiben). **Werkzeuge > Website-Zustand** prüft das je Website des
+Netzwerks: Der Eintrag „Web-App und Content-Security-Policy“ ruft Startseite und Service Worker ab und
+nennt, was fehlt – die Kopfzeile setzt oft erst der Webserver, PHP sieht sie nicht.
+
+Fremde Dateien: Der Service Worker unterliegt der Richtlinie, mit der *sein* Skript kam, und dort
+zählt für jeden Abruf `connect-src` – nicht `script-src`, `style-src` oder `font-src` wie für die Seite.
+Er liest die Richtlinie bei der Installation, legt sie im Speicher `meta` ab und fängt nur ab, was er
+selbst holen darf. Alles andere lädt die Seite wie ohne App; offline fehlt es dann. Wer eine fremde
+Bibliothek offline braucht, nimmt ihren Server in `connect-src` auf.
 
 ## Mehrsprachigkeit und Netzwerk
 
@@ -86,7 +109,7 @@ Das Plugin zeigt selbst nichts an. `window.djsApp` (aus `djs-app.js`, im Kopf ge
 | --- | --- |
 | `state` | `{ supported, standalone, installable, ios, offline, online }` |
 | `install()` | Dialog des Browsers zum Installieren; wer installiert, speichert auch offline |
-| `enable()` / `disable()` | Offline speichern ein / aus (aus löscht alles) |
+| `enable()` / `disable()` | Offline speichern ein / aus (aus löscht alles). Scheitert der Start, bleibt alles aus: `{ ok: false, error }` mit `"blocked"` (die Website verbietet den Service Worker), `"failed"` (er ließ sich nicht starten) oder `"unsupported"` |
 | `pin(urls)` | vollständige Liste der gemerkten Seiten; fremde Herkunft wird übergangen |
 | `status()` | `{ pages: [{ url, title, stored, pinned }], assets, bytes }` |
 
@@ -118,5 +141,6 @@ den Verweis auf das Manifest noch den Knopf.
 
 ## Tests
 
-`node --test "tests/*.test.js"` (Service Worker mit nachgebautem Speicher und Netz) und
-`php tests/tool-app.test.php` (Manifest, Zusammensetzen).
+`node --test "tests/*.test.js"` (Service Worker mit nachgebautem Speicher und Netz, das Skript der Seite
+mit nachgebautem Browser) und `php tests/tool-app.test.php` (Manifest, Zusammensetzen,
+Content-Security-Policy).

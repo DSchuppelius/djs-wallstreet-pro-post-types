@@ -163,6 +163,123 @@ final class DJS_Tool_App {
         return ["png" => "image/png", "jpg" => "image/jpeg", "jpeg" => "image/jpeg", "webp" => "image/webp", "svg" => "image/svg+xml", "ico" => "image/x-icon", "gif" => "image/gif"][$ext] ?? "image/png";
     }
 
+    /**
+     * Direktiven der Content-Security-Policy, nach denen der Browser die Teile der App prueft - es gilt
+     * die erste vorhandene (CSP Level 3).
+     *   worker    Service Worker anmelden (Richtlinie der Seite)
+     *   manifest  Manifest laden (Richtlinie der Seite)
+     *   connect   Abrufe des Service Workers (Richtlinie, mit der sein Skript kam)
+     */
+    const CSP = [
+        "worker" => ["worker-src", "child-src", "script-src", "default-src"],
+        "manifest" => ["manifest-src", "default-src"],
+        "connect" => ["connect-src", "default-src"],
+    ];
+
+    /**
+     * Erlaubt die Content-Security-Policy $header (mehrere Richtlinien durch Kommas getrennt, wie
+     * zusammengefasste Kopfzeilen) der Seite $self die Adresse $url fuer $kind (Schluessel von CSP)?
+     * Jede Richtlinie muss sie erlauben; eine ohne passende Direktive schraenkt nichts ein.
+     */
+    public static function csp_allows(string $header, string $kind, string $url, string $self): bool {
+        $chain = self::CSP[$kind] ?? [];
+        foreach (explode(",", $header) as $policy) {
+            $directives = [];
+            foreach (explode(";", $policy) as $part) {
+                $tokens = preg_split('~\s+~', trim($part), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+                $name = strtolower((string) ($tokens[0] ?? ""));
+                // Doppelte Direktive: die erste gilt
+                if ($name !== "" && !isset($directives[$name])) {
+                    $directives[$name] = array_slice($tokens, 1);
+                }
+            }
+            foreach ($chain as $name) {
+                if (!isset($directives[$name])) {
+                    continue;
+                }
+                $allowed = false;
+                foreach ($directives[$name] as $source) {
+                    if (self::csp_source((string) $source, $url, $self)) {
+                        $allowed = true;
+                        break;
+                    }
+                }
+                if (!$allowed) {
+                    return false;
+                }
+                break;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Erlaubt eine Quelle (CSP Level 3: 'self', *, Schema, Host mit Wildcard, Port und Pfad) die
+     * Adresse $url auf der Seite $self? Gegenstueck zu sourceMatches in assets/js/djs-app-sw.js.
+     */
+    public static function csp_source(string $source, string $url, string $self): bool {
+        $target = self::origin_parts($url);
+        $page = self::origin_parts($self);
+        if ($target === null || $page === null) {
+            return false;
+        }
+        $token = strtolower($source);
+        if ($token === "'self'") {
+            return [$target["scheme"], $target["host"], $target["port"]] === [$page["scheme"], $page["host"], $page["port"]];
+        }
+        if ($token === "*") {
+            return in_array($target["scheme"], ["http", "https", "ws", "wss"], true);
+        }
+        if (preg_match('~^([a-z][a-z0-9+.-]*):$~', $token, $match)) {
+            return self::csp_scheme($match[1], $target["scheme"]);
+        }
+        // Sonst ein Host - 'none', 'unsafe-inline', Nonces und Hashes erlauben nichts
+        if (!preg_match('~^(?:([a-z][a-z0-9+.-]*)://)?(\*|(?:\*\.)?[a-z0-9_-]+(?:\.[a-z0-9_-]+)*)(?::(\*|\d+))?(/[^?#]*)?$~i', $source, $match)) {
+            return false;
+        }
+        // Ohne Schema: das der Seite
+        if (!self::csp_scheme(($match[1] ?? "") !== "" ? strtolower($match[1]) : $page["scheme"], $target["scheme"])) {
+            return false;
+        }
+        $host = strtolower($match[2]);
+        // *.example.org: nur Subdomains, nicht example.org selbst
+        if ($host !== "*" && !(str_starts_with($host, "*.") ? str_ends_with($target["host"], substr($host, 1)) : $target["host"] === $host)) {
+            return false;
+        }
+        // Ohne Port nur der uebliche des Schemas
+        $port = (string) ($match[3] ?? "");
+        if ($port === "" ? !$target["default_port"] : $port !== "*" && $port !== $target["port"]) {
+            return false;
+        }
+        // Pfad mit Schraegstrich am Ende: alles darunter; sonst genau diese Datei
+        $path = (string) ($match[4] ?? "");
+        return $path === "" || (str_ends_with($path, "/") ? str_starts_with($target["path"], $path) : $target["path"] === $path);
+    }
+
+    /** Deckt das Schema der Quelle das der Adresse ab? http auch https, ws auch wss/http/https, wss auch https. */
+    private static function csp_scheme(string $source, string $actual): bool {
+        $covers = ["http" => ["https"], "ws" => ["wss", "http", "https"], "wss" => ["https"]];
+        return $source === $actual || in_array($actual, $covers[$source] ?? [], true);
+    }
+
+    /** Schema, Host, Port (ausgeschrieben), ob es der uebliche ist, und Pfad einer Adresse - oder null. */
+    private static function origin_parts(string $url): ?array {
+        $parts = parse_url($url);
+        if (!is_array($parts) || empty($parts["scheme"]) || empty($parts["host"])) {
+            return null;
+        }
+        $scheme = strtolower($parts["scheme"]);
+        $default = ["http" => "80", "https" => "443", "ws" => "80", "wss" => "443"][$scheme] ?? "";
+        $port = isset($parts["port"]) ? (string) $parts["port"] : $default;
+        return [
+            "scheme" => $scheme,
+            "host" => strtolower($parts["host"]),
+            "port" => $port,
+            "default_port" => $port === $default,
+            "path" => ($parts["path"] ?? "") === "" ? "/" : $parts["path"],
+        ];
+    }
+
     /** Einzeiliger Text ohne Tags und HTML-Zeichen. */
     private static function text(string $text): string {
         $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, "UTF-8");

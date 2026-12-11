@@ -2038,3 +2038,55 @@ msgstr ""
 #: functions/tools/app.php
 msgid "Saved on this device"
 msgstr ""
+
+#: functions/tools/app.php
+msgid "Web app and Content-Security-Policy"
+msgstr ""
+
+#: functions/tools/app.php
+msgid "The website can run as an app"
+msgstr ""
+
+#: functions/tools/app.php
+msgid "Visitors can install the website as an app and save pages for use without a network (Toolbox > Settings > Web app)."
+msgstr ""
+
+#: functions/tools/app.php
+msgid "The Content-Security-Policy for the web app could not be checked"
+msgstr ""
+
+#: functions/tools/app.php
+#, php-format
+msgid "The website did not answer the check: %s"
+msgstr ""
+
+#: functions/tools/app.php
+#, php-format
+msgid "the service worker - \"Save offline\" fails. Add %1$s to %2$s."
+msgstr ""
+
+#: functions/tools/app.php
+#, php-format
+msgid "the manifest - browsers do not offer to install the app. Add %1$s to %2$s."
+msgstr ""
+
+#: functions/tools/app.php
+#, php-format
+msgid "the requests of the service worker - it cannot save any page. Add %1$s to %2$s."
+msgstr ""
+
+#: functions/tools/app.php
+msgid "The Content-Security-Policy of the website allows the service worker, the manifest and the requests of the service worker."
+msgstr ""
+
+#: functions/tools/app.php
+msgid "The Content-Security-Policy blocks the web app"
+msgstr ""
+
+#: functions/tools/app.php
+msgid "The Content-Security-Policy sent with the pages prevents"
+msgstr ""
+
+#: functions/tools/app.php
+msgid "The header usually comes from the configuration of the web server or from a security plugin and then applies to every website on the server. Keep the sources the directive already lists (e.g. blob:)."
+msgstr ""

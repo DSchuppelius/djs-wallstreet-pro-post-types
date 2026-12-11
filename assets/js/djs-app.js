@@ -14,6 +14,10 @@
  * Der Service Worker startet erst, wenn jemand die App installiert, sie installiert oeffnet oder
  * "Offline speichern" einschaltet. Vorher legt die Website nichts auf dem Geraet ab. Wer es im
  * Browser oder in der App wieder ausschaltet, dem bleibt es aus ("0" im localStorage).
+ *
+ * Nimmt der Browser den Service Worker nicht an, bleibt alles aus und die Antwort sagt warum:
+ * { ok: false, error: "blocked" } - die Website verbietet ihn (Content-Security-Policy worker-src,
+ * docs/APP.md), "failed" - er liess sich nicht starten (ohne Netz, Installation abgebrochen).
  */
 (function () {
     "use strict";
@@ -31,7 +35,8 @@
         },
         set(key, value) {
             try {
-                window.localStorage.setItem(key, value);
+                if (value === null) window.localStorage.removeItem(key);
+                else window.localStorage.setItem(key, value);
             } catch (e) {
                 // privater Modus oder gesperrter Speicher: gilt dann nur fuer diesen Aufruf
             }
@@ -78,14 +83,35 @@
         return navigator.serviceWorker.getRegistration(config.scope).then((found) => (found && found.active && same(found.scope) === same(config.scope) ? found : null));
     }
 
+    /** Warum der Browser den Service Worker nicht angenommen hat: "blocked" (verboten) oder "failed". */
+    const reason = (error) => (error && error.name === "SecurityError" ? "blocked" : "failed");
+
+    /**
+     * Service Worker anmelden und warten, bis er laeuft. Scheitert seine Installation (er wird
+     * "redundant"), lehnt das Versprechen ab - navigator.serviceWorker.ready wartete dann ewig.
+     */
     function register() {
         // updateViaCache "all": Der Browser fragt hoechstens stuendlich nach einem neuen Service Worker (app.php)
-        return navigator.serviceWorker.register(config.sw, { scope: config.scope, updateViaCache: "all" }).then(() => navigator.serviceWorker.ready);
+        return navigator.serviceWorker.register(config.sw, { scope: config.scope, updateViaCache: "all" }).then((found) => {
+            if (found.active) return found;
+            const worker = found.installing || found.waiting;
+            if (!worker) throw new Error("no service worker");
+            return new Promise((resolve, reject) => {
+                const check = () => {
+                    if (worker.state === "activating" || worker.state === "activated") resolve(found);
+                    else if (worker.state === "redundant") reject(new Error("installation failed"));
+                    else return;
+                    worker.removeEventListener("statechange", check);
+                };
+                worker.addEventListener("statechange", check);
+                check();
+            });
+        });
     }
 
     /** Nachricht an den Service Worker, Antwort ueber einen eigenen Kanal. Ohne aktiven Service Worker: { ok: false }. */
-    function send(message, wait) {
-        return (wait ? register() : registration()).then(
+    function send(message) {
+        return registration().then(
             (found) =>
                 new Promise((resolve) => {
                     const worker = found && found.active;
@@ -117,16 +143,29 @@
 
     /** Offline speichern einschalten: Service Worker starten, diese Seite, Start- und Ersatzseite ablegen. */
     function enable() {
-        if (!supported) return Promise.resolve({ ok: false });
+        if (!supported) return Promise.resolve({ ok: false, error: "unsupported" });
+        const before = storage.get(KEY);
         storage.set(KEY, "1");
         state.offline = true;
         emit();
-        // Bitte, den Speicher nicht bei Platzmangel zu raeumen (Chrome und Safari entscheiden selbst, Firefox fragt)
-        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => false);
-        return send({ type: "store", base: base(), pages: [same(window.location.href)].filter(Boolean), assets: loaded() }, true).then((result) => {
-            emit();
-            return result;
-        });
+        return register()
+            .then(
+                () => {
+                    // Bitte, den Speicher nicht bei Platzmangel zu raeumen (Chrome und Safari entscheiden selbst, Firefox fragt)
+                    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => false);
+                    return send({ type: "store", base: base(), pages: [same(window.location.href)].filter(Boolean), assets: loaded() });
+                },
+                (error) => {
+                    // Nichts laeuft: wieder aus, wie vorher
+                    storage.set(KEY, before);
+                    state.offline = false;
+                    return { ok: false, error: reason(error) };
+                },
+            )
+            .then((result) => {
+                emit();
+                return result;
+            });
     }
 
     /** Ausschalten: Speicher loeschen, Service Worker abmelden. Bleibt aus, auch in der installierten App. */
@@ -216,9 +255,15 @@
         if (flag === "1" || (flag !== "0" && standalone)) {
             state.offline = true;
             // Start- und Ersatzseite frisch halten (der Service Worker holt sie hoechstens einmal am Tag)
-            register()
-                .then(() => send({ type: "store", base: base() }))
-                .catch(() => undefined);
+            register().then(
+                () => send({ type: "store", base: base() }),
+                () => {
+                    // Startet nicht (verboten, ohne Netz): als aus zeigen. Der Wunsch bleibt - erlaubt
+                    // die Website ihn spaeter, laeuft er beim naechsten Aufruf.
+                    state.offline = false;
+                    emit();
+                },
+            );
         }
     }
     window.addEventListener("online", () => {
