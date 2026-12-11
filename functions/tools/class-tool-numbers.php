@@ -7,6 +7,7 @@
  * License      : GNU General Public License v3 or later
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  */
+defined('ABSPATH') or die('Hm, Are you ok?');
 
 // Umbau der Tool-Skripte auf den Zahlen-Baustein (djs-number.js): eine Datei mit genauen Ersetzungen je
 // Tool lesen und auf den Inhalt anwenden. Ohne WordPress-Aufrufe, damit es sich ohne WordPress testen

@@ -7,6 +7,8 @@
  * License      : GNU General Public License v3 or later
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  */
+defined('ABSPATH') or die('Hm, Are you ok?');
+
 define("CLIENT_POST_TYPE", "wallstreet_client");
 define("PARTNER_POST_TYPE", "wallstreet_partner");
 define("PORTFOLIO_POST_TYPE", "wallstreet_portfolio");

@@ -7,6 +7,7 @@
  * License      : GNU General Public License v3 or later
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  */
+defined('ABSPATH') or die('Hm, Are you ok?');
 
 // Werkzeuge > Zahlen in Tools: Skripte der Tools auf den Zahlen-Baustein (djs-number.js) umstellen.
 // Eine Datei bringt die genauen Ersetzungen je Tool (Aufbau: class-tool-numbers.php, Anleitung:

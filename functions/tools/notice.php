@@ -7,6 +7,7 @@
  * License      : GNU General Public License v3 or later
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  */
+defined('ABSPATH') or die('Hm, Are you ok?');
 
 // Hinweis "ohne Gewaehr" unter jedem einzelnen Tool (Rechner wie Tabellen): Die Tools koennen
 // Fehler enthalten, ihre Ergebnisse sind vor der Verwendung zu pruefen. Ein Text fuer alle Tools
