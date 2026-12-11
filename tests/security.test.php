@@ -324,5 +324,20 @@ foreach ([false, true] as $ext_cache) {
 }
 check("Drossel: keine IP-Adresse im Schluessel", (bool) preg_grep("/203|2001|198/", array_keys($transients)), false);
 
+// Hinter einem Proxy ohne Filter djs_tools_hits_client_ip haben alle Besucher dieselbe private oder
+// Loopback-Adresse - dort darf nicht gedrosselt werden, sonst zaehlt jedes Tool nur einmal je Fenster.
+check("Besucheradresse: oeffentliche IPv4", djs_tools_hits_is_client_address("203.0.113.5"), true);
+check("Besucheradresse: oeffentliche IPv6", djs_tools_hits_is_client_address("2a01:4f8::1"), true);
+foreach (["10.0.0.5", "172.20.0.1", "192.168.251.94", "127.0.0.1", "169.254.1.1", "::1", "fd00::1", "fe80::1", "", "kaputt"] as $proxy) {
+    check("Keine Besucheradresse: '$proxy'", djs_tools_hits_is_client_address($proxy), false);
+}
+foreach ([false, true] as $ext_cache) {
+    $transients = [];
+    $cache = [];
+    $label = $ext_cache ? "Objekt-Cache" : "Transient";
+    check("Drossel ($label): Proxy-Adresse, erster Aufruf", djs_tools_hits_throttled(5, "192.168.251.94"), false);
+    check("Drossel ($label): Proxy-Adresse, zweiter Aufruf zaehlt auch", djs_tools_hits_throttled(5, "192.168.251.94"), false);
+}
+
 echo "$passed bestanden, $failed fehlgeschlagen\n";
 exit($failed ? 1 : 0);
