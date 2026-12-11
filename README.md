@@ -6,7 +6,7 @@
 ## Developing
 
 -   **Contributors:** DSchuppelius
--   **Version:** 1.25.1
+-   **Version:** 1.26.0
 -   **Requires at least:** 5.3
 -   **Tested up to:** 6.0
 -   **Requires PHP:** 5.6
@@ -31,4 +31,22 @@ without a network. Nothing is stored on a device before a visitor asks for it. T
 buttons from `window.djsApp`. Setting: Toolbox > Settings > Web app. A Content-Security-Policy has to allow
 `worker-src 'self'` and `manifest-src 'self'` - Tools > Site Health checks it. Guide (German): [docs/APP.md](docs/APP.md).
 
-Tests: `node --test "tests/*.test.js"`, `php tests/tool-numbers.test.php` and `php tests/tool-app.test.php`.
+## Icons of tools and areas
+
+Tools and areas show an icon of the font Material Icons, which the theme ships. A name the font does
+not know stays an empty box - for example names from Material Symbols (`pulmonology`) or Font Awesome
+(`fa-lightbulb`). `DJS_Tool_Icons` (`functions/tools/class-tool-icons.php`) brings every name to one of
+the font: as it is, from the table of similar icons, without a Font Awesome prefix or style suffix -
+or to none, then the default of the kind applies. The catalog resolves the icons of all sites, saving
+stores the resolved name, and the editor warns while typing (`assets/js/admin/tool-icons.js`, same rules).
+
+-   `functions/tools/material-icons.json`: every name of the font. When the theme gets a new version
+    of the font, run `node bin/material-icons.js`; `tests/tool-icons.test.js` compares list and font.
+-   `functions/tools/icon-aliases.json`: foreign name => name of the font. Every target has to be in
+    the font, no key may be one of its names (the tests check both).
+-   Areas get their own icon under Tools > Areas (term meta `_djs_tool_area_icon`, also via REST).
+    `djs_tools_by_area()` returns it as `icon`; without one the first tool of the area with an icon
+    provides it. In the network the main site wins, otherwise the first site that has one.
+
+Tests: `node --test "tests/*.test.js"` and `php tests/<name>.test.php` for tool-numbers, tool-app,
+tool-icons and security.

@@ -1330,9 +1330,6 @@ msgstr "Standard"
 msgid "Choose an icon"
 msgstr "Icon auswählen"
 
-#: functions/meta-box/tool-meta.php
-msgid "Pick one or type the name of any other Material Icon (%s). Without an icon the default of the kind is used."
-msgstr "Eines auswählen oder den Namen eines anderen Material-Icons eintragen (%s). Ohne Icon gilt das Standard-Icon der Art."
 
 #: functions/meta-box/tool-meta.php
 msgid "Only for entries without a page of their own: the entry then links there and its content is not shown."
@@ -2111,3 +2108,23 @@ msgstr "Die Content-Security-Policy, mit der die Seiten ausgeliefert werden, ver
 #: functions/tools/app.php
 msgid "The header usually comes from the configuration of the web server or from a security plugin and then applies to every website on the server. Keep the sources the directive already lists (e.g. blob:)."
 msgstr "Die Kopfzeile kommt meist aus der Konfiguration des Webservers oder von einem Sicherheits-Plugin und gilt dann für alle Websites auf dem Server. Die Quellen, die in der Direktive schon stehen (z. B. blob:), bleiben erhalten."
+
+#: functions/meta-box/tool-meta.php
+msgid "\"%1$s\" is not in the icon font. It will be saved as \"%2$s\"."
+msgstr "„%1$s“ steht nicht in der Icon-Schrift. Gespeichert wird „%2$s“."
+
+#: functions/meta-box/tool-meta.php
+msgid "\"%s\" is not in the icon font. Without a known name the default is used."
+msgstr "„%s“ steht nicht in der Icon-Schrift. Ohne bekannten Namen gilt das Standard-Icon."
+
+#: functions/meta-box/tool-meta.php
+msgid "Pick one or type the name of any other icon of the font Material Icons (%s). Names from Material Symbols or Font Awesome become a similar icon where there is one. Without an icon the default of the kind is used."
+msgstr "Eines auswählen oder den Namen eines anderen Icons der Schrift Material Icons eintragen (%s). Namen aus Material Symbols oder Font Awesome werden zu einem ähnlichen Icon, wo es eines gibt. Ohne Icon gilt das Standard-Icon der Art."
+
+#: functions/meta-box/tool-meta.php
+msgid "Shown on the card of the area. Pick one or type the name of any other icon of the font Material Icons (%s). Without an icon the first tool of the area with an icon provides it."
+msgstr "Erscheint auf der Karte des Bereichs. Eines auswählen oder den Namen eines anderen Icons der Schrift Material Icons eintragen (%s). Ohne Icon gibt es das erste Tool des Bereichs mit Icon vor."
+
+#: functions/meta-box/tool-meta.php
+msgid "No icon"
+msgstr "Kein Icon"
