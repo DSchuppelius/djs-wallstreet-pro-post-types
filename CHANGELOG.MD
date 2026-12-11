@@ -1,5 +1,14 @@
 ### Versionhistory
 
+#### Version 1.24.2:
+
+    1. Fixed: on a translated tool page the structured data (WebApplication / Dataset) carried the
+       description and the keywords of the main language, while name and inLanguage were already
+       translated. Both now come from the language fields of the catalog index (the translated
+       short text and search terms, as in the catalog itself; new djs_tool_language_fields()).
+       Without a translated short text the description stays as before; without translated
+       search terms there are no keywords. Pages in the main language are unchanged.
+
 #### Version 1.24.1:
 
     1. Fixed: the key figure tiles of the building calculators (djs-bk.js) split a number with a

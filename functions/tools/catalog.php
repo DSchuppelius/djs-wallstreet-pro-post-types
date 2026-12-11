@@ -110,6 +110,23 @@ function djs_tools_localized(array $tools): array {
     return $tools;
 }
 
+// Sprachfelder eines Tools dieser Seite in der aufgerufenen Sprache (title, menu_title, text, keywords,
+// url), wie sie beim Bau des Index entstehen. Leer in der Hauptsprache und ohne Fassung in dieser Sprache
+// (wie in djs_tools_localized gilt ein Eintrag erst mit Titel als uebersetzt).
+function djs_tool_language_fields(WP_Post $post): array {
+    $lang = djs_tools_language();
+    if ($lang === "") {
+        return [];
+    }
+    foreach (djs_tools_site_index() as $tool) {
+        if ((int) ($tool["id"] ?? 0) === $post->ID) {
+            $tr = $tool["i18n"][$lang] ?? null;
+            return is_array($tr) && ($tr["title"] ?? "") !== "" ? $tr : [];
+        }
+    }
+    return [];
+}
+
 // Bereich eines Tools als Kette von der obersten Ebene bis zum zugewiesenen Begriff.
 function djs_tools_area_path(int $post_id): array {
     $terms = get_the_terms($post_id, TOOL_TAXONOMY);
