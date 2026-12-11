@@ -7,6 +7,7 @@
  * License      : GNU General Public License v3 or later
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  */
+defined('ABSPATH') or die('Hm, Are you ok?');
 
 // Katalog der Tools - auf Wunsch ueber alle Seiten des Netzwerks.
 //
@@ -20,7 +21,8 @@ const DJS_TOOLS_INDEX_PREFIX = "djs_tools_index_";
 const DJS_TOOLS_NETWORK_CACHE = "djs_tools_catalog_network";
 const DJS_TOOLS_NO_AREA = "sonstige";
 // Aendert sich der Aufbau der Eintraege, wird der Index jeder Seite beim naechsten Zugriff neu gebaut.
-const DJS_TOOLS_INDEX_VERSION = 9;
+// 10: passwortgeschuetzte Tools ohne Kurztext und Suchbegriffe (auch in den Sprachfeldern).
+const DJS_TOOLS_INDEX_VERSION = 10;
 // Reihenfolge der Bereiche in Uebersicht und Menue: [slug => Zahl], je Seite einstellbar.
 const DJS_TOOLS_AREA_ORDER_OPTION = "djs_tool_area_order";
 
@@ -234,6 +236,33 @@ function djs_tool_summary(WP_Post $post, int $max = 160): string {
     return $cache[$key] = $summary;
 }
 
+// Passwortgeschuetzte Tools: Ihr Text gehoert nur Besuchern, die das Passwort kennen. Was ohne
+// Passwort ausgeliefert wird - Katalog-Index (im Netzwerk auf allen Seiten), strukturierte Daten,
+// REST-Routen des Themes -, traegt weder Kurztext noch Suchbegriffe; Titel und Adresse bleiben.
+function djs_tool_is_protected(WP_Post $post): bool {
+    return (string) $post->post_password !== "";
+}
+
+// Kurztext ($max Zeichen) und Suchbegriffe eines Tools, wie sie ohne Passwort gezeigt werden duerfen.
+function djs_tool_public_fields(WP_Post $post, int $max = 160): array {
+    if (djs_tool_is_protected($post)) {
+        return ["text" => "", "keywords" => ""];
+    }
+    return [
+        "text" => djs_tool_summary($post, $max),
+        "keywords" => (string) get_post_meta($post->ID, "_djs_tool_keywords", true),
+    ];
+}
+
+// Sprachfelder ([sprache => [title, menu_title, text, keywords, url]]) eines passwortgeschuetzten
+// Tools ohne Kurztext und Suchbegriffe - die uebersetzten verraten den Inhalt genauso.
+function djs_tool_public_i18n(WP_Post $post, array $i18n): array {
+    if (!djs_tool_is_protected($post)) {
+        return $i18n;
+    }
+    return array_map(static fn(array $fields): array => array_merge($fields, array_intersect_key(["text" => "", "keywords" => ""], $fields)), $i18n);
+}
+
 // Tools ohne Kurztext: Auch der Textauszug, den WordPress, das Theme (Meta-Beschreibung) und die
 // Open-Graph-Plugins abfragen, kommt aus dem Fliesstext statt aus dem Formular. Vor wp_trim_excerpt
 // (Prioritaet 10), das nur einen leeren Auszug selbst fuellt.
@@ -242,7 +271,10 @@ add_filter("get_the_excerpt", function ($excerpt, $post = null) {
     if (!$post instanceof WP_Post || $post->post_type !== TOOL_POST_TYPE || trim((string) $excerpt) !== "" || post_password_required($post)) {
         return $excerpt;
     }
-    return djs_tool_summary($post, 155);
+    // Ein Textauszug ist HTML (the_excerpt gibt ihn ungefiltert aus) - der Kurztext ist reiner Text
+    // mit aufgeloesten HTML-Kuerzeln und wird deshalb wieder maskiert: Aus "&lt;img onerror&gt;" im
+    // Inhalt darf hier kein echtes <img onerror> werden.
+    return esc_html(djs_tool_summary($post, 155));
 }, 9, 2);
 
 // Beitragsbild fuer die Karten: Adresse, Masse und die kleineren Varianten (srcset). Die Masse
@@ -311,10 +343,11 @@ function djs_tools_build_site_index(): array {
     $site = wp_specialchars_decode(get_bloginfo("name"), ENT_QUOTES);
     $tools = [];
     foreach ($posts as $post) {
-        $text = djs_tool_summary($post, 160);
+        // Passwortgeschuetzt: ohne Kurztext und Suchbegriffe (djs_tool_public_fields)
+        $public = djs_tool_public_fields($post, 160);
         $path = djs_tools_area_path($post->ID);
         // "i18n" (nur wenn vorhanden): [sprache => ["title", "menu_title", "text", "keywords", "url"]]
-        $i18n = array_filter((array) apply_filters("djs_tools_index_i18n", [], $post), "is_array");
+        $i18n = djs_tool_public_i18n($post, array_filter((array) apply_filters("djs_tools_index_i18n", [], $post), "is_array"));
         $tools[] = djs_tools_image($post) + ($i18n ? ["i18n" => $i18n] : []) + [
             "id" => $post->ID,
             "blog_id" => $blog_id,
@@ -322,9 +355,9 @@ function djs_tools_build_site_index(): array {
             "title" => wp_strip_all_tags(get_the_title($post)),
             // kurze Beschriftung fuers Menue; leer = Titel
             "menu_title" => wp_strip_all_tags((string) get_post_meta($post->ID, "_djs_tool_menu_title", true)),
-            "text" => $text,
+            "text" => $public["text"],
             // Suchbegriffe: nur fuer die Suche, nirgends sichtbar
-            "keywords" => (string) get_post_meta($post->ID, "_djs_tool_keywords", true),
+            "keywords" => $public["keywords"],
             "url" => get_permalink($post),
             "kind" => djs_tool_kind($post->ID),
             "icon" => (string) get_post_meta($post->ID, "_djs_tool_icon", true),

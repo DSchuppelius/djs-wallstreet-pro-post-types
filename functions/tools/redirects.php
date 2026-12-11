@@ -7,6 +7,7 @@
  * License      : GNU General Public License v3 or later
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  */
+defined('ABSPATH') or die('Hm, Are you ok?');
 
 // Weiterleitungen fuer Adressen, die es seit dem Umzug zum Inhaltstyp "Tool" nicht
 // mehr gibt. Greift nur, wenn WordPress sonst einen 404 ausgeben wuerde.

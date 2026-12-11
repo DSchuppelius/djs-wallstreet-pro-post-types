@@ -1318,6 +1318,10 @@ msgid "Only for entries without a page of their own: the entry then links there 
 msgstr ""
 
 #: functions/meta-box/tool-meta.php
+msgid "Only editors can set or change the external address."
+msgstr ""
+
+#: functions/meta-box/tool-meta.php
 msgid "Preview of the card"
 msgstr ""
 

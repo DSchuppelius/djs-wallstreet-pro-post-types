@@ -7,6 +7,7 @@
  * License      : GNU General Public License v3 or later
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  */
+defined('ABSPATH') or die('Hm, Are you ok?');
 
 // Aufrufe der Tools zaehlen - Grundlage fuer "Beliebt" (djs_tools_popular).
 //
@@ -14,6 +15,13 @@
 // Kennung des Besuchers. Die Seite eines Tools meldet den Aufruf per JavaScript (sendBeacon) an
 // die REST-Route - das zaehlt auch hinter einem Seiten-Cache und laesst die meisten Bots aussen
 // vor. Ein Merker im sessionStorage des Browsers verhindert, dass Neuladen mehrfach zaehlt.
+//
+// Die Route ist offen (jeder Besucher meldet seinen Aufruf). Damit niemand ein Tool per Skript in
+// "Beliebt" schiebt oder bei jeder Anfrage die Datenbank schreiben laesst, zaehlt sie je Netz und
+// Tool hoechstens einmal je halbe Stunde (djs_tools_hits_throttled). Gemerkt wird dafuer nur ein
+// Hash aus Netz, Seite und Tool mit dem geheimen Schluessel der Installation (wp_hash) - nicht
+// umkehrbar, nach Ablauf der Sperre verworfen. Netz: die IPv4-Adresse, bei IPv6 das /64-Netz
+// (ein Anschluss hat meist ein ganzes /64 und koennte sonst mit jeder Adresse neu zaehlen).
 //
 // Ablage wie beim Katalog nach dem Push-Prinzip: Jede Seite schreibt ihre Tageswerte in eine
 // Netzwerk-Option, gelesen werden nur diese Optionen (kein switch_to_blog()). Mit einem
@@ -27,6 +35,7 @@ const DJS_TOOLS_HITS_GROUP = "djs_tool_hits";
 const DJS_TOOLS_HITS_CRON = "djs_tools_hits_flush";
 // Zeitfenster in Tagen: aeltere Tageswerte entfallen, damit nicht fuer immer die aeltesten Tools vorn liegen.
 const DJS_TOOLS_HITS_DAYS = 30;
+const DJS_TOOLS_HITS_THROTTLE_GROUP = "djs_tool_hits_throttle";
 
 function djs_tools_hits_enabled(): bool {
     return (bool) apply_filters("djs_tools_hits_enabled", (bool) djs_tool_setting("tool_count_hits", true));
@@ -86,6 +95,36 @@ function djs_tools_hits_record(int $post_id): void {
         }
     }
     djs_tools_hits_store([$day => [$post_id => 1]]);
+}
+
+// Netz einer IP-Adresse fuer die Drossel: IPv4 die Adresse selbst, IPv6 die ersten 64 Bit. Leer bei
+// ungueltiger Adresse (dann teilen sich alle solchen Aufrufe eine Sperre).
+function djs_tools_hits_network(string $ip): string {
+    $packed = @inet_pton(trim($ip));
+    if ($packed === false) {
+        return "";
+    }
+    return strlen($packed) === 16 ? bin2hex(substr($packed, 0, 8)) . "::/64" : inet_ntop($packed);
+}
+
+// true: Dieses Netz hat das Tool im Zeitfenster schon gezaehlt - nicht noch einmal. Sonst wird die
+// Sperre gesetzt und false geliefert. Zeitfenster in Sekunden: Filter djs_tools_hits_throttle
+// (Vorgabe 30 Minuten, 0 = keine Drossel).
+function djs_tools_hits_throttled(int $post_id, string $ip): bool {
+    $window = (int) apply_filters("djs_tools_hits_throttle", 30 * MINUTE_IN_SECONDS, $post_id);
+    if ($window <= 0) {
+        return false;
+    }
+    $key = "djs_tool_hit_" . substr(wp_hash(djs_tools_hits_network($ip) . "|" . get_current_blog_id() . "|" . $post_id, "nonce"), 0, 24);
+    if (djs_tools_hits_buffered()) {
+        // Objekt-Cache: wp_cache_add setzt nur, wenn der Schluessel fehlt - in einem Schritt.
+        return !wp_cache_add($key, 1, DJS_TOOLS_HITS_THROTTLE_GROUP, $window);
+    }
+    if (get_transient($key) !== false) {
+        return true;
+    }
+    set_transient($key, 1, $window);
+    return false;
 }
 
 // Was seit dem letzten Lauf im Objekt-Cache aufgelaufen ist: [Ymd => [Post-ID => Aufrufe]].
@@ -164,7 +203,10 @@ add_action("rest_api_init", function (): void {
             $bot = $agent === "" || preg_match("/bot|crawl|spider|slurp|headless|preview|monitor|curl|wget|python|scrapy/i", $agent);
             // Eintraege mit externer Adresse haben keine eigene Seite, die jemand aufrufen koennte.
             $external = (string) get_post_meta($post->ID, "_djs_tool_external_url", true) !== "";
-            if (djs_tools_hits_enabled() && !$bot && !$external) {
+            // Hinter einem Proxy, der REMOTE_ADDR nicht auf die Adresse des Besuchers setzt, liefert der
+            // Filter sie - sonst teilen sich alle Besucher eine Sperre (wie djs_stats_client_ip).
+            $ip = (string) apply_filters("djs_tools_hits_client_ip", (string) wp_unslash($_SERVER["REMOTE_ADDR"] ?? ""));
+            if (djs_tools_hits_enabled() && !$bot && !$external && !djs_tools_hits_throttled((int) $post->ID, $ip)) {
                 djs_tools_hits_record((int) $post->ID);
             }
             $response = new WP_REST_Response(null, 204);
