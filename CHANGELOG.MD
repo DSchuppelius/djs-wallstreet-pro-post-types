@@ -1,5 +1,13 @@
 ### Versionhistory
 
+#### Version 1.24.4:
+
+    1. Tool hits: the limit of one counted hit per tool and address in 30 minutes only applies to
+       addresses of visitors. A private or reserved address (10/8, 172.16/12, 192.168/16, fc00::/7,
+       loopback, link-local) belongs to a proxy or cache in front of the site as long as the filter
+       djs_tools_hits_client_ip does not return the forwarded address - all visitors would then
+       share one address and every tool would count only once per 30 minutes
+
 #### Version 1.24.3:
 
     Security fixes (review of 2026-12-11). On a multisite only super admins may add script or

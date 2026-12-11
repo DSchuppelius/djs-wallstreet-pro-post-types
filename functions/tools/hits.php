@@ -98,7 +98,7 @@ function djs_tools_hits_record(int $post_id): void {
 }
 
 // Netz einer IP-Adresse fuer die Drossel: IPv4 die Adresse selbst, IPv6 die ersten 64 Bit. Leer bei
-// ungueltiger Adresse (dann teilen sich alle solchen Aufrufe eine Sperre).
+// ungueltiger Adresse.
 function djs_tools_hits_network(string $ip): string {
     $packed = @inet_pton(trim($ip));
     if ($packed === false) {
@@ -107,12 +107,21 @@ function djs_tools_hits_network(string $ip): string {
     return strlen($packed) === 16 ? bin2hex(substr($packed, 0, 8)) . "::/64" : inet_ntop($packed);
 }
 
+// Steht die Adresse fuer einen einzelnen Besucher? Private und reservierte Adressen (10/8, 172.16/12,
+// 192.168/16, fc00::/7, 127/8, ::1, 169.254/16, fe80::/10) und ungueltige nicht: Die hat ein Proxy oder
+// Cache vor der Seite, solange der Filter djs_tools_hits_client_ip nicht die weitergereichte Adresse
+// liefert - dann teilen sich alle Besucher eine Adresse, und die Drossel wuerde jedes Tool nur einmal
+// je Zeitfenster zaehlen.
+function djs_tools_hits_is_client_address(string $ip): bool {
+    return filter_var(trim($ip), FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+}
+
 // true: Dieses Netz hat das Tool im Zeitfenster schon gezaehlt - nicht noch einmal. Sonst wird die
 // Sperre gesetzt und false geliefert. Zeitfenster in Sekunden: Filter djs_tools_hits_throttle
-// (Vorgabe 30 Minuten, 0 = keine Drossel).
+// (Vorgabe 30 Minuten, 0 = keine Drossel). Nur fuer Besucheradressen (djs_tools_hits_is_client_address).
 function djs_tools_hits_throttled(int $post_id, string $ip): bool {
     $window = (int) apply_filters("djs_tools_hits_throttle", 30 * MINUTE_IN_SECONDS, $post_id);
-    if ($window <= 0) {
+    if ($window <= 0 || !djs_tools_hits_is_client_address($ip)) {
         return false;
     }
     $key = "djs_tool_hit_" . substr(wp_hash(djs_tools_hits_network($ip) . "|" . get_current_blog_id() . "|" . $post_id, "nonce"), 0, 24);
