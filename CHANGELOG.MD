@@ -1,5 +1,25 @@
 ### Versionhistory
 
+#### Version 1.25.0:
+
+    1. New: web app. Visitors can install the website like an app - it opens without the browser
+       bar, straight into the toolbox - and save pages for use without a network: the start page
+       of the toolbox, their remembered tools and every page they open afterwards. Saved tools
+       work offline completely, the calculators run in the browser. Pages come from the network
+       first; only when it is missing, slow (4 s) or broken the saved copy steps in, and a page
+       not saved yet shows an offline page listing what is saved
+    2. Nothing is stored on a device before a visitor installs the app or switches on "Save
+       offline". Switching off deletes everything and unregisters the service worker
+    3. Toolbox > Settings > Web app: switch off (also clears the devices on their next visit),
+       name and short name. The symbol is the site icon; without one the plugin brings its own
+    4. Three addresses at the start address of the site, no rewrite rules: ?djs_app=manifest
+       (in the language of the address), ?djs_app=sw (always at the root), ?djs_app=offline.
+       Pages that must not be saved say so with the header X-DJS-App-Cache: no (logged in,
+       preview, search, cart ...) - this also works behind a page cache
+    5. For themes: window.djsApp (install, enable, disable, pin, status), event djs-app:change,
+       classes djs-app-offline and djs-app-standalone on <html>; filters djs_app_*.
+       DJS-Wallstreet-Pro 3.41.0 builds the buttons. Guide: docs/APP.md
+    6. Tests: tests/djs-app-sw.test.js (node --test), tests/tool-app.test.php
 #### Version 1.24.4:
 
     1. Tool hits: the limit of one counted hit per tool and address in 30 minutes only applies to

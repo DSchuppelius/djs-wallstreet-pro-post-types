@@ -1986,3 +1986,55 @@ msgid "%d change"
 msgid_plural "%d changes"
 msgstr[0] ""
 msgstr[1] ""
+
+#: functions/tools/settings.php
+msgid "Web app"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Do not offer the website as an app"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "By default visitors can install the website like an app: it opens without the browser bar, straight into the toolbox. They can also save pages for use without a network - the start page of the toolbox, their remembered tools and every page they open afterwards. Nothing is stored on a device before a visitor installs the app or switches on \"Save offline\". The symbol of the app is the site icon (Customizer > Site Identity); without one the plugin brings its own. Switching off here also deletes the saved pages on the devices the next time they open the website (at the latest an hour later)."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Name of the app"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Shown when installing and in the list of apps. Empty: the title of the toolbox and the name of the website."
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "Name below the symbol"
+msgstr ""
+
+#: functions/tools/settings.php
+msgid "At most about 12 characters, longer names are shortened. Empty: the title of the toolbox."
+msgstr ""
+
+#: functions/tools/app.php
+msgid "You are offline"
+msgstr ""
+
+#: functions/tools/app.php
+msgid "This page has not been saved on this device yet. It will be available again as soon as there is a network."
+msgstr ""
+
+#: functions/tools/app.php
+msgid "No pages saved on this device yet."
+msgstr ""
+
+#: functions/tools/app.php
+msgid "Remembered"
+msgstr ""
+
+#: functions/tools/app.php
+msgid "Try again"
+msgstr ""
+
+#: functions/tools/app.php
+msgid "Saved on this device"
+msgstr ""

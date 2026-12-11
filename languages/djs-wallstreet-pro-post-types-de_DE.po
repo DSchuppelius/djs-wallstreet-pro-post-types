@@ -2007,3 +2007,55 @@ msgid "%d change"
 msgid_plural "%d changes"
 msgstr[0] "%d Änderung"
 msgstr[1] "%d Änderungen"
+
+#: functions/tools/settings.php
+msgid "Web app"
+msgstr "Web-App"
+
+#: functions/tools/settings.php
+msgid "Do not offer the website as an app"
+msgstr "Die Website nicht als App anbieten"
+
+#: functions/tools/settings.php
+msgid "By default visitors can install the website like an app: it opens without the browser bar, straight into the toolbox. They can also save pages for use without a network - the start page of the toolbox, their remembered tools and every page they open afterwards. Nothing is stored on a device before a visitor installs the app or switches on \"Save offline\". The symbol of the app is the site icon (Customizer > Site Identity); without one the plugin brings its own. Switching off here also deletes the saved pages on the devices the next time they open the website (at the latest an hour later)."
+msgstr "Besucher können die Website wie eine App installieren: Sie startet ohne Browserleiste direkt in der Toolbox. Außerdem können sie Seiten für unterwegs ohne Netz speichern – die Startseite der Toolbox, ihre gemerkten Tools und jede Seite, die sie danach öffnen. Bevor jemand die App installiert oder „Offline speichern“ einschaltet, legt die Website nichts auf einem Gerät ab. Symbol der App ist das Website-Icon (Customizer > Website-Informationen); ohne eines bringt das Plugin ein eigenes mit. Hier abschalten löscht die gespeicherten Seiten auch auf den Geräten, sobald diese die Website wieder aufrufen (spätestens eine Stunde danach)."
+
+#: functions/tools/settings.php
+msgid "Name of the app"
+msgstr "Name der App"
+
+#: functions/tools/settings.php
+msgid "Shown when installing and in the list of apps. Empty: the title of the toolbox and the name of the website."
+msgstr "Erscheint beim Installieren und in der Liste der Apps. Leer: Titel der Toolbox und Name der Website."
+
+#: functions/tools/settings.php
+msgid "Name below the symbol"
+msgstr "Name unter dem Symbol"
+
+#: functions/tools/settings.php
+msgid "At most about 12 characters, longer names are shortened. Empty: the title of the toolbox."
+msgstr "Höchstens etwa 12 Zeichen, längere Namen werden gekürzt. Leer: der Titel der Toolbox."
+
+#: functions/tools/app.php
+msgid "You are offline"
+msgstr "Sie sind offline"
+
+#: functions/tools/app.php
+msgid "This page has not been saved on this device yet. It will be available again as soon as there is a network."
+msgstr "Diese Seite ist auf diesem Gerät noch nicht gespeichert. Sie ist wieder erreichbar, sobald es Netz gibt."
+
+#: functions/tools/app.php
+msgid "No pages saved on this device yet."
+msgstr "Auf diesem Gerät sind noch keine Seiten gespeichert."
+
+#: functions/tools/app.php
+msgid "Remembered"
+msgstr "Gemerkt"
+
+#: functions/tools/app.php
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+#: functions/tools/app.php
+msgid "Saved on this device"
+msgstr "Auf diesem Gerät gespeichert"
