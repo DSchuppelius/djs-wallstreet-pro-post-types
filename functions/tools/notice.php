@@ -60,8 +60,9 @@ function djs_tool_notice_is_strict(int $post_id): bool {
  * Der Hinweis zu einem Tool in Teilen - fuer Themes, die ihn selbst setzen (eigene Kachel zwischen
  * Tool und naechstem Abschnitt). Leer, wenn er abgeschaltet ist.
  *
- * @return array{strict: bool, label: string, text: string, url: string, link: string}|array{}
- *         text ist fertiges HTML (wp_kses_post, Zeilenumbrueche als <br>), der Rest reiner Text.
+ * @return array{strict: bool, label: string, text: string, url: string, link: string, style: string}|array{}
+ *         text ist fertiges HTML (wp_kses_post, Zeilenumbrueche als <br>), der Rest reiner Text;
+ *         style nennt die Form im Theme (tile, icon, both).
  */
 function djs_tool_notice(int $post_id): array {
     if (djs_tool_setting("tool_notice_off", false)) {
