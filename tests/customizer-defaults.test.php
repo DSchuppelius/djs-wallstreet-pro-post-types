@@ -13,7 +13,9 @@
  * jede Einstellung eine eigene Vorgabe mit; vier widersprachen dem Setup (Knopftext des Callouts,
  * Partnertext, Link "Alle Projekte", Symbol des zweiten Merkmals).
  *   - Jede Option in wallstreet_pro_options kommt ueber option_setting() und hat genau den Wert des
- *     Setups als Vorgabe: des Plugins, fuer call_out_* des Themes. Ohne Theme-Setup: keine.
+ *     Setups als Vorgabe: des Plugins, fuer call_out_* des Themes.
+ *   - Den Call-out (Schluessel des Themes) bietet das Plugin nur fuer Themes vor 3.48.3 an: nicht,
+ *     wenn das Theme ihn selbst anbietet (Theme-Support djs-wallstreet-pro-callout), nicht ohne Theme.
  *   - Schalter haben true/false als Vorgabe, Auswahlen eine ihrer Optionen.
  *   - Nur die Hilfen des Customizers haben keinen Setup-Schluessel.
  * Rueckgabewert 1, wenn eine Pruefung fehlschlaegt.
@@ -46,6 +48,8 @@ function esc_url($url) { return $url; }
 function _doing_it_wrong($function, $message, $version) {}
 // Plugin_Customizer vergleicht das aktive Theme mit DJS-Wallstreet-Pro
 function wp_get_theme($stylesheet = null) { return (object) ["Name" => $stylesheet === null ? "DJS-Wallstreet-Pro" : $stylesheet]; }
+$theme_supports = [];
+function current_theme_supports(string $feature): bool { return in_array($feature, $GLOBALS["theme_supports"], true); }
 
 // Setup-Basis aus dem Core-Plugin, verkleinert: Vorgaben samt Uebersetzung ueber __isset/__get
 abstract class DJS_Setup {
@@ -204,10 +208,18 @@ foreach (["first", "second", "third"] as $n) {
     check("theme_{$n}_feature_icon: ohne v4-Endung -o", !preg_match('/-o$/', $icon), $icon);
 }
 
-// Ohne Theme-Setup (anderes Theme aktiv): das Callout ohne Vorgabe, der Rest wie gehabt
+// Call-out: oben ein Theme vor 3.48.3. Bietet das Theme ihn selbst an, oder fehlt es (anderes Theme
+// aktiv), meldet das Plugin ihn nicht an; der Rest bleibt
+$callout = static fn(Customizer_Recorder $r): array => array_values(array_filter(array_keys($r->settings), static fn(string $id): bool => str_contains($id, "[call_out_")));
+check("altes Theme: Call-out vom Plugin", count($callout($wp_customize)) === 6);
+$theme_supports = ["djs-wallstreet-pro-callout"];
+$neu = anmelden();
+check("Theme bietet den Call-out an: Plugin nicht", $callout($neu) === [], implode(", ", $callout($neu)));
+check("Theme bietet den Call-out an: Rest bleibt", count($neu->settings) === count($wp_customize->settings) - 6);
+$theme_supports = [];
 DJS_Wallstreet_Pro_Theme_Setup::$aktiv = false;
 $ohne = anmelden();
-check("ohne Theme: Callout ohne Vorgabe", !array_key_exists("default", $ohne->settings["wallstreet_pro_options[call_out_button_text]"] ?? ["default" => 1]));
+check("ohne Theme: kein Call-out", $callout($ohne) === [], implode(", ", $callout($ohne)));
 check("ohne Theme: Plugin-Vorgaben bleiben", ($ohne->settings["wallstreet_pro_options[home_team_title]"]["default"] ?? null) === $setup->home_team_title);
 DJS_Wallstreet_Pro_Theme_Setup::$aktiv = true;
 
