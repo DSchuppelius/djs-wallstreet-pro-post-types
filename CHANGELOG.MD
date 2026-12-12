@@ -1,5 +1,24 @@
 ### Versionhistory
 
+#### Version 1.27.0:
+
+    1. Catalog of the network: the finished catalog (duplicates removed, areas fitted in,
+       translated, sorted) is stored per site and language and reused until a tool or an area
+       changes anywhere in the network. Before, every page built it again from the raw index of
+       all sites - measured on a network with 2700 tools: about 90 ms of every page that does not
+       come from the page cache. Filter djs_tools_cache_catalog (false) switches it off
+    2. Sorting the catalog builds the values to compare once per tool instead of with every
+       comparison (same order as before, 30 to 48 ms less with 2600 tools)
+    3. djs_tools_menu_tree() builds the menu once per request - the theme asks several times
+    4. Page cache: changes to the catalog are collected. The first one schedules a single cron
+       event that empties the cache once, ten minutes later (filter djs_tools_purge_delay, seconds;
+       0 = at once as before). Before, every saved tool emptied the page cache of the whole
+       network - while tools were built one after the other hardly any page ever came from the
+       cache. The catalog itself is current at once; cached pages show a new tool up to ten
+       minutes later. The action djs_tools_catalog_changed now runs when the cache is emptied
+    5. Tests: tests/catalog-cache.test.php (order of the faster sort, stored catalog per language,
+       state of the network, layout of the entries, nothing before init, collected emptying)
+
 #### Version 1.26.2:
 
     1. Call-out area: from 3.48.3 on the theme offers its settings itself (Template settings >

@@ -21,6 +21,12 @@ require_once __DIR__ . "/class-tool-icons.php";
 
 const DJS_TOOLS_INDEX_PREFIX = "djs_tools_index_";
 const DJS_TOOLS_NETWORK_CACHE = "djs_tools_catalog_network";
+// Der fertige Katalog einer Seite (bereinigt, einsortiert, sortiert) je Sprache - ein Transient
+// der Seite. Er gilt, solange der Stand des Netzwerks derselbe ist (DJS_TOOLS_GENERATION_OPTION).
+const DJS_TOOLS_READY_PREFIX = "djs_tools_ready_";
+const DJS_TOOLS_GENERATION_OPTION = "djs_tools_catalog_generation";
+// Einmaliger Termin, der den Seiten-Cache nach Aenderungen am Katalog leert.
+const DJS_TOOLS_PURGE_HOOK = "djs_tools_purge_page_cache_event";
 const DJS_TOOLS_NO_AREA = "sonstige";
 // Aendert sich der Aufbau der Eintraege, wird der Index jeder Seite beim naechsten Zugriff neu gebaut.
 // 10: passwortgeschuetzte Tools ohne Kurztext und Suchbegriffe (auch in den Sprachfeldern).
@@ -428,7 +434,25 @@ function djs_tools_rebuild_site_index(): array {
 // wuerde ein neues oder geaendertes Tool dort erst nach Ablauf seiner Lebensdauer zeigen, deshalb
 // wird er geleert. WP-Optimize leert dabei den Cache aller Seiten des Netzwerks; andere Caches
 // haengen sich an die Aktion djs_tools_catalog_changed.
+//
+// Geleert wird gesammelt: Die erste Aenderung merkt einen Termin vor, der einige Minuten spaeter
+// einmal fuer alle Aenderungen bis dahin leert (Filter djs_tools_purge_delay, Sekunden; 0 = sofort).
+// Wer viele Tools nacheinander speichert, leerte sonst mit jedem einzelnen den Cache des ganzen
+// Netzwerks, und kaum eine Seite kaeme je aus dem Cache. Der Katalog selbst ist sofort aktuell,
+// nur gespeicherte Seiten zeigen ein neues Tool entsprechend spaeter.
 function djs_tools_catalog_changed(): void {
+    $delay = max(0, (int) apply_filters("djs_tools_purge_delay", 10 * MINUTE_IN_SECONDS));
+    if ($delay === 0) {
+        djs_tools_purge_page_cache();
+        return;
+    }
+    if (!wp_next_scheduled(DJS_TOOLS_PURGE_HOOK)) {
+        wp_schedule_single_event(time() + $delay, DJS_TOOLS_PURGE_HOOK);
+    }
+}
+add_action(DJS_TOOLS_PURGE_HOOK, "djs_tools_purge_page_cache");
+
+function djs_tools_purge_page_cache(): void {
     if (apply_filters("djs_tools_purge_page_cache", true) && function_exists("WP_Optimize") && method_exists(WP_Optimize(), "get_page_cache")) {
         $cache = WP_Optimize()->get_page_cache();
         if (is_object($cache) && method_exists($cache, "is_enabled") && $cache->is_enabled()) {
@@ -505,10 +529,36 @@ function djs_tools_scope(): string {
 }
 
 function djs_tools_sort(array $tools): array {
-    usort($tools, static function (array $a, array $b): int {
-        return [$a["order"], mb_strtolower($a["title"])] <=> [$b["order"], mb_strtolower($b["title"])];
-    });
-    return $tools;
+    // Die Vergleichswerte einmal je Tool bilden, nicht bei jedem Vergleich: Bei einigen tausend
+    // Tools sind das zehntausende Vergleiche. Sortiert wird die Liste der Plaetze (usort ist stabil).
+    $tools = array_values($tools);
+    $keys = [];
+    foreach ($tools as $tool) {
+        $keys[] = [$tool["order"], mb_strtolower($tool["title"])];
+    }
+    $places = array_keys($tools);
+    usort($places, static fn(int $a, int $b): int => $keys[$a] <=> $keys[$b]);
+    $sorted = [];
+    foreach ($places as $place) {
+        $sorted[] = $tools[$place];
+    }
+    return $sorted;
+}
+
+// Stand des Netzwerk-Katalogs: aendert sich mit jedem Leeren des Zwischenspeichers - gleich wer ihn
+// leert (auch DJS-Wallstreet-Pro Multilingual) und auch, wenn er gerade nicht vorhanden war.
+function djs_tools_generation(): string {
+    return (string) get_site_option(DJS_TOOLS_GENERATION_OPTION, "0");
+}
+
+function djs_tools_network_changed(): void {
+    update_site_option(DJS_TOOLS_GENERATION_OPTION, uniqid("", true));
+}
+add_action("delete_site_transient_" . DJS_TOOLS_NETWORK_CACHE, "djs_tools_network_changed");
+
+function djs_tools_ready_key(string $lang): string {
+    $lang = (string) preg_replace("/[^A-Za-z0-9_-]/", "", $lang);
+    return DJS_TOOLS_READY_PREFIX . ($lang !== "" ? substr($lang, 0, 40) : "main");
 }
 
 // Die Eintraege aller Seiten des Netzwerks, wie sie in deren Index stehen.
@@ -530,19 +580,49 @@ function djs_tools_network_index(): array {
 
 // Alle Tools, die diese Seite zeigen soll: nur die eigenen ("own") oder die des
 // ganzen Netzwerks ("network"). Ohne Angabe gilt die Einstellung der Seite.
+//
+// Der Katalog des Netzwerks wird fertig gespeichert (je Seite und Sprache): Den Rohindex aller
+// Seiten bei jedem Seitenaufbau zu bereinigen, einzusortieren und zu sortieren kostet bei einigen
+// tausend Tools mehr als alles andere, was dieses Plugin an einer Seite tut. Der gespeicherte
+// Katalog gilt fuer genau einen Stand des Netzwerks und einen Aufbau der Eintraege; aendert sich
+// irgendwo ein Tool oder ein Bereich, entsteht er beim naechsten Aufruf neu.
 function djs_tools_catalog(string $scope = ""): array {
     static $cache = [];
     $scope = $scope !== "" ? $scope : djs_tools_scope();
-    if (isset($cache[$scope])) {
-        return $cache[$scope];
+    $lang = djs_tools_language();
+    $slot = $scope . "|" . $lang;
+    if (isset($cache[$slot])) {
+        return $cache[$slot];
     }
 
-    $own = djs_tools_site_index();
     if ($scope !== "network" || !is_multisite()) {
-        return $cache[$scope] = djs_tools_sort(djs_tools_localized($own));
+        return $cache[$slot] = djs_tools_sort(djs_tools_localized(djs_tools_site_index()));
     }
 
-    return $cache[$scope] = djs_tools_sort(djs_tools_localized(djs_tools_localize_areas(djs_tools_unique(djs_tools_network_index()))));
+    return $cache[$slot] = djs_tools_network_catalog($lang);
+}
+
+// Der Katalog des Netzwerks fuer diese Seite in einer Sprache: gespeichert, sonst neu gebaut.
+function djs_tools_network_catalog(string $lang): array {
+    // Vor init sind die Bereiche noch nicht registriert - dann nichts lesen und nichts speichern.
+    $stored = did_action("init") && apply_filters("djs_tools_cache_catalog", true);
+    $key = djs_tools_ready_key($lang);
+    if ($stored) {
+        $ready = get_transient($key);
+        if (is_array($ready) && ($ready["v"] ?? null) === DJS_TOOLS_INDEX_VERSION && ($ready["generation"] ?? null) === djs_tools_generation() && is_array($ready["tools"] ?? null)) {
+            return $ready["tools"];
+        }
+    }
+
+    // Baut den eigenen Index neu, wenn sein Aufbau veraltet ist - das aendert den Stand.
+    djs_tools_site_index();
+    // Den Stand vor dem Lesen merken: Aendert sich waehrenddessen etwas, gilt das Gespeicherte nicht.
+    $generation = djs_tools_generation();
+    $tools = djs_tools_sort(djs_tools_localized(djs_tools_localize_areas(djs_tools_unique(djs_tools_network_index()))));
+    if ($stored) {
+        set_transient($key, ["v" => DJS_TOOLS_INDEX_VERSION, "generation" => $generation, "tools" => $tools], DAY_IN_SECONDS);
+    }
+    return $tools;
 }
 
 // Tools anderer Seiten in die Gliederung dieser Seite einsortieren.
@@ -690,7 +770,13 @@ function djs_tools_menu(string $kind, int $limit = 0): array {
 // ["slug", "name", "tools", "total"]. Die Grenze gilt je Gruppe (und fuer die Tools ohne
 // Unterbereich). Unterbereiche ohne angehaktes Tool entfallen.
 function djs_tools_menu_tree(string $kind, int $limit = 0): array {
+    // Das Theme fragt je Seitenaufbau mehrmals (Menue, Zaehlung, Nachladen) - einmal bauen reicht.
+    static $built = [];
     $limit = $limit > 0 ? $limit : max(1, (int) djs_tool_setting("tool_menu_per_area", 6));
+    $slot = $kind . "|" . $limit . "|" . djs_tools_scope() . "|" . djs_tools_language();
+    if (isset($built[$slot])) {
+        return $built[$slot];
+    }
     $areas = djs_tools_by_area(djs_tools_of_kind(djs_tools_catalog(), $kind));
     foreach ($areas as $slug => $area) {
         $direct = [];
@@ -718,7 +804,7 @@ function djs_tools_menu_tree(string $kind, int $limit = 0): array {
         $areas[$slug]["tools"] = $direct;
         $areas[$slug]["groups"] = array_values(array_filter($groups, static fn(array $group): bool => (bool) $group["tools"]));
     }
-    return $areas;
+    return $built[$slot] = $areas;
 }
 
 // Weitere Tools aus demselben Bereich; gleicher Unterbereich zuerst.

@@ -6,7 +6,7 @@
 ## Developing
 
 -   **Contributors:** DSchuppelius
--   **Version:** 1.26.2
+-   **Version:** 1.27.0
 -   **Requires at least:** 5.3
 -   **Tested up to:** 6.0
 -   **Requires PHP:** 5.6
@@ -48,8 +48,25 @@ stores the resolved name, and the editor warns while typing (`assets/js/admin/to
     `djs_tools_by_area()` returns it as `icon`; without one the first tool of the area with an icon
     provides it. In the network the main site wins, otherwise the first site that has one.
 
+### Catalog of the network and page cache
+
+A site that shows the tools of the whole network (`tool_catalog_scope` = network) keeps its finished
+catalog - duplicates removed, areas fitted in, translated, sorted - in a transient per language
+(`djs_tools_ready_<lang>`). It is valid for one state of the network
+(`djs_tools_catalog_generation`, changes whenever the cache `djs_tools_catalog_network` is deleted,
+by whomever) and one layout of the entries (`DJS_TOOLS_INDEX_VERSION`). Filter
+`djs_tools_cache_catalog` (false) switches it off.
+
+A changed catalog empties the page cache (WP-Optimize: of all sites of the network; other caches
+hook into the action `djs_tools_catalog_changed`). This is collected: the first change schedules a
+single cron event (`djs_tools_purge_page_cache_event`) that empties once, ten minutes later, for
+everything changed until then. Filter `djs_tools_purge_delay` sets the seconds, 0 empties at once;
+filter `djs_tools_purge_page_cache` (false) leaves WP-Optimize alone. The catalog itself is current
+at once - only cached pages show a new tool that much later. It needs a working WP-Cron.
+
 Tests: `node --test "tests/*.test.js"` and `php tests/<name>.test.php` for tool-numbers, tool-app,
-tool-icons, security, customizer-defaults and includes (no `include`/`require` with a relative path).
+tool-icons, catalog-cache, security, customizer-defaults and includes (no `include`/`require` with a
+relative path).
 
 ## Customizer
 
