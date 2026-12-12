@@ -13,7 +13,8 @@
  *   - Sortieren: dieselbe Reihenfolge wie der Vergleich je Paar, auch bei Gleichstand
  *   - Fertiger Katalog: gespeichert je Sprache, gilt fuer einen Stand des Netzwerks und einen
  *     Aufbau der Eintraege, nichts vor init, abschaltbar
- *   - Seiten-Cache: viele Aenderungen leeren einmal, 0 Sekunden leert sofort
+ *   - Seiten-Cache: viele Aenderungen leeren einmal - beim ersten Aufruf nach der Wartezeit, ohne Cron;
+ *     0 Sekunden leert sofort
  */
 
 PHP_SAPI === "cli" or die("Nur auf der Kommandozeile.");
@@ -35,7 +36,6 @@ $site_options = [];
 $site_transients = [];
 $transients = [];
 $reads = [];            // gelesene Netzwerk-Transients
-$scheduled = [];        // [Hook => Zeitpunkt]
 $purged = 0;
 
 function add_action(string $hook, $callback = null, ...$rest): void {
@@ -118,13 +118,9 @@ function set_transient(string $key, $value, int $expiration = 0): bool {
 function get_sites(array $args = []): array {
     return [1, 2];
 }
-function wp_next_scheduled(string $hook) {
-    global $scheduled;
-    return $scheduled[$hook] ?? false;
-}
-function wp_schedule_single_event(int $time, string $hook): bool {
-    global $scheduled;
-    $scheduled[$hook] = $time;
+function delete_site_option(string $key): bool {
+    global $site_options;
+    unset($site_options[$key]);
     return true;
 }
 // WP-Optimize mit eingeschaltetem Seiten-Cache
@@ -262,35 +258,42 @@ check("djs_tools_catalog: nur die eigene Seite", array_column(djs_tools_catalog(
 
 /* ---------- Seiten-Cache gesammelt leeren ---------- */
 
+$due = static fn(): int => (int) ($GLOBALS["site_options"][DJS_TOOLS_PURGE_DUE_OPTION] ?? 0);
 $fired = [];
 $purged = 0;
-$scheduled = [];
 $start = time();
 djs_tools_catalog_changed();
+$first = $due();
 djs_tools_catalog_changed();
 djs_tools_catalog_changed();
 check("Leeren: nach drei Aenderungen noch nichts geleert", [$purged, in_array("djs_tools_catalog_changed", $fired, true)], [0, false]);
-check("Leeren: ein Termin", array_keys($scheduled), [DJS_TOOLS_PURGE_HOOK]);
-check("Leeren: in zehn Minuten", $scheduled[DJS_TOOLS_PURGE_HOOK] - $start >= 600 && $scheduled[DJS_TOOLS_PURGE_HOOK] - $start <= 602, true);
-// Der Termin laeuft
-$scheduled = [];
-do_action(DJS_TOOLS_PURGE_HOOK);
-check("Leeren: der Termin leert einmal und meldet es", [$purged, count(array_keys($fired, "djs_tools_catalog_changed", true))], [1, 1]);
-// Danach merkt die naechste Aenderung wieder einen vor
+check("Leeren: vorgemerkt in zehn Minuten", $first - $start >= 600 && $first - $start <= 602, true);
+check("Leeren: weitere Aenderungen verschieben nichts", $due(), $first);
+check("Leeren: haengt am Ende jedes Aufrufs", in_array("djs_tools_purge_when_due", $actions["shutdown"] ?? [], true), true);
+
+// Aufrufe vor dem Zeitpunkt leeren nicht
+do_action("shutdown");
+check("Leeren: vor dem Zeitpunkt nichts", [$purged, $due()], [0, $first]);
+// Der Zeitpunkt ist erreicht: der naechste Aufruf leert einmal, der uebernaechste nicht mehr
+$site_options[DJS_TOOLS_PURGE_DUE_OPTION] = time() - 1;
+do_action("shutdown");
+do_action("shutdown");
+check("Leeren: faellig - einmal geleert und gemeldet", [$purged, count(array_keys($fired, "djs_tools_catalog_changed", true))], [1, 1]);
+check("Leeren: danach nichts mehr vorgemerkt", $due(), 0);
+// Danach merkt die naechste Aenderung wieder vor
 djs_tools_catalog_changed();
-check("Leeren: naechste Aenderung, neuer Termin", [isset($scheduled[DJS_TOOLS_PURGE_HOOK]), $purged], [true, 1]);
+check("Leeren: naechste Aenderung merkt neu vor", [$due() > time(), $purged], [true, 1]);
 
 $filters["djs_tools_purge_delay"] = 120;
-$scheduled = [];
+unset($site_options[DJS_TOOLS_PURGE_DUE_OPTION]);
 $start = time();
 djs_tools_catalog_changed();
-check("Leeren: Wartezeit einstellbar", $scheduled[DJS_TOOLS_PURGE_HOOK] - $start >= 120 && $scheduled[DJS_TOOLS_PURGE_HOOK] - $start <= 122, true);
+check("Leeren: Wartezeit einstellbar", $due() - $start >= 120 && $due() - $start <= 122, true);
 
 $filters["djs_tools_purge_delay"] = 0;
-$scheduled = [];
 $purged = 0;
 djs_tools_catalog_changed();
-check("Leeren: 0 Sekunden leert sofort, ohne Termin", [$purged, $scheduled], [1, []]);
+check("Leeren: 0 Sekunden leert sofort, Vormerkung entfaellt", [$purged, $due()], [1, 0]);
 $filters["djs_tools_purge_delay"] = -5;
 djs_tools_catalog_changed();
 check("Leeren: negative Wartezeit wie 0", $purged, 2);

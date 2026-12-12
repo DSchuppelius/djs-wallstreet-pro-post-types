@@ -1,5 +1,14 @@
 ### Versionhistory
 
+#### Version 1.27.1:
+
+    1. Page cache: collected emptying no longer uses a cron event. 1.27.0 scheduled it on the site
+       where the tool was saved; with WP-Cron switched off and wp-cron.php called only for some
+       sites of the network, the cache would never have been emptied after a change on the others.
+       Now the first change notes the time for the whole network (network option
+       djs_tools_purge_due), and the first request WordPress answers after it - on any site,
+       whatever kind - empties once. Delay and filters as before
+
 #### Version 1.27.0:
 
     1. Catalog of the network: the finished catalog (duplicates removed, areas fitted in,
