@@ -25,8 +25,8 @@ const DJS_TOOLS_NETWORK_CACHE = "djs_tools_catalog_network";
 // der Seite. Er gilt, solange der Stand des Netzwerks derselbe ist (DJS_TOOLS_GENERATION_OPTION).
 const DJS_TOOLS_READY_PREFIX = "djs_tools_ready_";
 const DJS_TOOLS_GENERATION_OPTION = "djs_tools_catalog_generation";
-// Einmaliger Termin, der den Seiten-Cache nach Aenderungen am Katalog leert.
-const DJS_TOOLS_PURGE_HOOK = "djs_tools_purge_page_cache_event";
+// Netzwerk-Option: Zeitpunkt (Unix), ab dem der Seiten-Cache nach Aenderungen am Katalog geleert wird.
+const DJS_TOOLS_PURGE_DUE_OPTION = "djs_tools_purge_due";
 const DJS_TOOLS_NO_AREA = "sonstige";
 // Aendert sich der Aufbau der Eintraege, wird der Index jeder Seite beim naechsten Zugriff neu gebaut.
 // 10: passwortgeschuetzte Tools ohne Kurztext und Suchbegriffe (auch in den Sprachfeldern).
@@ -435,22 +435,40 @@ function djs_tools_rebuild_site_index(): array {
 // wird er geleert. WP-Optimize leert dabei den Cache aller Seiten des Netzwerks; andere Caches
 // haengen sich an die Aktion djs_tools_catalog_changed.
 //
-// Geleert wird gesammelt: Die erste Aenderung merkt einen Termin vor, der einige Minuten spaeter
-// einmal fuer alle Aenderungen bis dahin leert (Filter djs_tools_purge_delay, Sekunden; 0 = sofort).
+// Geleert wird gesammelt: Die erste Aenderung merkt fuer das ganze Netzwerk vor, ab wann geleert
+// werden soll (Filter djs_tools_purge_delay, Sekunden; 0 = sofort). Der erste Aufruf von WordPress
+// nach diesem Zeitpunkt leert einmal fuer alle Aenderungen bis dahin - gleich auf welcher Seite des
+// Netzwerks und gleich welcher Art (Besuch ohne Cache, Backend, REST, wp-cron.php).
 // Wer viele Tools nacheinander speichert, leerte sonst mit jedem einzelnen den Cache des ganzen
 // Netzwerks, und kaum eine Seite kaeme je aus dem Cache. Der Katalog selbst ist sofort aktuell,
 // nur gespeicherte Seiten zeigen ein neues Tool entsprechend spaeter.
+// Bewusst kein Cron-Termin: Der liefe nur auf der Seite, auf der gespeichert wurde, und nur, wenn
+// fuer genau diese Seite wp-cron.php aufgerufen wird - in einem Netzwerk mit abgeschaltetem
+// WP-Cron ist das nicht fuer jede Seite eingerichtet.
 function djs_tools_catalog_changed(): void {
     $delay = max(0, (int) apply_filters("djs_tools_purge_delay", 10 * MINUTE_IN_SECONDS));
     if ($delay === 0) {
+        delete_site_option(DJS_TOOLS_PURGE_DUE_OPTION);
         djs_tools_purge_page_cache();
         return;
     }
-    if (!wp_next_scheduled(DJS_TOOLS_PURGE_HOOK)) {
-        wp_schedule_single_event(time() + $delay, DJS_TOOLS_PURGE_HOOK);
+    if ((int) get_site_option(DJS_TOOLS_PURGE_DUE_OPTION, 0) <= 0) {
+        update_site_option(DJS_TOOLS_PURGE_DUE_OPTION, time() + $delay);
     }
 }
-add_action(DJS_TOOLS_PURGE_HOOK, "djs_tools_purge_page_cache");
+
+// Am Ende jedes Aufrufs: Ist das Leeren faellig? Erst vormerken loeschen, dann leeren - zwei
+// gleichzeitige Aufrufe leeren so hoechstens beide einmal, und eine Aenderung waehrend des Leerens
+// merkt neu vor.
+function djs_tools_purge_when_due(): void {
+    $due = (int) get_site_option(DJS_TOOLS_PURGE_DUE_OPTION, 0);
+    if ($due <= 0 || $due > time()) {
+        return;
+    }
+    delete_site_option(DJS_TOOLS_PURGE_DUE_OPTION);
+    djs_tools_purge_page_cache();
+}
+add_action("shutdown", "djs_tools_purge_when_due", 20);
 
 function djs_tools_purge_page_cache(): void {
     if (apply_filters("djs_tools_purge_page_cache", true) && function_exists("WP_Optimize") && method_exists(WP_Optimize(), "get_page_cache")) {

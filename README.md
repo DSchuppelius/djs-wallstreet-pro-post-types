@@ -6,7 +6,7 @@
 ## Developing
 
 -   **Contributors:** DSchuppelius
--   **Version:** 1.27.0
+-   **Version:** 1.27.1
 -   **Requires at least:** 5.3
 -   **Tested up to:** 6.0
 -   **Requires PHP:** 5.6
@@ -58,11 +58,14 @@ by whomever) and one layout of the entries (`DJS_TOOLS_INDEX_VERSION`). Filter
 `djs_tools_cache_catalog` (false) switches it off.
 
 A changed catalog empties the page cache (WP-Optimize: of all sites of the network; other caches
-hook into the action `djs_tools_catalog_changed`). This is collected: the first change schedules a
-single cron event (`djs_tools_purge_page_cache_event`) that empties once, ten minutes later, for
-everything changed until then. Filter `djs_tools_purge_delay` sets the seconds, 0 empties at once;
-filter `djs_tools_purge_page_cache` (false) leaves WP-Optimize alone. The catalog itself is current
-at once - only cached pages show a new tool that much later. It needs a working WP-Cron.
+hook into the action `djs_tools_catalog_changed`). This is collected: the first change notes for
+the whole network from when on to empty (network option `djs_tools_purge_due`, ten minutes later),
+and the first request WordPress answers after that - on any site of the network: a page that is not
+cached, the admin, REST, wp-cron.php - empties once for everything changed until then. No cron
+event is involved, so it does not matter for which sites wp-cron.php is called. Filter
+`djs_tools_purge_delay` sets the seconds, 0 empties at once; filter `djs_tools_purge_page_cache`
+(false) leaves WP-Optimize alone. The catalog itself is current at once - only cached pages show a
+new tool that much later.
 
 Tests: `node --test "tests/*.test.js"` and `php tests/<name>.test.php` for tool-numbers, tool-app,
 tool-icons, catalog-cache, security, customizer-defaults and includes (no `include`/`require` with a
