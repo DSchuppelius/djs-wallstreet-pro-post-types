@@ -40,11 +40,23 @@ class Plugin_Service_Customizer extends Plugin_PostTypes_Customizer {
         ]);
 
         //Service callout
-        $wp_customize->add_section("service_callout_settings", [
-            "title" => esc_html__("Service Call-to-Action settings", DJS_POSTTYPE_PLUGIN),
-            "description" => "",
-            "panel" => "service_options",
-        ]);
+        if ($this->offers_callout()) {
+            $wp_customize->add_section("service_callout_settings", [
+                "title" => esc_html__("Service Call-to-Action settings", DJS_POSTTYPE_PLUGIN),
+                "description" => "",
+                "panel" => "service_options",
+            ]);
+        }
+    }
+
+    /**
+     * Der Call-out-Bereich gehoert dem Theme: Es fuehrt die Schluessel call_out_* in seinem Setup und
+     * zeigt ihn. Ab 3.48.3 bietet es seine Einstellungen selbst an (Template settings, auch ohne
+     * dieses Plugin) und meldet das mit add_theme_support("djs-wallstreet-pro-callout"). Nur fuer
+     * aeltere Fassungen bietet das Plugin sie hier an; ohne das Theme gibt es keinen Call-out.
+     */
+    private function offers_callout(): bool {
+        return !current_theme_supports("djs-wallstreet-pro-callout") && $this->setup_default("call_out_area_enabled") !== null;
     }
 
     public function customize_register_settings_and_controls($wp_customize) {
@@ -207,6 +219,12 @@ class Plugin_Service_Customizer extends Plugin_PostTypes_Customizer {
             ])
         );
     
+        if ($this->offers_callout()) {
+            $this->customize_register_callout($wp_customize);
+        }
+    }
+
+    private function customize_register_callout($wp_customize) {
         //Enable and disabled service callout Section
         $this->option_setting($wp_customize, "call_out_area_enabled", [
             "capability" => "edit_theme_options",

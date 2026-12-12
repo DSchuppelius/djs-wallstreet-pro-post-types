@@ -21,12 +21,12 @@ define("TOOL_POST_TYPE", "wallstreet_tool");
 define("PORTFOLIO_TAXONOMY", "portfolio_categories");
 define("TOOL_TAXONOMY", "wallstreet_tool_area");
 
-require_once "client.php";
-require_once "partner.php";
-require_once "portfolio.php";
-require_once "service.php";
-require_once "slider.php";
-require_once "team.php";
-require_once "testimonial.php";
-require_once "tool.php";
+require_once __DIR__ . "/client.php";
+require_once __DIR__ . "/partner.php";
+require_once __DIR__ . "/portfolio.php";
+require_once __DIR__ . "/service.php";
+require_once __DIR__ . "/slider.php";
+require_once __DIR__ . "/team.php";
+require_once __DIR__ . "/testimonial.php";
+require_once __DIR__ . "/tool.php";
 ?>

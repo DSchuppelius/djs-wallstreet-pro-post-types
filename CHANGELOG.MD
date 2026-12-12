@@ -1,5 +1,18 @@
 ### Versionhistory
 
+#### Version 1.26.2:
+
+    1. Call-out area: from 3.48.3 on the theme offers its settings itself (Template settings >
+       Call-to-Action area, also without this plugin) and says so with
+       add_theme_support("djs-wallstreet-pro-callout"). The plugin then leaves them out and offers
+       them under Services only for older themes. Before, the area the theme shows could only be set
+       while this plugin was active. Every mix of versions shows the settings exactly once
+    2. Files are included with their full path (__DIR__). A bare file name is looked up in the
+       current working directory first: WP-CLI run in the theme folder found the theme's files
+    3. Tests: tests/includes.test.php fails on any include with a relative path;
+       tests/customizer-defaults.test.php checks the call-out area with an older theme, with the
+       theme support and without the theme
+
 #### Version 1.26.1:
 
     1. Customizer defaults only from the setup: every setting in wallstreet_pro_options is registered

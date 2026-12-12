@@ -36,8 +36,8 @@ abstract class Plugin_PostTypes_Customizer extends Plugin_Customizer {
 
     /**
      * Vorgabe aus dem Setup dieses Plugins (plugin_setup_data.php), sonst aus dem des Themes - dort
-     * stehen die Schluessel, die das Plugin nur im Customizer anbietet (call_out_*). null ohne
-     * Setup-Schluessel: Hilfen des Customizers wie layout_manager.
+     * stehen die Schluessel, die das Plugin fuer Themes vor 3.48.3 im Customizer anbietet
+     * (call_out_*). null ohne Setup-Schluessel: Hilfen des Customizers wie layout_manager.
      */
     protected function setup_default(string $key) {
         foreach (["PostTypes_Plugin_Setup", "DJS_Wallstreet_Pro_Theme_Setup"] as $class) {
