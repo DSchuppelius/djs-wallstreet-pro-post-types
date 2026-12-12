@@ -9,7 +9,7 @@
  */
 defined('ABSPATH') or die('Hm, Are you ok?');
 
-class Plugin_Testimonial_Customizer extends Plugin_Customizer {
+class Plugin_Testimonial_Customizer extends Plugin_PostTypes_Customizer {
 
     public function __construct() {
         parent::__construct();
@@ -41,10 +41,8 @@ class Plugin_Testimonial_Customizer extends Plugin_Customizer {
 
     public function customize_register_settings_and_controls($wp_customize) {        
         //Testimonial animation
-        $wp_customize->add_setting($this->theme_options_name . "[testimonial_slide_type]", [
-            "default" => "scroll",
+        $this->option_setting($wp_customize, "testimonial_slide_type", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[testimonial_slide_type]", [
@@ -60,10 +58,8 @@ class Plugin_Testimonial_Customizer extends Plugin_Customizer {
         ]);
     
         // Testimonial Design layout
-        $wp_customize->add_setting($this->theme_options_name . "[testimonial_design_style]", [
-            "default" => 1,
+        $this->option_setting($wp_customize, "testimonial_design_style", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[testimonial_design_style]", [
@@ -79,10 +75,8 @@ class Plugin_Testimonial_Customizer extends Plugin_Customizer {
         ]);
     
         //Testimonial Scroll Items    
-        $wp_customize->add_setting($this->theme_options_name . "[testimonial_scroll_items]", [
-            "default" => "1",
+        $this->option_setting($wp_customize, "testimonial_scroll_items", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[testimonial_scroll_items]", [
@@ -93,9 +87,7 @@ class Plugin_Testimonial_Customizer extends Plugin_Customizer {
         ]);
     
         //Testimonial Animation speed
-        $wp_customize->add_setting($this->theme_options_name . "[testimonial_scroll_duration]", [
-            "default" => 1500,
-            "type" => "option",
+        $this->option_setting($wp_customize, "testimonial_scroll_duration", [
             "sanitize_callback" => "sanitize_text_field",
         ]);
     
@@ -120,9 +112,7 @@ class Plugin_Testimonial_Customizer extends Plugin_Customizer {
         ]);
     
         //Testimonail Time out Duration
-        $wp_customize->add_setting($this->theme_options_name . "[testimonial_timeout_duration]", [
-            "default" => 2000,
-            "type" => "option",
+        $this->option_setting($wp_customize, "testimonial_timeout_duration", [
             "sanitize_callback" => "sanitize_text_field",
         ]);
     
@@ -160,10 +150,8 @@ class Plugin_Testimonial_Customizer extends Plugin_Customizer {
         );
     
         // section background image
-        $wp_customize->add_setting($this->theme_options_name . "[testimonial_background]", [
+        $this->option_setting($wp_customize, "testimonial_background", [
             "sanitize_callback" => "esc_url_raw",
-            "type" => "option",
-            "default" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "/images/testimonial-bg.jpg",
         ]);
     
         $wp_customize->add_control(

@@ -153,12 +153,6 @@ msgstr ""
 msgid "Our Partners"
 msgstr ""
 
-#: functions/customizer/childs/customizer-partner.php:23
-msgid ""
-"Have a look at our partners we are growing their business and they are going "
-"up in the market by beating their competitors."
-msgstr ""
-
 #: functions/customizer/childs/customizer-partner.php:27
 msgid "Partner settings"
 msgstr ""
@@ -364,14 +358,6 @@ msgstr ""
 
 #: functions/customizer/childs/customizer-service.php:236
 msgid "Enable Callout area section"
-msgstr ""
-
-#: functions/customizer/childs/customizer-service.php:243
-msgid "Wallstreet is an elegant and modern theme for business websites."
-msgstr ""
-
-#: functions/customizer/childs/customizer-service.php:269
-msgid "Purchase Now"
 msgstr ""
 
 #: functions/customizer/childs/customizer-slider.php:23

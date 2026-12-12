@@ -9,7 +9,7 @@
  */
 defined('ABSPATH') or die('Hm, Are you ok?');
 
-class Plugin_Team_Customizer extends Plugin_Customizer {
+class Plugin_Team_Customizer extends Plugin_PostTypes_Customizer {
 
     public function __construct() {
         parent::__construct();
@@ -35,9 +35,7 @@ class Plugin_Team_Customizer extends Plugin_Customizer {
 
     public function customize_register_settings_and_controls($wp_customize) {  
         // hometeam Design layout
-        $wp_customize->add_setting($this->theme_options_name . "[team_design_style]", [
-            "default" => 1,
-            "type" => "option",
+        $this->option_setting($wp_customize, "team_design_style", [
             "sanitize_callback" => "sanitize_text_field",
         ]);
     
@@ -53,9 +51,7 @@ class Plugin_Team_Customizer extends Plugin_Customizer {
             ],
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[team_design_layout_style]", [
-            "default" => 4,
-            "type" => "option",
+        $this->option_setting($wp_customize, "team_design_layout_style", [
             "sanitize_callback" => "sanitize_text_field",
         ]);
     
@@ -70,11 +66,9 @@ class Plugin_Team_Customizer extends Plugin_Customizer {
             ],
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[home_team_title]", [
-            "default" => esc_html__("The Team", DJS_POSTTYPE_PLUGIN),
+        $this->option_setting($wp_customize, "home_team_title", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[home_team_title]", [
@@ -84,10 +78,8 @@ class Plugin_Team_Customizer extends Plugin_Customizer {
             "priority" => 100,
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[home_team_description]", [
-            "default" => esc_html__("Meet Our Experts", DJS_POSTTYPE_PLUGIN),
+        $this->option_setting($wp_customize, "home_team_description", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[home_team_description]", [

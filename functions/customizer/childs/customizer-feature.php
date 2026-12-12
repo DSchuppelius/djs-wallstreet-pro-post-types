@@ -9,7 +9,7 @@
  */
 defined('ABSPATH') or die('Hm, Are you ok?');
 
-class Plugin_Feature_Customizer extends Plugin_Customizer {
+class Plugin_Feature_Customizer extends Plugin_PostTypes_Customizer {
 
     public function __construct() {
         parent::__construct();
@@ -41,9 +41,7 @@ class Plugin_Feature_Customizer extends Plugin_Customizer {
 
     public function customize_register_settings_and_controls($wp_customize) {    
         // Enable/disable Feature Section
-        $wp_customize->add_setting($this->theme_options_name . "[theme_feature_enabled]", [
-            "default" => true,
-            "type" => "option",
+        $this->option_setting($wp_customize, "theme_feature_enabled", [
             "sanitize_callback" => "sanitize_text_field",
         ]);
 
@@ -54,10 +52,8 @@ class Plugin_Feature_Customizer extends Plugin_Customizer {
         ]);
     
         //Feature image
-        $wp_customize->add_setting($this->theme_options_name . "[theme_feature_image]", [
+        $this->option_setting($wp_customize, "theme_feature_image", [
             "sanitize_callback" => "esc_url_raw",
-            "type" => "option",
-            "default" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "/images/desk-image.png",
         ]);
 
         $wp_customize->add_control(
@@ -69,11 +65,9 @@ class Plugin_Feature_Customizer extends Plugin_Customizer {
         );
     
         //feature section image link
-        $wp_customize->add_setting($this->theme_options_name . "[feature_image_link]", [
-            "default" => "#",
+        $this->option_setting($wp_customize, "feature_image_link", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_url",
-            "type" => "option",
         ]);
 
         $wp_customize->add_control($this->theme_options_name . "[feature_image_link]", [
@@ -83,11 +77,9 @@ class Plugin_Feature_Customizer extends Plugin_Customizer {
         ]);
     
         //View all portfolio Button Link
-        $wp_customize->add_setting($this->theme_options_name . "[image_link_target]", [
-            "default" => true,
+        $this->option_setting($wp_customize, "image_link_target", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
             "description" => esc_html__("Open link in new tab", DJS_POSTTYPE_PLUGIN),
         ]);
     
@@ -98,9 +90,7 @@ class Plugin_Feature_Customizer extends Plugin_Customizer {
         ]);
     
         //Feature title
-        $wp_customize->add_setting($this->theme_options_name . "[theme_feature_title]", [
-            "default" => esc_html__("Core features of theme", DJS_POSTTYPE_PLUGIN),
-            "type" => "option",
+        $this->option_setting($wp_customize, "theme_feature_title", [
             "sanitize_callback" => "sanitize_text_field",
         ]);
     
@@ -111,11 +101,9 @@ class Plugin_Feature_Customizer extends Plugin_Customizer {
         ]);
     
         //Theme first icon
-        $wp_customize->add_setting($this->theme_options_name . "[theme_first_feature_icon]", [
-            "default" => "fa-sliders",
+        $this->option_setting($wp_customize, "theme_first_feature_icon", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
 
         $wp_customize->add_control($this->theme_options_name . "[theme_first_feature_icon]", [
@@ -125,10 +113,8 @@ class Plugin_Feature_Customizer extends Plugin_Customizer {
         ]);
     
         //First Feature Title:
-        $wp_customize->add_setting($this->theme_options_name . "[theme_first_title]", [
-            "default" => esc_html__("Incredibly flexible", DJS_POSTTYPE_PLUGIN),
+        $this->option_setting($wp_customize, "theme_first_title", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
 
         $wp_customize->add_control($this->theme_options_name . "[theme_first_title]", [
@@ -139,10 +125,8 @@ class Plugin_Feature_Customizer extends Plugin_Customizer {
         ]);
     
         //First Feature Description:
-        $wp_customize->add_setting($this->theme_options_name . "[theme_first_description]", [
-            "default" => "Perspiciatis unde omnis iste natus error sit voluptaem omnis iste.",
+        $this->option_setting($wp_customize, "theme_first_description", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
 
         $wp_customize->add_control($this->theme_options_name . "[theme_first_description]", [
@@ -154,11 +138,9 @@ class Plugin_Feature_Customizer extends Plugin_Customizer {
     
         //Second feature section
         //Theme second icon
-        $wp_customize->add_setting($this->theme_options_name . "[theme_second_feature_icon]", [
-            "default" => "fa-paper-plane",
+        $this->option_setting($wp_customize, "theme_second_feature_icon", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
 
         $wp_customize->add_control($this->theme_options_name . "[theme_second_feature_icon]", [
@@ -168,10 +150,8 @@ class Plugin_Feature_Customizer extends Plugin_Customizer {
         ]);
     
         //second Feature Title:
-        $wp_customize->add_setting($this->theme_options_name . "[theme_second_title]", [
-            "default" => esc_html__("Incredibly flexible", DJS_POSTTYPE_PLUGIN),
+        $this->option_setting($wp_customize, "theme_second_title", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
 
         $wp_customize->add_control($this->theme_options_name . "[theme_second_title]", [
@@ -182,10 +162,8 @@ class Plugin_Feature_Customizer extends Plugin_Customizer {
         ]);
     
         //second Feature Description:
-        $wp_customize->add_setting($this->theme_options_name . "[theme_second_description]", [
-            "default" => "Perspiciatis unde omnis iste natus error sit voluptaem omnis iste.",
+        $this->option_setting($wp_customize, "theme_second_description", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
 
         $wp_customize->add_control($this->theme_options_name . "[theme_second_description]", [
@@ -197,11 +175,9 @@ class Plugin_Feature_Customizer extends Plugin_Customizer {
     
         //Third feature section
         //Theme Third icon
-        $wp_customize->add_setting($this->theme_options_name . "[theme_third_feature_icon]", [
-            "default" => "fa-bolt",
+        $this->option_setting($wp_customize, "theme_third_feature_icon", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
 
         $wp_customize->add_control($this->theme_options_name . "[theme_third_feature_icon]", [
@@ -211,10 +187,8 @@ class Plugin_Feature_Customizer extends Plugin_Customizer {
         ]);
     
         //third Feature Title:
-        $wp_customize->add_setting($this->theme_options_name . "[theme_third_title]", [
-            "default" => esc_html__("Incredibly flexible", DJS_POSTTYPE_PLUGIN),
+        $this->option_setting($wp_customize, "theme_third_title", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
 
         $wp_customize->add_control($this->theme_options_name . "[theme_third_title]", [
@@ -225,10 +199,8 @@ class Plugin_Feature_Customizer extends Plugin_Customizer {
         ]);
     
         //third Feature Description:
-        $wp_customize->add_setting($this->theme_options_name . "[theme_third_description]", [
-            "default" => "Perspiciatis unde omnis iste natus error sit voluptaem omnis iste.",
+        $this->option_setting($wp_customize, "theme_third_description", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
 
         $wp_customize->add_control($this->theme_options_name . "[theme_third_description]", [
@@ -239,10 +211,8 @@ class Plugin_Feature_Customizer extends Plugin_Customizer {
         ]);
     
         // section background image
-        $wp_customize->add_setting($this->theme_options_name . "[theme_feature_background]", [
+        $this->option_setting($wp_customize, "theme_feature_background", [
             "sanitize_callback" => "esc_url_raw",
-            "type" => "option",
-            "default" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "/images/tweet-bg.jpg",
         ]);
     
         $wp_customize->add_control(
@@ -253,11 +223,9 @@ class Plugin_Feature_Customizer extends Plugin_Customizer {
             ])
         );
     
-        $wp_customize->add_setting($this->theme_options_name . "[theme_feature_background_fixed]", [
-            "default" => false,
+        $this->option_setting($wp_customize, "theme_feature_background_fixed", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
             "description" => esc_html__("Open link in new tab", DJS_POSTTYPE_PLUGIN),
         ]);
     

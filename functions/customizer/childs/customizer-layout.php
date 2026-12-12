@@ -23,7 +23,7 @@ function djs_sanitize_front_page_sections($value): string {
     return implode(",", array_values(array_unique(array_intersect($names, djs_front_page_sections()))));
 }
 
-class Plugin_Layout_Customizer extends Plugin_Customizer {
+class Plugin_Layout_Customizer extends Plugin_PostTypes_Customizer {
 
     public function __construct() {
         parent::__construct();
@@ -47,11 +47,9 @@ class Plugin_Layout_Customizer extends Plugin_Customizer {
 
 
     public function customize_register_settings_and_controls($wp_customize) {    
-        $wp_customize->add_setting($this->theme_options_name . "[layout_manager]", [
-            "default" => "",
+        $this->option_setting($wp_customize, "layout_manager", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
 
         $wp_customize->add_control(
@@ -61,10 +59,8 @@ class Plugin_Layout_Customizer extends Plugin_Customizer {
             ])
         );
     
-        $wp_customize->add_setting($this->theme_options_name . "[front_page_data]", [
-            "default" => "service,portfolio,team,testimonials,blog,features,client,partner",
+        $this->option_setting($wp_customize, "front_page_data", [
             "sanitize_callback" => "djs_sanitize_front_page_sections",
-            "type" => "option",
         ]);
 
         $wp_customize->add_control($this->theme_options_name . "[front_page_data]", [
@@ -73,10 +69,8 @@ class Plugin_Layout_Customizer extends Plugin_Customizer {
             "type" => "text",
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[layout_textbox_disable]", [
-            "default" => "",
+        $this->option_setting($wp_customize, "layout_textbox_disable", [
             "sanitize_callback" => "djs_sanitize_front_page_sections",
-            "type" => "option",
         ]);
 
         $wp_customize->add_control($this->theme_options_name . "[layout_textbox_disable]", [

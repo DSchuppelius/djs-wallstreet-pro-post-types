@@ -16,14 +16,6 @@ class Plugin_Relationship_Client_Customizer extends Plugin_Relationship_Customiz
         $this->name = "client";
     }
 
-    protected function get_title() {
-        return esc_html__("Our Clients", DJS_POSTTYPE_PLUGIN);
-    }
-
-    protected function get_description() {
-        return esc_html__("Have a look at our clients we are growing their business and they are going up in the market by beating their competitors.", DJS_POSTTYPE_PLUGIN);
-    }
-
     protected function get_section_title() {
         return esc_html__("Client settings", DJS_POSTTYPE_PLUGIN);
     }

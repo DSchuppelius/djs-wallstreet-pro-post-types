@@ -9,7 +9,7 @@
  */
 defined('ABSPATH') or die('Hm, Are you ok?');
 
-abstract class Plugin_Relationship_Customizer extends Plugin_Customizer {
+abstract class Plugin_Relationship_Customizer extends Plugin_PostTypes_Customizer {
     protected string $name;
 
     public function __construct() {
@@ -17,8 +17,6 @@ abstract class Plugin_Relationship_Customizer extends Plugin_Customizer {
         $this->register_panel = true;
     }
 
-    abstract protected function get_title();
-    abstract protected function get_description();
     abstract protected function get_section_title();
 
     abstract protected function add_button_relationships($wp_customize);
@@ -47,11 +45,9 @@ abstract class Plugin_Relationship_Customizer extends Plugin_Customizer {
     }
 
     public function customize_register_settings_and_controls($wp_customize) {
-        $wp_customize->add_setting($this->theme_options_name . "[home_" . $this->name . "_title]", [
-            "default" => $this->get_title(),
+        $this->option_setting($wp_customize, "home_" . $this->name . "_title", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
 
         $wp_customize->add_control($this->theme_options_name . "[home_" . $this->name . "_title]", [
@@ -60,11 +56,9 @@ abstract class Plugin_Relationship_Customizer extends Plugin_Customizer {
             "type" => "text",
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[home_" . $this->name . "_description]", [
-            "default" => $this->get_description(),
+        $this->option_setting($wp_customize, "home_" . $this->name . "_description", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[home_" . $this->name . "_description]", [
@@ -81,10 +75,8 @@ abstract class Plugin_Relationship_Customizer extends Plugin_Customizer {
 
         $this->add_button_relationships($wp_customize);
 
-        $wp_customize->add_setting($this->theme_options_name . "[" . $this->name . "_pictureheight]", [
-            "default" => 100,
+        $this->option_setting($wp_customize, $this->name . "_pictureheight", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[" . $this->name . "_pictureheight]", [
@@ -99,10 +91,8 @@ abstract class Plugin_Relationship_Customizer extends Plugin_Customizer {
             "sanitize_callback" => "sanitize_text_field",
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[" . $this->name . "_padding_tb]", [
-            "default" => 30,
+        $this->option_setting($wp_customize, $this->name . "_padding_tb", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[" . $this->name . "_padding_tb]", [
@@ -117,10 +107,8 @@ abstract class Plugin_Relationship_Customizer extends Plugin_Customizer {
             "sanitize_callback" => "sanitize_text_field",
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[" . $this->name . "_padding_lr]", [
-            "default" => 30,
+        $this->option_setting($wp_customize, $this->name . "_padding_lr", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[" . $this->name . "_padding_lr]", [

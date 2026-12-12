@@ -9,7 +9,7 @@
  */
 defined('ABSPATH') or die('Hm, Are you ok?');
 
-class Plugin_Project_Customizer extends Plugin_Customizer {
+class Plugin_Project_Customizer extends Plugin_PostTypes_Customizer {
     
     public function __construct() {
         parent::__construct();
@@ -34,11 +34,9 @@ class Plugin_Project_Customizer extends Plugin_Customizer {
 
     public function customize_register_settings_and_controls($wp_customize) {    
         //Column Layout
-        $wp_customize->add_setting($this->theme_options_name . "[portfolio_homepage_column_layouts]", [
-            "default" => 3,
+        $this->option_setting($wp_customize, "portfolio_homepage_column_layouts", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[portfolio_homepage_column_layouts]", [
@@ -53,11 +51,9 @@ class Plugin_Project_Customizer extends Plugin_Customizer {
         ]);
     
         //Item Layout
-        $wp_customize->add_setting($this->theme_options_name . "[portfolio_homepage_item_layouts]", [
-            "default" => "single-items",
+        $this->option_setting($wp_customize, "portfolio_homepage_item_layouts", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[portfolio_homepage_item_layouts]", [
@@ -72,11 +68,9 @@ class Plugin_Project_Customizer extends Plugin_Customizer {
         ]);
     
         // Number of Portfolio section
-        $wp_customize->add_setting($this->theme_options_name . "[portfolio_list]", [
-            "default" => 4,
+        $this->option_setting($wp_customize, "portfolio_list", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[portfolio_list]", [
@@ -91,11 +85,9 @@ class Plugin_Project_Customizer extends Plugin_Customizer {
         ]);
     
         //Project Title
-        $wp_customize->add_setting($this->theme_options_name . "[portfolio_title]", [
-            "default" => esc_html__("Featured portfolio", DJS_POSTTYPE_PLUGIN),
+        $this->option_setting($wp_customize, "portfolio_title", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[portfolio_title]", [
@@ -105,11 +97,9 @@ class Plugin_Project_Customizer extends Plugin_Customizer {
         ]);
     
         //Project Description
-        $wp_customize->add_setting($this->theme_options_name . "[portfolio_description]", [
-            "default" => esc_html__("Most popular of our works.", DJS_POSTTYPE_PLUGIN),
+        $this->option_setting($wp_customize, "portfolio_description", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[portfolio_description]", [
@@ -119,11 +109,9 @@ class Plugin_Project_Customizer extends Plugin_Customizer {
         ]);
     
         //View all portfolio Button Link
-        $wp_customize->add_setting($this->theme_options_name . "[view_all_projects_btn_enabled]", [
-            "default" => true,
+        $this->option_setting($wp_customize, "view_all_projects_btn_enabled", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[view_all_projects_btn_enabled]", [
@@ -133,11 +121,9 @@ class Plugin_Project_Customizer extends Plugin_Customizer {
         ]);
     
         //Project Project Button text
-        $wp_customize->add_setting($this->theme_options_name . "[portfolio_more_text]", [
-            "default" => esc_html__("View All Projects", DJS_POSTTYPE_PLUGIN),
+        $this->option_setting($wp_customize, "portfolio_more_text", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[portfolio_more_text]", [
@@ -147,11 +133,9 @@ class Plugin_Project_Customizer extends Plugin_Customizer {
         ]);
     
         //View all portfolio Button Link
-        $wp_customize->add_setting($this->theme_options_name . "[portfolio_more_link]", [
-            "default" => "#",
+        $this->option_setting($wp_customize, "portfolio_more_link", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_url",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[portfolio_more_link]", [
@@ -161,11 +145,9 @@ class Plugin_Project_Customizer extends Plugin_Customizer {
         ]);
     
         //View all portfolio Button Link
-        $wp_customize->add_setting($this->theme_options_name . "[portfolio_more_link_target]", [
-            "default" => false,
+        $this->option_setting($wp_customize, "portfolio_more_link_target", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
             "description" => "Open link in a new window/tab",
         ]);
     

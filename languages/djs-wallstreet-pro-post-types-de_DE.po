@@ -158,15 +158,6 @@ msgstr "Deaktivieren"
 msgid "Our Partners"
 msgstr "Unsere Partner"
 
-#: functions/customizer/childs/customizer-partner.php:23
-msgid ""
-"Have a look at our partners we are growing their business and they are going "
-"up in the market by beating their competitors."
-msgstr ""
-"Werfen Sie einen Blick auf unsere Partner, mit deren Hilfe bauen wir ihr "
-"Geschäft aus und sie steigen auf dem Markt auf, indem sie ihre Konkurrenten "
-"schlagen."
-
 #: functions/customizer/childs/customizer-partner.php:27
 msgid "Partner settings"
 msgstr "Einstellungen (Partner)"
@@ -375,14 +366,6 @@ msgstr "Andere Dienstleistungen"
 #: functions/customizer/childs/customizer-service.php:236
 msgid "Enable Callout area section"
 msgstr "Callout-Bereich aktivieren"
-
-#: functions/customizer/childs/customizer-service.php:243
-msgid "Wallstreet is an elegant and modern theme for business websites."
-msgstr "Wallstreet ist ein elegantes und modernes Theme für Business-Websites."
-
-#: functions/customizer/childs/customizer-service.php:269
-msgid "Purchase Now"
-msgstr "Jetzt kaufen"
 
 #: functions/customizer/childs/customizer-slider.php:23
 #: functions/customizer/childs/customizer-slider.php:29

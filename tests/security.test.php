@@ -203,6 +203,7 @@ require dirname(__DIR__) . "/functions/post-type/tool.php";
 require dirname(__DIR__) . "/functions/tools/catalog.php";
 require dirname(__DIR__) . "/functions/tools/hits.php";
 require dirname(__DIR__) . "/functions/meta-box/post-meta.php";
+require dirname(__DIR__) . "/functions/customizer/customizer-posttypes.php";
 require dirname(__DIR__) . "/functions/customizer/childs/customizer-layout.php";
 
 $failed = 0;
