@@ -6,7 +6,7 @@
 ## Developing
 
 -   **Contributors:** DSchuppelius
--   **Version:** 1.26.0
+-   **Version:** 1.26.1
 -   **Requires at least:** 5.3
 -   **Tested up to:** 6.0
 -   **Requires PHP:** 5.6
@@ -49,4 +49,12 @@ stores the resolved name, and the editor warns while typing (`assets/js/admin/to
     provides it. In the network the main site wins, otherwise the first site that has one.
 
 Tests: `node --test "tests/*.test.js"` and `php tests/<name>.test.php` for tool-numbers, tool-app,
-tool-icons and security.
+tool-icons, security and customizer-defaults.
+
+## Customizer
+
+Settings in `wallstreet_pro_options` are registered with `option_setting()`
+(`functions/customizer/customizer-posttypes.php`). Their default comes only from
+`plugin_setup_data.php`; the call-out area (`call_out_*`), which the plugin offers in the Customizer,
+belongs to the theme and takes its default from the setup of the theme. A setting without a key in
+either setup is a helper of the Customizer (`layout_manager`, `layout_textbox_disable`).

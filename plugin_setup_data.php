@@ -96,7 +96,7 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "theme_first_feature_icon" => "fa-sliders",
             "theme_first_title" => "Incredibly flexible",
             "theme_first_description" => "Perspiciatis unde omnis iste natus error sit voluptaem omnis iste.",
-            "theme_second_feature_icon" => "fa-paper-plane-o",
+            "theme_second_feature_icon" => "fa-paper-plane",
             "theme_second_title" => "Incredibly flexible",
             "theme_second_description" => "Perspiciatis unde omnis iste natus error sit voluptaem omnis iste.",
             "theme_third_feature_icon" => "fa-bolt",

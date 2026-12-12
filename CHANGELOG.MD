@@ -1,5 +1,26 @@
 ### Versionhistory
 
+#### Version 1.26.1:
+
+    1. Customizer defaults only from the setup: every setting in wallstreet_pro_options is registered
+       with option_setting() (functions/customizer/customizer-posttypes.php), which takes the
+       default from plugin_setup_data.php - for the call-out area, which the plugin only offers in
+       the Customizer, from the setup of the theme. Before, every registration brought its own
+       value, and four contradicted what the website shows while nothing is saved: the button of
+       the call-out area ("Purchase Now" instead of "See All Features"), the description of the
+       partners (an old text), the link of "All projects" ("#" - without a link the website shows
+       no button) and the icon of the second feature. The theme sets the same defaults itself since
+       3.48.2; with an older theme they are right now as well. Without the theme DJS-Wallstreet-Pro
+       the call-out settings have no default
+    2. Icon of the second feature: "fa-paper-plane" instead of "fa-paper-plane-o". The name from
+       Font Awesome 4 only showed once the v4 shims of the theme had loaded, after the page; now it
+       is the solid icon like the other two, as the Customizer showed it all along
+    3. Removed: get_title() and get_description() of the client and partner settings (they only
+       supplied defaults) and the translations of the three texts no longer used
+    4. Test: tests/customizer-defaults.test.php - every option comes from option_setting() with
+       the value of its setup, switches have true/false, selections one of their choices, the
+       call-out area has no default without the theme
+
 #### Version 1.26.0:
 
     1. Icons that stayed empty: the theme shows icons with the font Material Icons. Names from

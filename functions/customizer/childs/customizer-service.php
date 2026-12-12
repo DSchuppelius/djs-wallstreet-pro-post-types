@@ -9,7 +9,7 @@
  */
 defined('ABSPATH') or die('Hm, Are you ok?');
 
-class Plugin_Service_Customizer extends Plugin_Customizer {
+class Plugin_Service_Customizer extends Plugin_PostTypes_Customizer {
 
     public function __construct() {
         parent::__construct();
@@ -49,9 +49,7 @@ class Plugin_Service_Customizer extends Plugin_Customizer {
 
     public function customize_register_settings_and_controls($wp_customize) {
         //Number of services
-        $wp_customize->add_setting($this->theme_options_name . "[service_list]", [
-            "default" => 3,
-            "type" => "option",
+        $this->option_setting($wp_customize, "service_list", [
             "sanitize_callback" => "sanitize_text_field",
         ]);
 
@@ -72,9 +70,7 @@ class Plugin_Service_Customizer extends Plugin_Customizer {
             ],
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[service_variation]", [
-            "default" => 1,
-            "type" => "option",
+        $this->option_setting($wp_customize, "service_variation", [
             "sanitize_callback" => "sanitize_text_field",
         ]);
     
@@ -94,11 +90,9 @@ class Plugin_Service_Customizer extends Plugin_Customizer {
         ]);
     
         //Service title
-        $wp_customize->add_setting($this->theme_options_name . "[service_title]", [
-            "default" => esc_html__("Our Services", DJS_POSTTYPE_PLUGIN),
+        $this->option_setting($wp_customize, "service_title", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[service_title]", [
@@ -108,10 +102,8 @@ class Plugin_Service_Customizer extends Plugin_Customizer {
             "priority" => 100,
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[service_description]", [
-            "default" => esc_html__("We offer great services to our clients", DJS_POSTTYPE_PLUGIN),
+        $this->option_setting($wp_customize, "service_description", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[service_description]", [
@@ -122,10 +114,8 @@ class Plugin_Service_Customizer extends Plugin_Customizer {
             "priority" => 200,
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[service_middle_extrapadding]", [
-            "default" => false,
+        $this->option_setting($wp_customize, "service_middle_extrapadding", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[service_middle_extrapadding]", [
@@ -137,10 +127,8 @@ class Plugin_Service_Customizer extends Plugin_Customizer {
             "priority" => 200,
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[service_hover_change_effect]", [
-            "default" => true,
+        $this->option_setting($wp_customize, "service_hover_change_effect", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[service_hover_change_effect]", [
@@ -166,11 +154,9 @@ class Plugin_Service_Customizer extends Plugin_Customizer {
         );
     
         //Enable . disbaled other services
-        $wp_customize->add_setting($this->theme_options_name . "[other_service_section_enabled]", [
-            "default" => true,
+        $this->option_setting($wp_customize, "other_service_section_enabled", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[other_service_section_enabled]", [
@@ -181,11 +167,9 @@ class Plugin_Service_Customizer extends Plugin_Customizer {
         ]);
     
         //Sarvice title
-        $wp_customize->add_setting($this->theme_options_name . "[other_service_title]", [
-            "default" => esc_html__("Other services", DJS_POSTTYPE_PLUGIN),
+        $this->option_setting($wp_customize, "other_service_title", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[other_service_title]", [
@@ -197,11 +181,9 @@ class Plugin_Service_Customizer extends Plugin_Customizer {
     
         //other service description
         //Service title
-        $wp_customize->add_setting($this->theme_options_name . "[other_service_description]", [
-            "default" => esc_html__("We offer great services to our clients", DJS_POSTTYPE_PLUGIN),
+        $this->option_setting($wp_customize, "other_service_description", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[other_service_description]", [
@@ -226,11 +208,9 @@ class Plugin_Service_Customizer extends Plugin_Customizer {
         );
     
         //Enable and disabled service callout Section
-        $wp_customize->add_setting($this->theme_options_name . "[call_out_area_enabled]", [
-            "default" => true,
+        $this->option_setting($wp_customize, "call_out_area_enabled", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[call_out_area_enabled]", [
@@ -240,11 +220,9 @@ class Plugin_Service_Customizer extends Plugin_Customizer {
         ]);
     
         // add section to manage callout
-        $wp_customize->add_setting($this->theme_options_name . "[call_out_title]", [
-            "default" => esc_html__("Wallstreet is an elegant and modern theme for business websites.", DJS_POSTTYPE_PLUGIN),
+        $this->option_setting($wp_customize, "call_out_title", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[call_out_title]", [
@@ -253,11 +231,9 @@ class Plugin_Service_Customizer extends Plugin_Customizer {
             "type" => "text",
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[call_out_text]", [
-            "default" => "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec eros elit, pretium et adipiscing vel, consectetur adipiscing elit.",
+        $this->option_setting($wp_customize, "call_out_text", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[call_out_text]", [
@@ -266,11 +242,9 @@ class Plugin_Service_Customizer extends Plugin_Customizer {
             "type" => "text",
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[call_out_button_text]", [
-            "default" => esc_html__("Purchase Now", DJS_POSTTYPE_PLUGIN),
+        $this->option_setting($wp_customize, "call_out_button_text", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[call_out_button_text]", [
@@ -279,11 +253,9 @@ class Plugin_Service_Customizer extends Plugin_Customizer {
             "type" => "text",
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[call_out_button_link]", [
-            "default" => "#",
+        $this->option_setting($wp_customize, "call_out_button_link", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_url",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[call_out_button_link]", [
@@ -292,11 +264,9 @@ class Plugin_Service_Customizer extends Plugin_Customizer {
             "type" => "text",
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[call_out_button_link_target]", [
+        $this->option_setting($wp_customize, "call_out_button_link_target", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
-            "default" => true,
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[call_out_button_link_target]", [

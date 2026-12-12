@@ -9,7 +9,7 @@
  */
 defined('ABSPATH') or die('Hm, Are you ok?');
 
-class Plugin_Post_Type_Slugs_Customizer extends Plugin_Customizer {
+class Plugin_Post_Type_Slugs_Customizer extends Plugin_PostTypes_Customizer {
     
     public function customize_register_panel($wp_customize) {}
 
@@ -23,10 +23,8 @@ class Plugin_Post_Type_Slugs_Customizer extends Plugin_Customizer {
 
     public function customize_register_settings_and_controls($wp_customize) {    
         // Slider Slug
-        $wp_customize->add_setting($this->theme_options_name . "[slider_slug]", [
-            "default" => "slider",
+        $this->option_setting($wp_customize, "slider_slug", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[slider_slug]", [
@@ -36,10 +34,8 @@ class Plugin_Post_Type_Slugs_Customizer extends Plugin_Customizer {
         ]);
     
         // services_slug
-        $wp_customize->add_setting($this->theme_options_name . "[service_slug]", [
-            "default" => "service",
+        $this->option_setting($wp_customize, "service_slug", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
         $wp_customize->add_control($this->theme_options_name . "[service_slug]", [
             "label" => esc_html__("Service slug", DJS_POSTTYPE_PLUGIN),
@@ -48,10 +44,8 @@ class Plugin_Post_Type_Slugs_Customizer extends Plugin_Customizer {
         ]);
     
         // team_slug
-        $wp_customize->add_setting($this->theme_options_name . "[team_slug]", [
-            "default" => "team",
+        $this->option_setting($wp_customize, "team_slug", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[team_slug]", [
@@ -61,10 +55,8 @@ class Plugin_Post_Type_Slugs_Customizer extends Plugin_Customizer {
         ]);
     
         //products_slug
-        $wp_customize->add_setting($this->theme_options_name . "[portfolio_slug]", [
-            "default" => "portfolio",
+        $this->option_setting($wp_customize, "portfolio_slug", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[portfolio_slug]", [
@@ -74,10 +66,8 @@ class Plugin_Post_Type_Slugs_Customizer extends Plugin_Customizer {
         ]);
     
         //Portfolio category Slug
-        $wp_customize->add_setting($this->theme_options_name . "[wallstreet_products_category_slug]", [
-            "default" => "portfolio-categories",
+        $this->option_setting($wp_customize, "wallstreet_products_category_slug", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[wallstreet_products_category_slug]", [
@@ -87,10 +77,8 @@ class Plugin_Post_Type_Slugs_Customizer extends Plugin_Customizer {
         ]);
     
         // Testimonial Slug
-        $wp_customize->add_setting($this->theme_options_name . "[testimonial_slug]", [
-            "default" => "testimonial",
+        $this->option_setting($wp_customize, "testimonial_slug", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[testimonial_slug]", [
@@ -100,10 +88,8 @@ class Plugin_Post_Type_Slugs_Customizer extends Plugin_Customizer {
         ]);
     
         // Client Slug
-        $wp_customize->add_setting($this->theme_options_name . "[client_slug]", [
-            "default" => "client",
+        $this->option_setting($wp_customize, "client_slug", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[client_slug]", [
@@ -113,10 +99,8 @@ class Plugin_Post_Type_Slugs_Customizer extends Plugin_Customizer {
         ]);
     
         // Client Slug
-        $wp_customize->add_setting($this->theme_options_name . "[partner_slug]", [
-            "default" => "partner",
+        $this->option_setting($wp_customize, "partner_slug", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[partner_slug]", [

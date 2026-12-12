@@ -9,7 +9,7 @@
  */
 defined('ABSPATH') or die('Hm, Are you ok?');
 
-class Plugin_Slider_Customizer extends Plugin_Customizer {
+class Plugin_Slider_Customizer extends Plugin_PostTypes_Customizer {
 
     public function __construct() {
         parent::__construct();
@@ -49,11 +49,9 @@ class Plugin_Slider_Customizer extends Plugin_Customizer {
 
     public function customize_register_settings_and_controls($wp_customize) {
         //Hide slider
-        $wp_customize->add_setting($this->theme_options_name . "[home_slider_enabled]", [
-            "default" => true,
+        $this->option_setting($wp_customize, "home_slider_enabled", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
 
         $wp_customize->add_control($this->theme_options_name . "[home_slider_enabled]", [
@@ -63,9 +61,7 @@ class Plugin_Slider_Customizer extends Plugin_Customizer {
             "priority" => 100,
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[slidertype]", [
-            "default" => "base",
-            "type" => "option",
+        $this->option_setting($wp_customize, "slidertype", [
             "sanitize_callback" => "sanitize_text_field",
         ]);
     
@@ -81,9 +77,7 @@ class Plugin_Slider_Customizer extends Plugin_Customizer {
         ]);
     
         //Slider name
-        $wp_customize->add_setting($this->theme_options_name . "[revolutionslidername]", [
-            "default" => "startslider",
-            "type" => "option",
+        $this->option_setting($wp_customize, "revolutionslidername", [
             "sanitize_callback" => "sanitize_text_field",
         ]);
     
@@ -94,9 +88,7 @@ class Plugin_Slider_Customizer extends Plugin_Customizer {
         ]);
     
         //Slider animation
-        $wp_customize->add_setting($this->theme_options_name . "[animation]", [
-            "default" => "slide",
-            "type" => "option",
+        $this->option_setting($wp_customize, "animation", [
             "sanitize_callback" => "sanitize_text_field",
         ]);
     
@@ -112,9 +104,7 @@ class Plugin_Slider_Customizer extends Plugin_Customizer {
         ]);
     
         //Slider animation
-        $wp_customize->add_setting($this->theme_options_name . "[slide_direction]", [
-            "default" => "horizontal",
-            "type" => "option",
+        $this->option_setting($wp_customize, "slide_direction", [
             "sanitize_callback" => "sanitize_text_field",
         ]);
     
@@ -129,9 +119,7 @@ class Plugin_Slider_Customizer extends Plugin_Customizer {
             ],
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[animationSpeed]", [
-            "default" => "1500",
-            "type" => "option",
+        $this->option_setting($wp_customize, "animationSpeed", [
             "sanitize_callback" => "sanitize_text_field",
         ]);
     
@@ -156,9 +144,7 @@ class Plugin_Slider_Customizer extends Plugin_Customizer {
         ]);
     
         // Slide show speed
-        $wp_customize->add_setting($this->theme_options_name . "[slideshowSpeed]", [
-            "default" => "2500",
-            "type" => "option",
+        $this->option_setting($wp_customize, "slideshowSpeed", [
             "sanitize_callback" => "sanitize_text_field",
         ]);
     
@@ -182,10 +168,8 @@ class Plugin_Slider_Customizer extends Plugin_Customizer {
             ],
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[slideroundcorner]", [
-            "default" => 100,
+        $this->option_setting($wp_customize, "slideroundcorner", [
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[slideroundcorner]", [
@@ -201,11 +185,9 @@ class Plugin_Slider_Customizer extends Plugin_Customizer {
             "sanitize_callback" => "sanitize_text_field",
         ]);    
     
-        $wp_customize->add_setting($this->theme_options_name . "[home_slider_desktop_title_enabled]", [
-            "default" => true,
+        $this->option_setting($wp_customize, "home_slider_desktop_title_enabled", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[home_slider_desktop_title_enabled]", [
@@ -215,11 +197,9 @@ class Plugin_Slider_Customizer extends Plugin_Customizer {
             "priority" => 100,
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[home_slider_desktop_subtitle_enabled]", [
-            "default" => true,
+        $this->option_setting($wp_customize, "home_slider_desktop_subtitle_enabled", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[home_slider_desktop_subtitle_enabled]", [
@@ -229,11 +209,9 @@ class Plugin_Slider_Customizer extends Plugin_Customizer {
             "priority" => 100,
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[home_slider_desktop_desc_enabled]", [
-            "default" => true,
+        $this->option_setting($wp_customize, "home_slider_desktop_desc_enabled", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[home_slider_desktop_desc_enabled]", [
@@ -243,11 +221,9 @@ class Plugin_Slider_Customizer extends Plugin_Customizer {
             "priority" => 100,
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[home_slider_desktop_button_enabled]", [
-            "default" => true,
+        $this->option_setting($wp_customize, "home_slider_desktop_button_enabled", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[home_slider_desktop_button_enabled]", [
@@ -257,11 +233,9 @@ class Plugin_Slider_Customizer extends Plugin_Customizer {
             "priority" => 100,
         ]);    
     
-        $wp_customize->add_setting($this->theme_options_name . "[home_slider_mobile_title_enabled]", [
-            "default" => true,
+        $this->option_setting($wp_customize, "home_slider_mobile_title_enabled", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[home_slider_mobile_title_enabled]", [
@@ -271,11 +245,9 @@ class Plugin_Slider_Customizer extends Plugin_Customizer {
             "priority" => 100,
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[home_slider_mobile_subtitle_enabled]", [
-            "default" => true,
+        $this->option_setting($wp_customize, "home_slider_mobile_subtitle_enabled", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[home_slider_mobile_subtitle_enabled]", [
@@ -285,11 +257,9 @@ class Plugin_Slider_Customizer extends Plugin_Customizer {
             "priority" => 100,
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[home_slider_mobile_desc_enabled]", [
-            "default" => true,
+        $this->option_setting($wp_customize, "home_slider_mobile_desc_enabled", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[home_slider_mobile_desc_enabled]", [
@@ -299,11 +269,9 @@ class Plugin_Slider_Customizer extends Plugin_Customizer {
             "priority" => 100,
         ]);
     
-        $wp_customize->add_setting($this->theme_options_name . "[home_slider_mobile_button_enabled]", [
-            "default" => true,
+        $this->option_setting($wp_customize, "home_slider_mobile_button_enabled", [
             "capability" => "edit_theme_options",
             "sanitize_callback" => "sanitize_text_field",
-            "type" => "option",
         ]);
     
         $wp_customize->add_control($this->theme_options_name . "[home_slider_mobile_button_enabled]", [
