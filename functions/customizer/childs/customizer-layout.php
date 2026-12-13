@@ -11,7 +11,7 @@ defined('ABSPATH') or die('Hm, Are you ok?');
 
 // Abschnitte der Startseite, die der Layout-Manager kennt (template-parts/index/selector.php des Themes).
 function djs_front_page_sections(): array {
-    return ["service", "portfolio", "team", "blog", "testimonials", "features", "client", "partner", "content", "tools"];
+    return ["service", "portfolio", "team", "blog", "testimonials", "features", "client", "partner", "content", "tools", "profile"];
 }
 
 // Liste der Abschnitte ("service,portfolio,...") - nur bekannte Namen, jeder einmal, in der gegebenen
