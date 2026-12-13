@@ -1,5 +1,14 @@
 ### Versionhistory
 
+#### Version 1.27.3:
+
+    1. Accent styles of the theme (DJS-Wallstreet-Pro 3.53.0 or newer, any style but "Classic"):
+       result cards, key figure tiles, tool notices and the output tables and code blocks of older
+       tools no longer have a coloured edge on the left. Cards and notices keep their meaning: the
+       state (ok, bad, warn, off) or the level (notice, strict, danger) colours the whole 1px
+       border instead. With the classic style and with other themes nothing changes
+    2. tests/accent-style.test.js: every rule with a coloured left edge has its counterpart
+
 #### Version 1.27.2:
 
     1. Theme layout manager: new home page section "profile" (company or person, theme 3.49.0 or

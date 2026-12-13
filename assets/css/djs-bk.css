@@ -3,3 +3,5 @@
 /* gesperrte Wahl nicht als aktiv zeigen */
 .djs-sb .bk-form.bk-form[role=radio]:disabled[aria-checked=true]{border-color:rgba(255,255,255,.14);background:rgba(0,0,0,.3);box-shadow:none;font-weight:inherit}
 .djs-sb .bk-form[role=radio]:disabled[aria-checked=true] svg{color:inherit;opacity:.75}
+/* Akzentstile des Themes (.accent-new): Kennzahl-Kacheln ohne farbige Kante links */
+.accent-new .djs-sb .bk-kz__f{border-left:1px solid rgba(255,255,255,.12)}
