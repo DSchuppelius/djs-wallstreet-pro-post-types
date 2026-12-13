@@ -527,3 +527,22 @@ table:is(#angular-app, #angularapp):not(.input) > tbody > tr > td { display: blo
         max-width: none;
     }
 }
+
+/* --- Akzentstile des Themes (DJS-Wallstreet-Pro ab 3.53.0, Klasse .accent-new am <body>) ---
+   In allen Akzentstilen ausser dem klassischen gibt es keine farbige Kante links. Karten und
+   Hinweise behalten ihre Aussage: der Zustand (ok, bad, warn, off) bzw. die Stufe (Hinweis,
+   streng, Gefahr) faerbt dann die ganze 1px-Kante. tests/accent-style.test.js gleicht ab, dass
+   jede Regel mit farbiger Kante links hier ihr Gegenstueck hat. */
+.accent-new .djs-sb__card {
+    --state: color-mix(in oklab, currentColor 14%, transparent);
+    border: 1px solid var(--state);
+}
+.accent-new .djs-sb__card[data-state=ok] { --state: color-mix(in oklab, #7bd88f 75%, transparent); }
+.accent-new .djs-sb__card[data-state=bad] { --state: color-mix(in oklab, #ff6b6b 75%, transparent); }
+.accent-new .djs-sb__card[data-state=warn] { --state: color-mix(in oklab, #ffc94d 75%, transparent); }
+.accent-new .djs-sb__card[data-state=off] { --state: color-mix(in oklab, currentColor 30%, transparent); }
+.accent-new .djs-tool-notice { border: 1px solid color-mix(in oklab, var(--color-info, #38bdf8) 55%, transparent); }
+.accent-new .djs-tool-notice--strict { border-color: color-mix(in oklab, var(--color-warning, #f5a524) 65%, transparent); }
+.accent-new .djs-tool-notice--gefahr { border-color: color-mix(in oklab, var(--gefahr) 55%, transparent); }
+.accent-new #angular-app table.output { border-left: 1px solid rgba(255, 255, 255, .12); }
+.accent-new #angular-app pre.wp-block-code { border-left: 1px solid rgba(255, 255, 255, .12); }
