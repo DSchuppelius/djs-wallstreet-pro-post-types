@@ -1,5 +1,10 @@
 ### Versionhistory
 
+#### Version 1.27.2:
+
+    1. Theme layout manager: new home page section "profile" (company or person, theme 3.49.0 or
+       newer). It is switched off until it is dragged to "Enable"; older themes ignore it
+
 #### Version 1.27.1:
 
     1. Page cache: collected emptying no longer uses a cron event. 1.27.0 scheduled it on the site
