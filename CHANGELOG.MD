@@ -1,5 +1,18 @@
 ### Versionhistory
 
+#### Version 1.27.4:
+
+    1. Web app: when the browser supports the app, <html> carries the class djs-app-capable before
+       the first paint - set by the inline script in the head that already holds the app's
+       settings, with the same condition as djs-app.js (a test keeps both equal). DJS-Wallstreet-Pro
+       3.60.1 shows the button "App & offline" with it right away; until now it appeared only once
+       the script had run and pushed the content of the toolbox down (layout shift). djs-app.js
+       sets the class as well, for pages from a cache that still carry the old inline script
+    2. Tests: the throttle of the view counter was checked with addresses from the ranges for
+       documentation (2001:db8::/32). PHP up to 8.2 treats them as reserved, so nothing was
+       throttled and two checks failed under PHP 8.0-8.2. The tests use public addresses now; the
+       plugin itself did not change
+
 #### Version 1.27.3:
 
     1. Accent styles of the theme (DJS-Wallstreet-Pro 3.53.0 or newer, any style but "Classic"):

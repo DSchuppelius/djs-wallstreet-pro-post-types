@@ -9,7 +9,9 @@
  * Web-App der Website (functions/tools/app.php, Anleitung: docs/APP.md): installieren und Seiten
  * fuer unterwegs speichern. Das Skript zeigt selbst nichts an - die Knoepfe baut das Theme und ruft
  * window.djsApp auf. Jede Aenderung meldet das Ereignis "djs-app:change" an document (detail: der
- * Zustand), ohne Netz traegt <html> die Klasse djs-app-offline.
+ * Zustand), ohne Netz traegt <html> die Klasse djs-app-offline. Kann der Browser die App, traegt <html>
+ * djs-app-capable - gesetzt schon vom Inline-Skript im <head> (functions/tools/app.php), hier nur
+ * bestaetigt (eine Seite aus dem Cache kann noch das Inline-Skript ohne die Klasse tragen).
  *
  * Der Service Worker startet erst, wenn jemand die App installiert, sie installiert oeffnet oder
  * "Offline speichern" einschaltet. Vorher legt die Website nichts auf dem Geraet ab. Wer es im
@@ -66,6 +68,7 @@
     const emit = () => {
         doc.documentElement.classList.toggle("djs-app-offline", !state.online);
         doc.documentElement.classList.toggle("djs-app-standalone", state.standalone);
+        doc.documentElement.classList.toggle("djs-app-capable", state.supported);
         doc.dispatchEvent(new CustomEvent("djs-app:change", { detail: Object.assign({}, state) }));
     };
 

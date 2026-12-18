@@ -314,20 +314,25 @@ check("Netz: IPv6 gleiches /64", djs_tools_hits_network("2001:db8:1:2::1"), djs_
 check("Netz: IPv6 anderes /64", djs_tools_hits_network("2001:db8:1:2::1") === djs_tools_hits_network("2001:db8:1:3::1"), false);
 check("Netz: ungueltig", djs_tools_hits_network("kaputt"), "");
 
+// Gedrosselt wird nur fuer Besucheradressen - die Beispiele muessen in jeder PHP-Version als oeffentlich
+// gelten. Die Bereiche fuer Dokumentation (2001:db8::/32, 198.51.100.0/24 ...) stuft PHP bis 8.2 als
+// reserviert ein, ab 8.3 nicht mehr; mit ihnen schlug die Drossel unter 8.0 bis 8.2 nie an.
 foreach ([false, true] as $ext_cache) {
     $transients = [];
     $cache = [];
     $label = $ext_cache ? "Objekt-Cache" : "Transient";
-    check("Drossel ($label): erster Aufruf zaehlt", djs_tools_hits_throttled(5, "2001:db8:1:2::1"), false);
-    check("Drossel ($label): gleiches Netz, gleiches Tool", djs_tools_hits_throttled(5, "2001:db8:1:2::77"), true);
-    check("Drossel ($label): anderes Tool", djs_tools_hits_throttled(6, "2001:db8:1:2::1"), false);
-    check("Drossel ($label): anderes Netz", djs_tools_hits_throttled(5, "198.51.100.7"), false);
+    check("Drossel ($label): erster Aufruf zaehlt", djs_tools_hits_throttled(5, "2a01:4f8:1:2::1"), false);
+    check("Drossel ($label): gleiches Netz, gleiches Tool", djs_tools_hits_throttled(5, "2a01:4f8:1:2::77"), true);
+    check("Drossel ($label): anderes Tool", djs_tools_hits_throttled(6, "2a01:4f8:1:2::1"), false);
+    check("Drossel ($label): anderes Netz", djs_tools_hits_throttled(5, "8.8.8.8"), false);
+    check("Drossel ($label): anderes Netz, zweiter Aufruf", djs_tools_hits_throttled(5, "8.8.8.8"), true);
 }
-check("Drossel: keine IP-Adresse im Schluessel", (bool) preg_grep("/203|2001|198/", array_keys($transients)), false);
+// Weder Punkt (IPv4) noch Doppelpunkt (IPv6): Im Schluessel steht nur der Hash
+check("Drossel: keine IP-Adresse im Schluessel", (bool) preg_grep("/[.:]/", array_keys($transients)), false);
 
 // Hinter einem Proxy ohne Filter djs_tools_hits_client_ip haben alle Besucher dieselbe private oder
 // Loopback-Adresse - dort darf nicht gedrosselt werden, sonst zaehlt jedes Tool nur einmal je Fenster.
-check("Besucheradresse: oeffentliche IPv4", djs_tools_hits_is_client_address("203.0.113.5"), true);
+check("Besucheradresse: oeffentliche IPv4", djs_tools_hits_is_client_address("8.8.8.8"), true);
 check("Besucheradresse: oeffentliche IPv6", djs_tools_hits_is_client_address("2a01:4f8::1"), true);
 foreach (["10.0.0.5", "172.20.0.1", "192.168.251.94", "127.0.0.1", "169.254.1.1", "::1", "fd00::1", "fe80::1", "", "kaputt"] as $proxy) {
     check("Keine Besucheradresse: '$proxy'", djs_tools_hits_is_client_address($proxy), false);
