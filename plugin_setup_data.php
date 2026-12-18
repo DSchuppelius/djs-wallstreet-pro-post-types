@@ -89,7 +89,7 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
 
             // Theme Features
             "theme_feature_enabled" => true,
-            "theme_feature_image" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "/images/desk-image.png",
+            "theme_feature_image" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "images/desk-image.png",
             "feature_image_link" => "#",
             "image_link_target" => true,
             "theme_feature_title" => "Core features of theme",
@@ -102,7 +102,7 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "theme_third_feature_icon" => "fa-bolt",
             "theme_third_title" => "Incredibly flexible",
             "theme_third_description" => "Perspiciatis unde omnis iste natus error sit voluptaem omnis iste.",
-            "theme_feature_background" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "/images/tweet-bg.jpg",
+            "theme_feature_background" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "images/tweet-bg.jpg",
             "theme_feature_background_fixed" => false,
 
             // Client
@@ -189,7 +189,7 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "testimonial_scroll_items" => "1",
             "testimonial_timeout_duration" => "2000",
             "testimonial_scroll_duration" => "1500",
-            "testimonial_background" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "/images/testimonial-bg.jpg",
+            "testimonial_background" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "images/testimonial-bg.jpg",
         ];
     }
 
@@ -222,7 +222,7 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "theme_first_title" => __("Incredibly flexible", DJS_POSTTYPE_PLUGIN),
             "theme_second_title" => __("Incredibly flexible", DJS_POSTTYPE_PLUGIN),
             "theme_third_title" => __("Incredibly flexible", DJS_POSTTYPE_PLUGIN),
-            "theme_feature_background" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "/images/tweet-bg.jpg",
+            "theme_feature_background" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "images/tweet-bg.jpg",
 
             // Client
             "home_client_title" => __("Our Clients", DJS_POSTTYPE_PLUGIN),

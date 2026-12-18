@@ -32,7 +32,7 @@ function testimonial_type() {
         "menu_position" => 20,
         "rewrite" => ["slug" => $current_setup->get("testimonial_slug")],
         "public" => true,
-        "menu_icon" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "/images/testimonial.png",
+        "menu_icon" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "images/testimonial.png",
     ]);
 }
 add_action("init", "testimonial_type");

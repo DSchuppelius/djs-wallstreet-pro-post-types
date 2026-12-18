@@ -31,7 +31,7 @@ function partner_type() {
         "menu_position" => 20,
         "rewrite" => ["slug" => $current_setup->get("partner_slug")],
         "public" => true,
-        "menu_icon" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "/images/partner.png",
+        "menu_icon" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "images/partner.png",
     ]);
 }
 add_action("init", "partner_type");
