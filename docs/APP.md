@@ -114,8 +114,10 @@ Das Plugin zeigt selbst nichts an. `window.djsApp` (aus `djs-app.js`, im Kopf ge
 | `status()` | `{ pages: [{ url, title, stored, pinned }], assets, bytes }` |
 
 Jede Änderung meldet das Ereignis `djs-app:change` an `document`. Ohne Netz trägt `<html>` die Klasse
-`djs-app-offline`, in der installierten App `djs-app-standalone`. DJS-Wallstreet-Pro (ab 3.41.0) baut
-daraus den Knopf „App & offline“, das Fenster „Als App nutzen“ und den Hinweis ohne Netz.
+`djs-app-offline`, in der installierten App `djs-app-standalone`. Kann der Browser die App, trägt `<html>`
+schon vor dem ersten Bild `djs-app-capable` (ab 1.27.4, gesetzt vom Inline-Skript im `<head>`).
+DJS-Wallstreet-Pro (ab 3.41.0) baut daraus den Knopf „App & offline“, das Fenster „Als App nutzen“ und
+den Hinweis ohne Netz; ab 3.60.1 steht der Knopf mit `djs-app-capable` vom ersten Bild an da.
 
 Filter: `djs_app_enabled`, `djs_app_site` (Farben: `theme_color`, `background_color`), `djs_app_manifest`,
 `djs_app_icons`, `djs_app_start`, `djs_app_root`, `djs_app_language_base`, `djs_app_data`,

@@ -63,7 +63,7 @@ class FakeChannel {
  */
 function load({ mode = "ok", flag = null, standalone = false, serviceWorker = true } = {}) {
     const values = new Map(flag === null ? [] : [[KEY, flag]]);
-    const env = { mode, messages: [], events: [], registers: 0, registration: null, unregistered: false, values };
+    const env = { mode, messages: [], events: [], registers: 0, registration: null, unregistered: false, values, classes: new Map() };
     env.reply = (message) => (message.type === "status" ? { ok: true, pages: [], assets: 0 } : { ok: true, stored: 1 });
 
     const container = {
@@ -124,7 +124,7 @@ function load({ mode = "ok", flag = null, standalone = false, serviceWorker = tr
             storage: { persist: async () => true, estimate: async () => ({ usage: 2048 }) },
         },
         document: {
-            documentElement: { classList: { toggle: () => undefined } },
+            documentElement: { classList: { toggle: (name, on) => env.classes.set(name, !!on) } },
             dispatchEvent: (event) => env.events.push(plain(event.detail)),
         },
         CustomEvent: class {
@@ -222,4 +222,19 @@ test("Ohne Service Worker im Browser: nicht unterstuetzt, nichts wird angemeldet
     assert.equal(env.app.state.supported, false);
     assert.deepEqual(plain(await env.app.enable()), { ok: false, error: "unsupported" });
     assert.equal(env.flag(), null);
+});
+
+test("Bedingung fuer djs-app-capable: im Inline-Skript (app.php) dieselbe wie supported in djs-app.js", () => {
+    const php = fs.readFileSync(path.join(__dirname, "..", "functions", "tools", "app.php"), "utf8");
+    const match = php.match(/const DJS_APP_CAPABLE_JS = '([^']+)';/);
+    assert.ok(match, "DJS_APP_CAPABLE_JS fehlt in app.php");
+    assert.ok(SOURCE.includes("const supported = !!(config && config.sw && " + match[1] + ");"), "supported in djs-app.js weicht ab: " + match[1]);
+});
+
+test("djs-app-capable an <html> folgt supported - auch wenn das Inline-Skript sie nicht gesetzt hat", () => {
+    for (const serviceWorker of [true, false]) {
+        const env = load({ serviceWorker });
+        assert.equal(env.app.state.supported, serviceWorker);
+        assert.equal(env.classes.get("djs-app-capable"), serviceWorker);
+    }
 });

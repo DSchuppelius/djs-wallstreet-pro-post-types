@@ -21,6 +21,12 @@ defined('ABSPATH') or die('Hm, Are you ok?');
 
 require_once DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/class-tool-app.php";
 
+// Kann der Browser die App (Service Worker, sicherer Kontext, Cache, Nachrichtenkanal)? Dieselbe
+// Bedingung wie "supported" in djs-app.js (tests/djs-app.test.js gleicht beide ab). Sie laeuft schon im
+// <head>, vor dem ersten Bild, und setzt die Klasse djs-app-capable an <html>: Das Theme zeigt die
+// Knoepfe der App damit gleich. Zeigte erst das Skript sie, rueckte der Inhalt darunter nach.
+const DJS_APP_CAPABLE_JS = '"serviceWorker" in navigator && window.isSecureContext && window.caches && window.MessageChannel';
+
 /** Bietet sich die Website als App an? Toolbox > Einstellungen > Web-App, Filter djs_app_enabled. */
 function djs_app_enabled(): bool {
     return (bool) apply_filters("djs_app_enabled", !djs_tool_setting("tool_app_off", false));
@@ -371,7 +377,8 @@ add_action("wp_enqueue_scripts", function (): void {
         "scope" => DJS_Tool_App::path(djs_app_root()),
         "start" => djs_app_start(),
         "offline" => djs_app_url("offline"),
-    ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) . ";", "before");
+    ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) . ";\n"
+        . "if (" . DJS_APP_CAPABLE_JS . ") document.documentElement.classList.add(\"djs-app-capable\");", "before");
 });
 
 // ---------- Website-Zustand ----------
