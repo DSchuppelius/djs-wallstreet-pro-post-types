@@ -1,5 +1,14 @@
 ### Versionhistory
 
+#### Version 1.27.5:
+
+    1. Paths of the plugin's images no longer carry a double slash: DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI
+       already ends with "/", the defaults for the feature and testimonial backgrounds and the menu
+       icons of the post types added another one (".../assets//images/testimonial-bg.jpg" in the
+       HTML of the start page). A value already saved in the Customizer keeps its address
+    2. tests/paths.test.php: no path behind a constant that ends with "/" starts with another one;
+       the constants are read from functions.php
+
 #### Version 1.27.4:
 
     1. Web app: when the browser supports the app, <html> carries the class djs-app-capable before

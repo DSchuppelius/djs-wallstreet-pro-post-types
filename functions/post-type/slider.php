@@ -32,7 +32,7 @@ function slider_type() {
         "menu_position" => 20,
         "rewrite" => ["slug" => $current_setup->get("slider_slug")],
         "public" => true,
-        "menu_icon" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "/images/slider.png",
+        "menu_icon" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "images/slider.png",
     ]);
 }
 add_action("init", "slider_type");

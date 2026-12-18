@@ -32,7 +32,7 @@ function team_type() {
         "menu_position" => 20,
         "rewrite" => ["slug" => $current_setup->get("team_slug")],
         "public" => true,
-        "menu_icon" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "/images/team.png",
+        "menu_icon" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "images/team.png",
     ]);
 }
 add_action("init", "team_type");

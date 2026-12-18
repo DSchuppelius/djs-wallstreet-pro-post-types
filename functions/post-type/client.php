@@ -31,7 +31,7 @@ function client_type() {
         "menu_position" => 20,
         "rewrite" => ["slug" => $current_setup->get("client_slug")],
         "public" => true,
-        "menu_icon" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "/images/client.png",
+        "menu_icon" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "images/client.png",
     ]);
 }
 add_action("init", "client_type");

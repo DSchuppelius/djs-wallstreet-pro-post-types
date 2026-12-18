@@ -32,7 +32,7 @@ function portfolio_type() {
         "public" => true,
         "menu_position" => 20,
         "public" => true,
-        "menu_icon" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "/images/portfolio.png",
+        "menu_icon" => DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "images/portfolio.png",
     ]);
 }
 add_action("init", "portfolio_type");
