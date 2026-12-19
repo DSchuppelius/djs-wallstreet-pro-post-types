@@ -163,6 +163,9 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "solution_system_slug" => "loesungen-system",
             "guide_slug" => "ratgeber",
             "guide_area_slug" => "ratgeber-bereich",
+            "media_slug" => "mediathek",
+            "media_topic_slug" => "mediathek-thema",
+            "media_sounds_slug" => "geraeusche",
 
             // Tools
             "tool_catalog_scope" => "own",
@@ -208,6 +211,18 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "guide_help_text" => "",
             "guide_help_button" => "Ask for help",
             "guide_help_url" => "",
+
+            // Media library
+            "media_catalog_scope" => "own",
+            "media_hub" => "main",
+            "media_archive_title" => "Media Library",
+            "media_archive_intro" => "Videos worth watching, sorted by topic - with their running time and the day until which they are available.",
+            "media_view" => "shelf",
+            "media_evening_skip" => "filme",
+            "media_provider_text" => true,
+            "media_sounds_title" => "Sounds",
+            "media_sounds_intro" => "Recordings to tap. Several of them can play at the same time.",
+            "media_comments_open" => false,
 
             // Testimonial Settings
             "testimonial_slide_type" => "scroll",
@@ -287,6 +302,12 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "guide_archive_intro" => __("Step by step to the goal. Ticks and notes stay in your browser, so you can continue later.", DJS_POSTTYPE_PLUGIN),
             "guide_help_title" => __("Stuck?", DJS_POSTTYPE_PLUGIN),
             "guide_help_button" => __("Ask for help", DJS_POSTTYPE_PLUGIN),
+
+            // Media library
+            "media_archive_title" => __("Media Library", DJS_POSTTYPE_PLUGIN),
+            "media_archive_intro" => __("Videos worth watching, sorted by topic - with their running time and the day until which they are available.", DJS_POSTTYPE_PLUGIN),
+            "media_sounds_title" => __("Sounds", DJS_POSTTYPE_PLUGIN),
+            "media_sounds_intro" => __("Recordings to tap. Several of them can play at the same time.", DJS_POSTTYPE_PLUGIN),
         ];
     }
 }

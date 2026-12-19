@@ -68,8 +68,21 @@ if (!class_exists('DJS_Network_Index')) {
             return "djs_index_" . $this->name . "_network";
         }
 
-        // Baut den Index neu, sobald sich ein Eintrag, ein Bereich oder eins der Felder aendert.
-        public function watch(string $post_type, string $taxonomy, string $meta_prefix, string $term_meta = ""): void {
+        // Kopf aller Indexe: [Seite => ["n" => Zahl der Eintraege, "site" => Angaben zur Seite]]. Jede Seite des
+        // Netzwerks fragt bei jedem Aufruf, ob es Eintraege gibt und wohin die Uebersicht gehoert - dafuer muss sie
+        // die Eintraege selbst (bei einer grossen Mediathek ein Megabyte) nicht lesen.
+        private function heads_key(): string {
+            return "djs_index_" . $this->name . "_heads";
+        }
+
+        private function heads(): array {
+            $heads = get_site_option($this->heads_key(), []);
+            return is_array($heads) ? $heads : [];
+        }
+
+        // Baut den Index neu, sobald sich ein Eintrag, ein Bereich oder eins der Felder aendert. $meta_prefixes: ein
+        // Anfang der Feldnamen oder mehrere.
+        public function watch(string $post_type, string $taxonomy, string|array $meta_prefixes, string $term_meta = ""): void {
             $this->post_type = $post_type;
             foreach (["save_post_" . $post_type, "edited_" . $taxonomy, "delete_" . $taxonomy, "update_option_blogname"] as $hook) {
                 add_action($hook, [$this, "schedule"]);
@@ -85,9 +98,9 @@ if (!class_exists('DJS_Network_Index')) {
                 }
             }, 10, 4);
             foreach (["added", "updated", "deleted"] as $event) {
-                add_action($event . "_post_meta", function ($meta_id, $post_id, $key) use ($post_type, $meta_prefix): void {
+                add_action($event . "_post_meta", function ($meta_id, $post_id, $key) use ($post_type, $meta_prefixes): void {
                     // Das Beitragsbild gehoert nicht dazu - die Eintraege tragen keins.
-                    if (is_string($key) && str_starts_with($key, $meta_prefix) && get_post_type((int) $post_id) === $post_type) {
+                    if (is_string($key) && array_filter((array) $meta_prefixes, static fn(string $prefix): bool => str_starts_with($key, $prefix)) && get_post_type((int) $post_id) === $post_type) {
                         $this->schedule();
                     }
                 }, 10, 3);
@@ -124,6 +137,11 @@ if (!class_exists('DJS_Network_Index')) {
 
             $before = get_site_option($this->key());
             update_site_option($this->key(), ["built" => time(), "v" => $this->version, "site" => $site, "entries" => $entries]);
+            $head = ["v" => $this->version, "n" => count($entries), "site" => $site];
+            $heads = $this->heads();
+            if (($heads[get_current_blog_id()] ?? null) !== $head) {
+                update_site_option($this->heads_key(), [get_current_blog_id() => $head] + $heads);
+            }
             $this->forget();
             // Speichern ohne Aenderung laesst den Seiten-Cache stehen. Streng verglichen: "0709" und "709"
             // sind fuer PHP sonst gleich.
@@ -177,8 +195,24 @@ if (!class_exists('DJS_Network_Index')) {
             return $this->network = $all;
         }
 
+        // Gibt es Eintraege - auf dieser Seite oder im ganzen Netzwerk?
+        public function any(bool $network = false): bool {
+            $heads = $this->heads();
+            // Fehlt der Kopf oder ist der Index veraltet, baut entries() beides
+            if ((int) ($heads[get_current_blog_id()]["v"] ?? 0) !== $this->version && did_action("init")) {
+                $this->rebuild();
+                $heads = $this->heads();
+            }
+            $counts = array_map(static fn($head): int => (int) ($head["n"] ?? 0), $heads);
+            return $network ? array_sum($counts) > 0 : ($counts[get_current_blog_id()] ?? 0) > 0;
+        }
+
         // Angaben einer Seite des Netzwerks, wie build_site sie geliefert hat; leer ohne Index.
         public function site(int $blog_id): array {
+            $site = $this->heads()[$blog_id]["site"] ?? null;
+            if (is_array($site)) {
+                return $site;
+            }
             $index = get_site_option($this->key($blog_id));
             return is_array($index) && is_array($index["site"] ?? null) ? $index["site"] : [];
         }
@@ -191,9 +225,12 @@ if (!class_exists('DJS_Network_Index')) {
         // Verwirft Indexe, die der jeweils naechste Aufruf ihrer Seite neu baut (z. B. andere Sprachen
         // oder andere Adressen). Ohne Angabe der Index dieser Seite.
         public function drop(array $blog_ids = []): void {
+            $heads = $this->heads();
             foreach ($blog_ids ?: [get_current_blog_id()] as $blog_id) {
                 delete_site_option($this->key((int) $blog_id));
+                unset($heads[(int) $blog_id]);
             }
+            update_site_option($this->heads_key(), $heads);
             $this->forget();
         }
     }

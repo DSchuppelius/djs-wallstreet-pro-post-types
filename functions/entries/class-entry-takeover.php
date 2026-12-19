@@ -11,7 +11,7 @@ defined('ABSPATH') or die('Hm, Are you ok?');
 
 if (!class_exists('DJS_Entry_Takeover')) {
     /**
-     * Uebernimmt vorhandene Beitraege in einen Inhaltstyp (Fehler und Loesungen, Ratgeber) und stellt sie
+     * Uebernimmt vorhandene Beitraege in einen Inhaltstyp (Fehler und Loesungen, Ratgeber, Mediathek) und stellt sie
      * wieder zurueck - samt der Seite in der Verwaltung dafuer.
      *
      * Ein Beitrag wechselt nur seinen Typ: ID, Kommentare, Bilder, Kategorien und Uebersetzungen bleiben.
@@ -24,6 +24,7 @@ if (!class_exists('DJS_Entry_Takeover')) {
      *   page             Kurzname der Seite in der Verwaltung
      *   no_area          Muster der Kategorien, die kein Bereich sind (zusaetzlich zu "Allgemein")
      *   slug, index      Funktionen: Anfang der Adressen, Verzeichnis
+     *   area             auf Wunsch Funktion(WP_Post): Vorschlag fuer den Bereich; "" heisst: nach der Kategorie
      *   suggest          Funktion(): IDs der Beitraege, die nach einem solchen Eintrag aussehen
      *   row              Funktion(WP_Post): Angaben zu einer Zeile des Probelaufs - "notes" (Hinweise), "ready"
      *                    (erkennbar gegliedert) und was cells und convert davon brauchen
@@ -177,7 +178,12 @@ if (!class_exists('DJS_Entry_Takeover')) {
         }
 
         // Vorschlag fuer den Bereich: die tiefste Kategorie des Beitrags, die keine Sammelkategorie ist.
-        private function area(int $post_id): string {
+        private function area(WP_Post $post): string {
+            $own = isset($this->config["area"]) ? (string) ($this->config["area"])($post) : "";
+            if ($own !== "") {
+                return $own;
+            }
+            $post_id = $post->ID;
             $skip = '~allgemein|uncategorized|anleitung|tipps|' . $this->config["no_area"] . '~iu';
             $best = ["", -1];
             foreach (get_the_category($post_id) as $category) {
@@ -214,7 +220,7 @@ if (!class_exists('DJS_Entry_Takeover')) {
                     "post" => $post,
                     "old_url" => (string) get_permalink($post),
                     "new_url" => home_url(user_trailingslashit(($this->config["slug"])() . "/" . $post->post_name)),
-                    "area" => $this->area($post_id),
+                    "area" => $this->area($post),
                     "notes" => $notes,
                     // Vorab angehakt ist nur, was erkennbar gegliedert und unauffaellig ist.
                     "checked" => $row["ready"] && !$notes,

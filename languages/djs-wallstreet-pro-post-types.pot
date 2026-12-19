@@ -2771,3 +2771,238 @@ msgstr ""
 #: plugin_setup_data.php:289
 msgid "Ask for help"
 msgstr ""
+
+#: functions/media/fields.php:27
+msgid "Running time in minutes"
+msgstr ""
+
+#: functions/media/fields.php:27
+msgid "Only if it is missing or wrong above."
+msgstr ""
+
+#: functions/media/fields.php:28
+msgid "Channel or series"
+msgstr ""
+
+#: functions/media/fields.php:28
+msgid "Gives the video its color. Only if it is missing or wrong above."
+msgstr ""
+
+#: functions/media/fields.php:29
+msgid "Available until"
+msgstr ""
+
+#: functions/media/fields.php:29
+msgid "Last day on which the video is available. Only if it is missing or wrong above."
+msgstr ""
+
+#: functions/media/migration.php:36
+msgid "Recognised"
+msgstr ""
+
+#: functions/media/migration.php:51
+msgid "Moves posts of this site that present a video or a recording to the media library. ID, content, comments, pictures and categories stay, the old address is redirected. Posts whose video no longer exists can be taken over as well: they keep their page, but are not part of the overview."
+msgstr ""
+
+#: functions/media/migration.php:52
+msgid "Posts with a video or a recording and little text of their own. The topic is suggested from category and tags."
+msgstr ""
+
+#: functions/media/migration.php:53
+msgid "Topic"
+msgstr ""
+
+#: functions/media/migration.php:57
+msgid "Turning an entry back gives the post its old address again. The content stays as it is now."
+msgstr ""
+
+#: functions/media/migration.php:128
+msgid "No video or recording recognised."
+msgstr ""
+
+#: functions/media/migration.php:130
+msgid "Much text of its own - this may be an article with a video."
+msgstr ""
+
+#: functions/media/migration.php:138
+msgid "Recording"
+msgstr ""
+
+#: functions/media/migration.php:138
+msgid "Own video"
+msgstr ""
+
+#. translators: 1: minutes, 2: seconds, two digits
+#: functions/media/migration.php:141
+#, php-format
+msgid "%1$d:%2$s min"
+msgstr ""
+
+#. translators: 1: minutes, 2: seconds, two digits
+#: functions/media/migration.php:144
+msgid "no longer available"
+msgstr ""
+
+#: functions/media/migration.php:146
+msgid "embedding not allowed"
+msgstr ""
+
+#: functions/media/migration.php:148
+msgid "not checked yet"
+msgstr ""
+
+#. translators: %s: date
+#: functions/media/migration.php:151
+#, php-format
+msgid "available until %s"
+msgstr ""
+
+#. translators: %s: date
+#: functions/media/migration.php:153
+msgid "Nothing"
+msgstr ""
+
+#: functions/media/settings.php:23
+msgid "Settings for the media library"
+msgstr ""
+
+#: functions/media/settings.php:36
+msgid "Shown above the videos."
+msgstr ""
+
+#: functions/media/settings.php:37
+msgid "The view the overview opens with. Visitors can switch to the other two."
+msgstr ""
+
+#: functions/media/settings.php:38
+msgid "Shelf: one board per topic, the thicker the spine, the longer the video"
+msgstr ""
+
+#: functions/media/settings.php:39
+msgid "Evening programme: videos that fit into the time at hand, new every day"
+msgstr ""
+
+#: functions/media/settings.php:40
+msgid "Catalog: list with search and filters"
+msgstr ""
+
+#: functions/media/settings.php:42
+msgid "Not in the evening programme"
+msgstr ""
+
+#: functions/media/settings.php:42
+msgid "Slugs of topics separated by commas, e.g. for trailers. Videos of less than eight minutes are never part of it."
+msgstr ""
+
+#: functions/media/settings.php:43
+msgid "Show the short text of the provider"
+msgstr ""
+
+#: functions/media/settings.php:43
+msgid "For videos without a text of your own: the first sentences with which ZDF, ARTE, ARD or YouTube describe the video."
+msgstr ""
+
+#: functions/media/settings.php:47
+msgid "Page with the recordings"
+msgstr ""
+
+#: functions/media/settings.php:50
+msgid "Shown above the recordings."
+msgstr ""
+
+#: functions/media/settings.php:63
+msgid "Topics"
+msgstr ""
+
+#: functions/media/settings.php:64
+msgid "Page with the recordings (below the overview)"
+msgstr ""
+
+#: functions/media/settings.php:77
+msgid "The active theme does not show the media library yet. This needs DJS-Wallstreet-Pro 3.66.0 or newer; without it, the overview is a plain list of posts."
+msgstr ""
+
+#: functions/media/settings.php:80
+msgid "Running time, channel and deadline of the videos come from the plugin DJS-Wallstreet-Pro Extensions, version 1.28.0 or newer. Without it, the library does not notice either when a video disappears."
+msgstr ""
+
+#: functions/media/waves.php:42
+msgid "This recording is no longer part of the entry."
+msgstr ""
+
+#. translators: 1: number of recordings done, 2: number of all recordings
+#: functions/media/waves.php:78
+#, php-format
+msgid "Waveforms of the recordings: %1$d of %2$d"
+msgstr ""
+
+#: functions/meta-box/media-meta.php:17
+msgid "Video or recording"
+msgstr ""
+
+#: functions/meta-box/media-meta.php:23
+msgid "Recognised (as last saved)"
+msgstr ""
+
+#: functions/meta-box/media-meta.php:25
+msgid "Paste the address of the video on a line of its own. Running time, channel and deadline follow shortly after publishing."
+msgstr ""
+
+#: functions/meta-box/media-meta.php:55
+msgid "New address"
+msgstr ""
+
+#: functions/meta-box/media-meta.php:57
+msgid "Running time"
+msgstr ""
+
+#: functions/meta-box/media-meta.php:75
+msgid "All Topics"
+msgstr ""
+
+#: functions/meta-box/media-meta.php:80
+msgid "Check videos"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php:137
+#, php-format
+msgid "Move the %d selected posts to the media library?"
+msgstr ""
+
+#. translators: %s: link to the Material Icons overview
+#: functions/meta-box/tool-meta.php:574
+#, php-format
+msgid "Shown with the videos of the topic in the search. Pick one or type the name of any other icon of the font Material Icons (%s)."
+msgstr ""
+
+#: functions/post-type/media.php:90
+msgid "Media Library"
+msgstr ""
+
+#: functions/post-type/media.php:111
+msgid "Edit Topic"
+msgstr ""
+
+#: functions/post-type/media.php:112
+msgid "Add New Topic"
+msgstr ""
+
+#: functions/post-type/media.php:113
+msgid "Parent Topic"
+msgstr ""
+
+#: functions/post-type/media.php:114
+msgid "Search Topics"
+msgstr ""
+
+#: plugin_setup_data.php:308
+msgid "Videos worth watching, sorted by topic - with their running time and the day until which they are available."
+msgstr ""
+
+#: plugin_setup_data.php:309
+msgid "Sounds"
+msgstr ""
+
+#: plugin_setup_data.php:310
+msgid "Recordings to tap. Several of them can play at the same time."
+msgstr ""

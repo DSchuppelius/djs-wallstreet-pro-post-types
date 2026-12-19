@@ -12,7 +12,7 @@ defined('ABSPATH') or die('Hm, Are you ok?');
 if (!class_exists('DJS_Entry_Type')) {
     /**
      * Verhalten eines Inhaltstyps, dessen Uebersicht aus einem Netzwerk-Verzeichnis entsteht (Fehler und
-     * Loesungen, Ratgeber): Adressen, Uebersicht, Kommentare, Suche. Was der Typ traegt, steht bei ihm.
+     * Loesungen, Ratgeber, Mediathek): Adressen, Uebersicht, Kommentare, Suche. Was der Typ traegt, steht bei ihm.
      *
      * Angaben:
      *   type, taxonomy    Inhaltstyp und Bereiche
@@ -22,6 +22,8 @@ if (!class_exists('DJS_Entry_Type')) {
      *   comments          Einstellung "Kommentare bei allen oeffnen"
      *   index, catalog    Funktionen: das Verzeichnis, die Eintraege dieser Seite
      *   search            Funktion: die Felder, in denen die Suche von WordPress mitsucht
+     *   rules             auf Wunsch eine Funktion: weitere Adressen des Typs (Text) - aendert er sich, werden die
+     *                     Rewrite-Regeln neu geschrieben
      */
     final class DJS_Entry_Type {
         private array $config;
@@ -81,7 +83,7 @@ if (!class_exists('DJS_Entry_Type')) {
         // Aendert sich eine der Adressen, werden die Rewrite-Regeln einmal neu geschrieben und der Index mit
         // den neuen Links gebaut.
         public function maybe_flush_rewrite(): void {
-            $sum = md5(implode("|", [$this->slug(), $this->area_slug(), "v1"]));
+            $sum = md5(implode("|", array_filter([$this->slug(), $this->area_slug(), "v1", isset($this->config["rules"]) ? ($this->config["rules"])() : ""])));
             if (get_option($this->config["sum"]) === $sum) {
                 return;
             }

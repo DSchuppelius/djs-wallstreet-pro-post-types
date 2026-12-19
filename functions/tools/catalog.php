@@ -231,8 +231,9 @@ function djs_tool_content_paragraphs(string $content): array {
     $paragraphs = [];
     foreach ($xpath->query("//p") as $node) {
         $text = djs_tool_plain_text($node->textContent);
-        // Vorlagen-Platzhalter ({{ wert }}) und Bruchstuecke sind kein Fliesstext
-        if (mb_strlen($text) >= 20 && !str_contains($text, "{{")) {
+        // Vorlagen-Platzhalter ({{ wert }}), Bruchstuecke und eine Adresse allein (WordPress bettet sie ein) sind
+        // kein Fliesstext
+        if (mb_strlen($text) >= 20 && !str_contains($text, "{{") && !preg_match('~^https?://\S+$~', $text)) {
             $paragraphs[] = $text;
         }
     }

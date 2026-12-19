@@ -1,5 +1,27 @@
 ### Versionhistory
 
+#### Version 1.30.0:
+
+    1. New content type "Media library": videos of ZDF, 3sat, ARTE, ARD and YouTube or of your own,
+       and recordings. Written like a post; running time, channel, deadline and whether the video
+       still exists come from DJS-Wallstreet-Pro Extensions 1.28.0 or newer, four fields correct
+       them. Overview at /mediathek/ (shelf, evening programme or catalog), recordings at
+       /mediathek/geraeusche/, sorted by topic; all addresses can be changed. Overview and entry are
+       rendered by DJS-Wallstreet-Pro 3.66.0 or newer; with another theme the settings say so.
+       Manual (German): docs/MEDIATHEK.md
+    2. Videos that no longer exist leave the overview, their pages stay reachable. The list in the
+       admin says what is missing: new address, running time, topic
+    3. Media Library > Take over posts: turns posts that present a video or a recording into entries in
+       place. ID, content, comments, pictures and categories stay, the old address redirects (301).
+       The topic is suggested from category and tags and can be changed before anything happens.
+       Taking it back restores the address
+    4. Waveform of every recording, calculated once in the browser when the list is opened in the
+       admin
+    5. Index across a network: a short head per site (number of entries, address of the overview).
+       Pages that only need to know whether there are entries no longer read all of them
+    6. A paragraph that only consists of an address is no text: summary and meta description skip it
+    7. Tests for the media library; what the tests need for taking over posts exists once
+
 #### Version 1.29.0:
 
     1. New content type "Guides": an instruction to tick off, written like a post. Every subheading
