@@ -2509,3 +2509,265 @@ msgstr ""
 #, php-format
 msgid "Event %s"
 msgstr ""
+
+#: functions/guides/fields.php:24
+msgid "Duration in minutes"
+msgstr ""
+
+#: functions/guides/fields.php:24
+msgid "How long it takes altogether. Empty: no statement."
+msgstr ""
+
+#: functions/guides/fields.php:25
+msgid "Day on which the guide was last checked. Empty: the day of the last change."
+msgstr ""
+
+#: functions/guides/fields.php:26
+msgid "Steps are"
+msgstr ""
+
+#: functions/guides/fields.php:26
+msgid "Only needed if the wrong headings are recognised as steps."
+msgstr ""
+
+#: functions/guides/fields.php:27
+msgid "recognised automatically"
+msgstr ""
+
+#: functions/guides/fields.php:28
+msgid "headings of level 2 (H2)"
+msgstr ""
+
+#: functions/guides/fields.php:29
+msgid "headings of level 3 (H3)"
+msgstr ""
+
+#: functions/guides/fields.php:30
+msgid "headings of level 4 (H4)"
+msgstr ""
+
+#: functions/guides/fields.php:32
+msgid "Further words under which the guide should be found, separated by commas. Not shown on the page."
+msgstr ""
+
+#: functions/guides/migration.php:35
+msgid "Recognised steps"
+msgstr ""
+
+#: functions/guides/migration.php:48
+msgid "Turns posts of this site into guides. ID, content, comments, pictures and categories stay, the old address is redirected. The steps are the subheadings of the post; numbers in front of them (\"1.\", \"Schritt 1:\") are not shown twice."
+msgstr ""
+
+#: functions/guides/migration.php:49
+msgid "Posts with several subheadings that look like instructions."
+msgstr ""
+
+#: functions/guides/migration.php:50
+msgid "Area (\"Network > Cabling\")"
+msgstr ""
+
+#: functions/guides/migration.php:54
+msgid "Turning a guide back gives the post its old address again. The content stays as it is now."
+msgstr ""
+
+#: functions/guides/migration.php:55
+msgid "Turn selected guides back into posts"
+msgstr ""
+
+#: functions/guides/migration.php:90
+msgid "No steps recognised - the post needs at least two subheadings."
+msgstr ""
+
+#: functions/guides/migration.php:102
+msgid "None"
+msgstr ""
+
+#. translators: %s: number of steps
+#: functions/guides/migration.php:108
+#, php-format
+msgid "%s step"
+msgid_plural "%s steps"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of tools
+#: functions/guides/migration.php:111
+#, php-format
+msgid "%s tool"
+msgid_plural "%s tools"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: heading, e.g. "Voraussetzungen"
+#: functions/guides/migration.php:125
+#, php-format
+msgid "What you need: section \"%s\""
+msgstr ""
+
+#. translators: %s: list of headings
+#: functions/guides/migration.php:129
+#, php-format
+msgid "Not a step: %s"
+msgstr ""
+
+#: functions/guides/settings.php:23
+msgid "Settings for guides"
+msgstr ""
+
+#: functions/guides/settings.php:36
+msgid "Shown above the guides."
+msgstr ""
+
+#: functions/guides/settings.php:40
+msgid "Single guide"
+msgstr ""
+
+#: functions/guides/settings.php:42
+msgid "The view a guide opens with. Visitors can switch to the other one and to the sheet for printing."
+msgstr ""
+
+#: functions/guides/settings.php:43
+msgid "Route: all steps one below the other along a line"
+msgstr ""
+
+#: functions/guides/settings.php:44
+msgid "Workbench: one large step at a time"
+msgstr ""
+
+#: functions/guides/settings.php:46
+msgid "Title of the box next to the steps"
+msgstr ""
+
+#: functions/guides/settings.php:48
+msgid "Label of the button"
+msgstr ""
+
+#: functions/guides/settings.php:49
+msgid "Address of the button"
+msgstr ""
+
+#: functions/guides/settings.php:50
+msgid "Open comments on all guides"
+msgstr ""
+
+#: functions/guides/settings.php:50
+msgid "Regardless of the setting \"Allow comments\" at the single guide. Comments on guides are never closed because of their age."
+msgstr ""
+
+#: functions/guides/settings.php:56
+msgid "Overview and guides"
+msgstr ""
+
+#: functions/guides/settings.php:56
+msgid "Changing an address changes the links of all guides of this site."
+msgstr ""
+
+#: functions/guides/settings.php:60
+msgid "Breadcrumbs of a guide lead to"
+msgstr ""
+
+#: functions/guides/settings.php:66
+msgid "The active theme does not show guides yet. This needs DJS-Wallstreet-Pro 3.65.0 or newer; without it, a guide looks like a normal post, without steps to tick off."
+msgstr ""
+
+#: functions/meta-box/guide-meta.php:17
+msgid "Guide"
+msgstr ""
+
+#: functions/meta-box/guide-meta.php:24
+msgid "How to write a guide"
+msgstr ""
+
+#: functions/meta-box/guide-meta.php:26
+msgid "Every subheading becomes a step. The page sets the numbers itself."
+msgstr ""
+
+#: functions/meta-box/guide-meta.php:27
+msgid "A section \"Das brauchst du\", \"Werkzeug\" or \"Voraussetzungen\" before the first step becomes the list of things to have ready."
+msgstr ""
+
+#: functions/meta-box/guide-meta.php:28
+msgid "A link to a tool of the toolbox unfolds the tool within the step."
+msgstr ""
+
+#: functions/meta-box/guide-meta.php:29
+msgid "A paragraph \"Notieren: New IP address; Valid until (Datum)\" becomes fields to fill in. After a label in brackets: (Datum), (Zahl) or choices (A / B)."
+msgstr ""
+
+#. translators: %s: a CSS class
+#: functions/meta-box/guide-meta.php:32
+#, php-format
+msgid "Sections like \"Fazit\" are no steps. For any other heading enter the CSS class %s."
+msgstr ""
+
+#: functions/meta-box/guide-meta.php:37
+msgid "Recognised steps (as last saved)"
+msgstr ""
+
+#: functions/meta-box/guide-meta.php:54
+msgid "Steps"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php:135
+#, php-format
+msgid "Turn the %d selected posts into guides?"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php:136
+#, php-format
+msgid "Turn the %d selected guides back into posts?"
+msgstr ""
+
+#. translators: %s: link to the Material Icons overview
+#: functions/meta-box/tool-meta.php:570
+#, php-format
+msgid "Shown on the guides of the area. Pick one or type the name of any other icon of the font Material Icons (%s)."
+msgstr ""
+
+#: functions/post-type/guide.php:47
+msgid "Guides"
+msgstr ""
+
+#: functions/post-type/guide.php:51
+msgid "Add New Guide"
+msgstr ""
+
+#: functions/post-type/guide.php:52
+msgid "Edit Guide"
+msgstr ""
+
+#: functions/post-type/guide.php:53
+msgid "New Guide"
+msgstr ""
+
+#: functions/post-type/guide.php:54
+msgid "All Guides"
+msgstr ""
+
+#: functions/post-type/guide.php:55
+msgid "View Guide"
+msgstr ""
+
+#: functions/post-type/guide.php:56
+msgid "Search Guides"
+msgstr ""
+
+#: functions/post-type/guide.php:57
+msgid "No guides found"
+msgstr ""
+
+#: functions/post-type/guide.php:58
+msgid "No guides found in Trash"
+msgstr ""
+
+#: plugin_setup_data.php:287
+msgid "Step by step to the goal. Ticks and notes stay in your browser, so you can continue later."
+msgstr ""
+
+#: plugin_setup_data.php:288
+msgid "Stuck?"
+msgstr ""
+
+#: plugin_setup_data.php:289
+msgid "Ask for help"
+msgstr ""

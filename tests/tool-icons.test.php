@@ -23,6 +23,8 @@ define("TOOL_POST_TYPE", "wallstreet_tool");
 define("TOOL_TAXONOMY", "wallstreet_tool_area");
 define("SOLUTION_POST_TYPE", "wallstreet_solution");
 define("SOLUTION_TAXONOMY", "wallstreet_solution_system");
+define("GUIDE_POST_TYPE", "wallstreet_guide");
+define("GUIDE_TAXONOMY", "wallstreet_guide_area");
 
 /* ---------- Nachbildungen der WordPress-Funktionen ---------- */
 

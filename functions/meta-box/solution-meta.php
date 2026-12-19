@@ -17,59 +17,22 @@ add_action("add_meta_boxes", function (): void {
     add_meta_box("djs_solution_meta", esc_html__("Error and solution", DJS_POSTTYPE_PLUGIN), "djs_solution_meta_box", SOLUTION_POST_TYPE, "side", "high");
 });
 
-function djs_solution_meta_box(WP_Post $post): void {
-    wp_nonce_field("djs_solution_meta_" . $post->ID, "djs_solution_meta_nonce"); ?>
+function djs_solution_meta_box(WP_Post $post): void { ?>
     <div class="djs-tool-fields">
         <p class="description"><?php esc_html_e("The single steps of the solution belong in the content. Message, short solution, cause and notes are placed around it by the page itself.", DJS_POSTTYPE_PLUGIN); ?></p>
-        <?php foreach (djs_solution_fields() as $key => $field) {
-            djs_solution_meta_field($post, $key, $field);
-        } ?>
+        <?php djs_solution_meta()->form($post, ["tools" => "djs_solution_meta_unknown_tools"]); ?>
     </div>
 <?php }
 
-function djs_solution_meta_field(WP_Post $post, string $key, array $field): void {
-    [$type, $label, $help, $max] = $field;
-    $id = "djs_solution_" . $key;
-    $name = "djs_solution[" . $key . "]";
-    $value = djs_solution_get($post->ID, $key);
-    $described = $help !== "" ? ' aria-describedby="' . esc_attr($id . "-desc") . '"' : ""; ?>
-        <div class="djs-tool-field">
-            <label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></label>
-            <?php if ($type === "textarea") { ?>
-                <textarea class="large-text<?php echo $key === "message" ? " code" : ""; ?>" rows="<?php echo in_array($key, ["message", "cause"], true) ? 4 : 3; ?>" name="<?php echo esc_attr($name); ?>" id="<?php echo esc_attr($id); ?>" maxlength="<?php echo (int) $max; ?>"<?php echo $described; ?>><?php echo esc_textarea($value); ?></textarea>
-            <?php } elseif ($type === "select") { ?>
-                <select name="<?php echo esc_attr($name); ?>" id="<?php echo esc_attr($id); ?>"<?php echo $described; ?>>
-                    <?php foreach ($field[4] as $choice => $choice_label) { ?>
-                        <option value="<?php echo esc_attr((string) $choice); ?>" <?php selected($value, (string) $choice); ?>><?php echo esc_html($choice_label); ?></option>
-                    <?php } ?>
-                </select>
-            <?php } else { ?>
-                <input type="<?php echo esc_attr($type); ?>" name="<?php echo esc_attr($name); ?>" id="<?php echo esc_attr($id); ?>" value="<?php echo esc_attr($value); ?>"<?php echo $type === "date" ? "" : ' maxlength="' . (int) $max . '" autocomplete="off"'; ?><?php echo $type === "url" ? ' placeholder="https://"' : ""; ?><?php echo $described; ?>>
-            <?php } ?>
-            <?php if ($help !== "") { ?>
-                <p class="description" id="<?php echo esc_attr($id . "-desc"); ?>"><?php echo esc_html($help); ?></p>
-            <?php }
-            if ($key === "tools") {
-                $missing = array_filter(djs_solution_tool_lines($post->ID), static fn(string $url): bool => !isset(djs_solution_toolbox()[djs_tools_url_key($url)]));
-                if ($missing) { ?>
-                    <p class="djs-tool-iconnote"><?php echo esc_html(sprintf(
-                        /* translators: %s: list of addresses */
-                        __("Not found in the toolbox and therefore not shown: %s", DJS_POSTTYPE_PLUGIN), implode(", ", $missing))); ?></p>
-                <?php }
-            } ?>
-        </div>
-<?php }
-
-add_action("save_post_" . SOLUTION_POST_TYPE, function (int $post_id): void {
-    if ((defined("DOING_AUTOSAVE") && DOING_AUTOSAVE) || wp_is_post_revision($post_id) || !current_user_can("edit_post", $post_id)) {
-        return;
-    }
-    if (!isset($_POST["djs_solution_meta_nonce"], $_POST["djs_solution"]) || !is_array($_POST["djs_solution"])
-        || !wp_verify_nonce(sanitize_key(wp_unslash($_POST["djs_solution_meta_nonce"])), "djs_solution_meta_" . $post_id)) {
-        return;
-    }
-    djs_solution_save($post_id, wp_unslash($_POST["djs_solution"]));
-});
+// Hinweis unter dem Feld "Passende Tools": Adressen, die nicht (mehr) in der Toolbox stehen
+function djs_solution_meta_unknown_tools(WP_Post $post): void {
+    $missing = array_filter(djs_solution_tool_lines($post->ID), static fn(string $url): bool => !isset(djs_tools_by_url()[djs_tools_url_key($url)]));
+    if ($missing) { ?>
+        <p class="djs-tool-iconnote"><?php echo esc_html(sprintf(
+            /* translators: %s: list of addresses */
+            __("Not found in the toolbox and therefore not shown: %s", DJS_POSTTYPE_PLUGIN), implode(", ", $missing))); ?></p>
+    <?php }
+}
 
 /* -------------------------------------------------------------------------
  *  Liste der Eintraege
@@ -111,27 +74,4 @@ add_action("manage_" . SOLUTION_POST_TYPE . "_posts_custom_column", function (st
     }
 }, 10, 2);
 
-// Filter ueber der Liste: System
-add_action("restrict_manage_posts", function (string $post_type): void {
-    if ($post_type !== SOLUTION_POST_TYPE) {
-        return;
-    }
-    wp_dropdown_categories([
-        "taxonomy" => SOLUTION_TAXONOMY,
-        "name" => SOLUTION_TAXONOMY,
-        "value_field" => "slug",
-        "selected" => isset($_GET[SOLUTION_TAXONOMY]) ? sanitize_title(wp_unslash($_GET[SOLUTION_TAXONOMY])) : "",
-        "show_option_all" => __("All Systems", DJS_POSTTYPE_PLUGIN),
-        "hierarchical" => true,
-        "show_count" => true,
-        "hide_empty" => false,
-        "orderby" => "name",
-    ]);
-});
-
-add_action("pre_get_posts", function (WP_Query $query): void {
-    // "Alle Systeme" schickt 0 - das ist kein Filter.
-    if (is_admin() && $query->is_main_query() && $query->get("post_type") === SOLUTION_POST_TYPE && $query->get(SOLUTION_TAXONOMY) === "0") {
-        $query->set(SOLUTION_TAXONOMY, "");
-    }
-});
+djs_entry_area_filter(SOLUTION_POST_TYPE, SOLUTION_TAXONOMY, static fn(): string => __("All Systems", DJS_POSTTYPE_PLUGIN));

@@ -9,20 +9,22 @@
  */
 defined('ABSPATH') or die('Hm, Are you ok?');
 
-// Fehler und Loesungen > Einstellungen. Felder, Pruefung und Ausgabe: functions/plugin/settings-fields.php.
+require_once DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "entries/class-entry-settings.php";
+
+// Fehler und Loesungen > Einstellungen (DJS_Entry_Settings)
 
 const DJS_SOLUTION_SETTINGS_PAGE = "djs-solution-settings";
 
-add_action("admin_menu", function (): void {
-    add_submenu_page(
-        "edit.php?post_type=" . SOLUTION_POST_TYPE,
-        esc_html__("Settings for errors and solutions", DJS_POSTTYPE_PLUGIN),
-        esc_html__("Settings", DJS_POSTTYPE_PLUGIN),
-        "manage_options",
-        DJS_SOLUTION_SETTINGS_PAGE,
-        "djs_solution_settings_page"
-    );
-}, 20);
+(new DJS_Entry_Settings([
+    "type" => SOLUTION_POST_TYPE,
+    "page" => DJS_SOLUTION_SETTINGS_PAGE,
+    "name" => "djs_solution",
+    "scope" => "solution_catalog_scope",
+    "title" => static fn(): string => __("Settings for errors and solutions", DJS_POSTTYPE_PLUGIN),
+    "fields" => "djs_solution_settings_fields",
+    "index" => "djs_solutions_index",
+    "notice" => "djs_solution_theme_notice",
+]))->hooks();
 
 // Die Ansichten (select) setzt das Theme um; es kennt dieselben Werte (djs_solution_view).
 function djs_solution_settings_fields(): array {
@@ -54,38 +56,8 @@ function djs_solution_settings_fields(): array {
             ],
         ],
     ];
-    // Nur auf den weiteren Seiten eines Netzwerks: Die Hauptseite ist selbst der Einstieg.
-    if (is_multisite() && !is_main_site()) {
-        $fields["network"] = [
-            "title" => __("Network", DJS_POSTTYPE_PLUGIN),
-            "fields" => [
-                "solution_hub" => ["select", __("Breadcrumbs of an entry lead to", DJS_POSTTYPE_PLUGIN), __("The shared overview is used as soon as the main site shows the entries of all sites. Until then the breadcrumbs lead to the overview of this site.", DJS_POSTTYPE_PLUGIN), [
-                    "main" => __("the shared overview on the main site of the network", DJS_POSTTYPE_PLUGIN),
-                    "own" => __("the overview of this site", DJS_POSTTYPE_PLUGIN),
-                ]],
-            ],
-        ];
-    }
-    return $fields;
+    return $fields + DJS_Entry_Settings::hub_section("solution_hub", __("Breadcrumbs of an entry lead to", DJS_POSTTYPE_PLUGIN));
 }
-
-add_action("admin_post_" . DJS_SOLUTION_SETTINGS_PAGE, function (): void {
-    if (!current_user_can("manage_options")) {
-        wp_die(esc_html__("You are not allowed to do this.", DJS_POSTTYPE_PLUGIN), 403);
-    }
-    check_admin_referer(DJS_SOLUTION_SETTINGS_PAGE);
-
-    $options = get_option(DJS_TOOL_OPTIONS, []);
-    $posted = isset($_POST["djs_solution"]) && is_array($_POST["djs_solution"]) ? wp_unslash($_POST["djs_solution"]) : [];
-    $options = djs_settings_apply(djs_solution_settings_fields(), $posted, is_array($options) ? $options : []);
-    $options["solution_catalog_scope"] = ($posted["solution_catalog_scope"] ?? "") === "network" ? "network" : "own";
-    update_option(DJS_TOOL_OPTIONS, $options);
-
-    // Adressen und Titel koennen sich geaendert haben: Index am Ende der Anfrage neu bauen.
-    djs_solutions_index()->schedule();
-    wp_safe_redirect(add_query_arg(["post_type" => SOLUTION_POST_TYPE, "page" => DJS_SOLUTION_SETTINGS_PAGE, "updated" => 1], admin_url("edit.php")));
-    exit;
-});
 
 // Uebersicht und Einzelseite gestaltet das Theme. Ohne dessen Unterstuetzung fehlen Meldung und Loesung.
 function djs_solution_theme_notice(): void {
@@ -93,43 +65,3 @@ function djs_solution_theme_notice(): void {
         <div class="notice notice-warning"><p><?php esc_html_e("The active theme does not show errors and solutions yet. This needs DJS-Wallstreet-Pro 3.64.0 or newer; without it, pages only show the content of an entry, not its message, cause and short solution.", DJS_POSTTYPE_PLUGIN); ?></p></div>
     <?php }
 }
-
-function djs_solution_settings_page(): void {
-    if (!current_user_can("manage_options")) {
-        return;
-    }
-    $scope = (string) djs_tool_setting("solution_catalog_scope", "own");
-    $all = count(djs_solutions_index()->network());
-    $own = count(djs_solutions_index()->entries()); ?>
-    <div class="wrap djs-tool-admin">
-        <h1><?php esc_html_e("Settings for errors and solutions", DJS_POSTTYPE_PLUGIN); ?></h1>
-        <?php if (!empty($_GET["updated"])) { ?>
-            <div class="notice notice-success is-dismissible"><p><?php esc_html_e("Settings saved.", DJS_POSTTYPE_PLUGIN); ?></p></div>
-        <?php }
-        djs_solution_theme_notice(); ?>
-
-        <form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
-            <input type="hidden" name="action" value="<?php echo esc_attr(DJS_SOLUTION_SETTINGS_PAGE); ?>">
-            <?php wp_nonce_field(DJS_SOLUTION_SETTINGS_PAGE); ?>
-
-            <h2><?php esc_html_e("Catalog", DJS_POSTTYPE_PLUGIN); ?></h2>
-            <table class="form-table" role="presentation">
-                <tr>
-                    <th scope="row"><?php esc_html_e("Which entries does this site show?", DJS_POSTTYPE_PLUGIN); ?></th>
-                    <td>
-                        <fieldset>
-                            <label><input type="radio" name="djs_solution[solution_catalog_scope]" value="own" <?php checked($scope !== "network"); ?>> <?php esc_html_e("Only the entries of this site", DJS_POSTTYPE_PLUGIN); ?></label><br>
-                            <label><input type="radio" name="djs_solution[solution_catalog_scope]" value="network" <?php checked($scope, "network"); ?> <?php disabled(!is_multisite()); ?>> <?php esc_html_e("The entries of all sites of the network", DJS_POSTTYPE_PLUGIN); ?></label>
-                            <p class="description"><?php echo esc_html(sprintf(
-                                /* translators: 1: number of entries of this site, 2: number of entries in the network */
-                                __("Entries of this site: %1\$d. In the whole network: %2\$d.", DJS_POSTTYPE_PLUGIN), $own, $all)); ?></p>
-                        </fieldset>
-                    </td>
-                </tr>
-            </table>
-
-            <?php djs_settings_sections(djs_solution_settings_fields(), "djs_solution", "djs-solution-"); ?>
-            <?php submit_button(); ?>
-        </form>
-    </div>
-<?php }

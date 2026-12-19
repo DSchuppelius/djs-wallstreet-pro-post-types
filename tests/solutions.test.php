@@ -7,8 +7,7 @@
  * License      : GNU General Public License v3 or later
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  *
- * Tests fuer "Fehler und Loesungen", ohne WordPress (die benutzten WordPress-Funktionen sind unten
- * nachgebildet): php tests/solutions.test.php
+ * Tests fuer "Fehler und Loesungen", ohne WordPress (nachgebildet in tests/wordpress.php): php tests/solutions.test.php
  *   - Felder: Bereinigung je Art, Speichern mit Backslashes, leere entfallen
  *   - Nachschlage-Tools: Muster und Fehlercodes (Faelle in tests/lookup-cases.json, wie im Browser)
  *   - Verzeichnis (DJS_Network_Index): bauen, ueber alle Seiten lesen, andere Fassungen, verwerfen;
@@ -21,262 +20,7 @@
  *   - Einstellungen: nur bekannte Werte
  */
 
-PHP_SAPI === "cli" or die("Nur auf der Kommandozeile.");
-define("ABSPATH", __DIR__ . "/");
-define("DJS_POSTTYPE_PLUGIN", "djs-wallstreet-pro-post-types");
-define("DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH", dirname(__DIR__) . "/functions/");
-define("TOOL_POST_TYPE", "wallstreet_tool");
-define("TOOL_TAXONOMY", "wallstreet_tool_area");
-define("SOLUTION_POST_TYPE", "wallstreet_solution");
-define("SOLUTION_TAXONOMY", "wallstreet_solution_system");
-define("DJS_TOOL_OPTIONS", "wallstreet_pro_options");
-define("DAY_IN_SECONDS", 86400);
-define("MINUTE_IN_SECONDS", 60);
-define("OBJECT", "OBJECT");
-
-/* ---------- Nachbildungen der WordPress-Funktionen ---------- */
-
-$actions = [];
-$priorities = [];       // [Hook => [Prioritaet, ...]]
-$filters = [];          // [Hook => Funktion]
-$blog = 1;
-$settings = [];         // [Blog => [Schluessel => Wert]]
-$posts = [];            // [Blog => [WP_Post, ...]]
-$meta = [];             // [Post-ID => [Schluessel => Wert]]
-$terms = [];            // [Post-ID => [WP_Term, ...]]
-$site_options = [];
-$site_transients = [];
-
-class WP_Post {
-    public int $ID = 0;
-    public string $post_type = SOLUTION_POST_TYPE;
-    public string $post_title = "";
-    public string $post_name = "";
-    public string $post_password = "";
-    public string $post_excerpt = "";
-    public string $post_content = "";
-    public int $post_author = 1;
-    public string $post_date = "2026-01-01";
-    public string $post_modified_gmt = "2026-12-01 00:00:00";
-    public function __construct(array $fields = []) {
-        foreach ($fields as $key => $value) {
-            $this->$key = $value;
-        }
-    }
-}
-class WP_Term {
-    public int $parent = 0;
-    public function __construct(public int $term_id, public string $slug, public string $name, public string $description = "") {
-    }
-}
-class WP_Query {
-}
-class PostTypes_Plugin_Setup {
-    public static function instance(): self {
-        return new self();
-    }
-    public function get(string $key) {
-        return $GLOBALS["settings"][$GLOBALS["blog"]][$key] ?? "";
-    }
-    public function __get($key) {
-        return $key === "solution_archive_title" ? "Errors & Solutions" : "";
-    }
-}
-
-function add_action(string $hook, $callback = null, int $priority = 10, ...$rest): void {
-    $GLOBALS["actions"][$hook][] = $callback;
-    $GLOBALS["priorities"][$hook][] = $priority;
-}
-function add_filter(...$args): void {}
-function do_action(string $hook, ...$args): void {
-    foreach ($GLOBALS["actions"][$hook] ?? [] as $callback) {
-        $callback(...$args);
-    }
-}
-function did_action(string $hook): int {
-    return $hook === "init" ? 1 : 0;
-}
-function apply_filters(string $hook, $value, ...$args) {
-    return isset($GLOBALS["filters"][$hook]) ? $GLOBALS["filters"][$hook]($value, ...$args) : $value;
-}
-function __(string $text, string $domain = ""): string {
-    return $text;
-}
-function is_multisite(): bool {
-    return true;
-}
-function get_main_site_id(): int {
-    return 1;
-}
-function is_main_site(): bool {
-    return $GLOBALS["blog"] === 1;
-}
-function get_current_blog_id(): int {
-    return $GLOBALS["blog"];
-}
-function get_sites(array $args = []): array {
-    return [1, 2, 3];
-}
-function get_option(string $key, $default = false) {
-    return $key === DJS_TOOL_OPTIONS ? $GLOBALS["settings"][$GLOBALS["blog"]] ?? [] : $default;
-}
-function get_site_option(string $key, $default = false) {
-    return $GLOBALS["site_options"][$key] ?? $default;
-}
-function update_site_option(string $key, $value): bool {
-    $GLOBALS["site_options"][$key] = $value;
-    return true;
-}
-function delete_site_option(string $key): bool {
-    unset($GLOBALS["site_options"][$key]);
-    return true;
-}
-function get_site_transient(string $key) {
-    return $GLOBALS["site_transients"][$key] ?? false;
-}
-function set_site_transient(string $key, $value, int $expiration = 0): bool {
-    $GLOBALS["site_transients"][$key] = $value;
-    return true;
-}
-function delete_site_transient(string $key): bool {
-    unset($GLOBALS["site_transients"][$key]);
-    return true;
-}
-function get_transient(string $key) {
-    return false;
-}
-function set_transient(...$args): bool {
-    return true;
-}
-function wp_slash($value) {
-    return is_string($value) ? addslashes($value) : $value;
-}
-function get_post_meta(int $id, string $key = "", bool $single = false) {
-    return $GLOBALS["meta"][$id][$key] ?? "";
-}
-// Wie WordPress: nimmt eine Ebene Backslashes weg
-function update_post_meta(int $id, string $key, $value): bool {
-    $GLOBALS["meta"][$id][$key] = is_string($value) ? stripslashes($value) : $value;
-    return true;
-}
-function delete_post_meta(int $id, string $key): bool {
-    unset($GLOBALS["meta"][$id][$key]);
-    return true;
-}
-function wp_check_invalid_utf8(string $text): string {
-    return mb_check_encoding($text, "UTF-8") ? $text : "";
-}
-function esc_url_raw(string $url, ?array $protocols = null): string {
-    return preg_match("~^https?://[^\s\"'<>]+$~i", $url) ? $url : "";
-}
-function wp_parse_url(string $url, int $component = -1) {
-    return parse_url($url, $component);
-}
-function home_url(string $path = ""): string {
-    return "https://seite" . $GLOBALS["blog"] . ".example" . $path;
-}
-function trailingslashit(string $url): string {
-    return rtrim($url, "/") . "/";
-}
-function user_trailingslashit(string $url): string {
-    return trailingslashit($url);
-}
-function add_query_arg(string $key, string $value, string $url): string {
-    return $url . (str_contains($url, "?") ? "&" : "?") . $key . "=" . $value;
-}
-function get_post_type_archive_link(string $type): string {
-    return home_url("/loesungen/");
-}
-function wp_specialchars_decode(string $text, int $flags = 0): string {
-    return htmlspecialchars_decode($text, $flags);
-}
-function wp_strip_all_tags(string $text): string {
-    return trim(strip_tags($text));
-}
-function strip_shortcodes(string $text): string {
-    return $text;
-}
-function wpautop(string $text): string {
-    return $text;
-}
-function get_bloginfo(string $key): string {
-    return "Seite " . $GLOBALS["blog"];
-}
-function get_the_title(WP_Post $post): string {
-    return $post->post_title;
-}
-function get_permalink($post): string {
-    foreach ($GLOBALS["posts"][$GLOBALS["blog"]] ?? [] as $known) {
-        if ($known->ID === ($post instanceof WP_Post ? $post->ID : $post)) {
-            return home_url("/loesungen/" . $known->post_name . "/");
-        }
-    }
-    return "";
-}
-function get_post_time(string $format, bool $gmt, WP_Post $post): int {
-    return strtotime($post->post_date . " UTC");
-}
-function get_post_modified_time(string $format, bool $gmt, WP_Post $post): string {
-    return "2026-12-01";
-}
-function get_the_author_meta(string $key, int $id): string {
-    return "Autor";
-}
-function get_the_post_thumbnail_url(WP_Post $post, string $size) {
-    return false;
-}
-function get_the_terms(int $id, string $taxonomy) {
-    return $taxonomy === SOLUTION_TAXONOMY ? $GLOBALS["terms"][$id] ?? false : false;
-}
-function get_terms(array $args = []): array {
-    return [];
-}
-function get_term_meta(int $id, string $key, bool $single = false): string {
-    return ["1" => "laptop", "2" => ""][$id] ?? "";
-}
-function get_ancestors(int $id, string $type, string $kind = ""): array {
-    return $id === 5 ? [1] : [];
-}
-function get_term(int $id, string $taxonomy): WP_Term {
-    return new WP_Term($id, "windows", "Windows");
-}
-function get_posts(array $args): array {
-    if (isset($args["meta_key"])) {
-        $ids = [];
-        foreach ($GLOBALS["posts"][$GLOBALS["blog"]] ?? [] as $post) {
-            if ($post->post_type === $args["post_type"] && get_post_meta($post->ID, $args["meta_key"]) === $args["meta_value"]) {
-                $ids[] = $post->ID;
-            }
-        }
-        return $ids;
-    }
-    return array_values(array_filter($GLOBALS["posts"][$GLOBALS["blog"]] ?? [], static fn(WP_Post $post): bool => $post->post_type === $args["post_type"]));
-}
-function absint($value): int {
-    return abs((int) $value);
-}
-function sanitize_title(string $text): string {
-    return trim((string) preg_replace("/[^a-z0-9]+/", "-", strtolower($text)), "-");
-}
-function sanitize_text_field(string $text): string {
-    return trim(strip_tags($text));
-}
-function wp_kses_post(string $text): string {
-    return (string) preg_replace("~<script\b.*?</script>~is", "", $text);
-}
-
-// Nur was djs_solution_search_sql() braucht
-class Fake_Wpdb {
-    public string $posts = "wp_posts";
-    public string $postmeta = "wp_postmeta";
-    public function esc_like(string $text): string {
-        return addcslashes($text, "_%\\");
-    }
-    public function prepare(string $sql, ...$args): string {
-        return vsprintf(str_replace("%s", "'%s'", $sql), array_map(static fn($value): string => addslashes((string) $value), $args));
-    }
-}
-$wpdb = new Fake_Wpdb();
+require __DIR__ . "/wordpress.php";
 
 $functions = dirname(__DIR__) . "/functions/";
 require $functions . "plugin/settings-fields.php";
@@ -287,18 +31,6 @@ require $functions . "tools/redirects.php";
 require $functions . "solutions/fields.php";
 require $functions . "post-type/solution.php";
 require $functions . "solutions/catalog.php";
-
-$failed = 0;
-$passed = 0;
-function check(string $name, $actual, $expected): void {
-    global $failed, $passed;
-    if ($actual === $expected) {
-        $passed++;
-        return;
-    }
-    $failed++;
-    echo "FEHLER: $name\n  erwartet: " . var_export($expected, true) . "\n  erhalten: " . var_export($actual, true) . "\n";
-}
 
 /* ---------- Felder ---------- */
 
@@ -486,14 +218,15 @@ check("Strukturierte Daten: mit Passwort keine Angabe", [array_intersect_key($sc
 
 /* ---------- Suche ---------- */
 
-$sql = djs_solution_search_sql(" AND (titel)", ["0x709", "100%"]);
+$find = static fn(string $search, array $words): string => djs_entry_search_sql(SOLUTION_POST_TYPE, djs_solution_search_keys(), $search, $words);
+$sql = $find(" AND (titel)", ["0x709", "100%"]);
 check("Suche: die von WordPress bleibt", str_starts_with($sql, " AND ((1=1  AND (titel)) OR ("), true);
 check("Suche: jedes Wort muss vorkommen", substr_count($sql, "EXISTS (SELECT 1"), 2);
 check("Suche: Meldung und Code", [str_contains($sql, "'solution_message'"), str_contains($sql, "'solution_code'")], [true, true]);
 check("Suche: Platzhalter im Suchwort maskiert", str_contains($sql, addslashes("%100\\%%")), true);
 check("Suche: nicht in Eintraegen mit Passwort", str_contains($sql, "wp_posts.post_password = ''"), true);
-check("Suche: Ausschluss ueberlaesst sie WordPress", djs_solution_search_sql(" AND x", ["a", "-b"]), " AND x");
-check("Suche: ohne Suchwoerter unveraendert", [djs_solution_search_sql("", ["a"]), djs_solution_search_sql(" AND x", [])], ["", " AND x"]);
+check("Suche: Ausschluss ueberlaesst sie WordPress", $find(" AND x", ["a", "-b"]), " AND x");
+check("Suche: ohne Suchwoerter unveraendert", [$find("", ["a"]), $find(" AND x", [])], ["", " AND x"]);
 
 /* ---------- Weiterleitungen ---------- */
 

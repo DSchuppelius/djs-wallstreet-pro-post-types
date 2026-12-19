@@ -6,7 +6,7 @@
 ## Developing
 
 -   **Contributors:** DSchuppelius
--   **Version:** 1.28.1
+-   **Version:** 1.29.0
 -   **Requires at least:** 5.3
 -   **Tested up to:** 6.0
 -   **Requires PHP:** 5.6
@@ -93,8 +93,30 @@ theme renders overview and entry if it announces `add_theme_support("djs-solutio
 -   With a password, message, cause, solution and source appear nowhere - not in the index, the REST API,
     the structured data or the search.
 
+## Guides
+
+The content type `wallstreet_guide` is an instruction to tick off. It is written like a post: every subheading becomes
+a step, a section such as "Das brauchst du" the list of things to have ready, a link to a tool of the toolbox unfolds
+the tool within the step, a paragraph "Notieren: ..." becomes fields to fill in. Guides are sorted by area
+(`wallstreet_guide_area`, with an icon). The theme renders overview and guide if it announces
+`add_theme_support("djs-guides")` (DJS-Wallstreet-Pro 3.65.0 or newer). Guide (German):
+[docs/RATGEBER.md](docs/RATGEBER.md).
+
+-   **Steps** (`functions/guides/class-guide-text.php`): `DJS_Guide_Text::split()` reads them from the HTML, stored or
+    rendered; the stored content is never changed. Which heading is a step is decided by the main language ("plan"),
+    ids of steps and values come from it too - ticks of a visitor are valid in every language.
+-   **One guide in its parts:** `djs_guide_read($post, $html)` adds tools and values per step.
+-   **Taking over posts** (`functions/guides/migration.php`): in place, old address redirected, revertible. Actions
+    `djs_guide_migrated`, `djs_guide_reverted`.
+-   With a password neither steps nor text appear outside the page - not in the index, the REST API, the structured
+    data or the search.
+
+**Shared parts of both content types** (`functions/entries/`): registration and addresses (`DJS_Entry_Type`), fields with
+form and REST field (`DJS_Entry_Fields`), catalog across the network (`catalog.php`), settings page
+(`DJS_Entry_Settings`), taking over posts (`DJS_Entry_Takeover`).
+
 Tests: `node --test "tests/*.test.js"` and `php tests/<name>.test.php` for tool-numbers, tool-app,
-tool-icons, catalog-cache, security, customizer-defaults, solutions, solution-text, paths and includes
+tool-icons, catalog-cache, security, customizer-defaults, solutions, solution-text, guides, guide-text, paths and includes
 (no `include`/`require` with a relative path).
 
 ## Customizer

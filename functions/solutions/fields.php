@@ -9,19 +9,16 @@
  */
 defined('ABSPATH') or die('Hm, Are you ok?');
 
+require_once DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "entries/class-entry-fields.php";
 require_once __DIR__ . "/class-solution-text.php";
 
-// Die Angaben eines Eintrags unter "Fehler und Loesungen": welche es gibt, wie sie gespeichert und
-// gelesen werden. Maske, REST-Schnittstelle, Umzug und Verzeichnis richten sich alle nach
-// djs_solution_fields().
-//
-// Die Namen der Felder beginnen ohne Unterstrich (solution_message ...): So uebersetzt sie das Plugin
-// fuer Mehrsprachigkeit wie die Textfelder der anderen Inhaltstypen. Die Schritte der Loesung stehen im
-// Inhalt des Beitrags - mit Listen, Befehlen und Bildern.
+// Die Angaben eines Eintrags unter "Fehler und Loesungen". Geprueft, gespeichert und eingegeben werden sie
+// ueber DJS_Entry_Fields. Die Schritte der Loesung stehen im Inhalt des Beitrags - mit Listen, Befehlen
+// und Bildern.
 
 const DJS_SOLUTION_META_PREFIX = "solution_";
 
-// Schluessel => [Art, Beschriftung, Hilfetext, hoechstens Zeichen, bei "select" die Auswahl]
+// Aufbau: siehe DJS_Entry_Fields
 function djs_solution_fields(): array {
     return [
         "message" => ["textarea", __("Error message", DJS_POSTTYPE_PLUGIN), __("The wording as it appears on the screen. Visitors paste their message into the search field and find the entry by it.", DJS_POSTTYPE_PLUGIN), 1000],
@@ -48,104 +45,29 @@ function djs_solution_text_fields(): array {
     return ["message", "service", "fix", "cause", "note", "keywords"];
 }
 
-// Reiner Text: gueltiges UTF-8 ohne Steuerzeichen. Bewusst nicht sanitize_text_field(): Das loescht
-// Stellen wie "<deb@sury.org>" oder "%08", die in Fehlermeldungen vorkommen. Die Felder enthalten nie
-// HTML - ausgegeben werden sie ueberall maskiert (DJS_Solution_Text::format() oder esc_html()).
-function djs_solution_clean_text(string $text, bool $multiline): string {
-    $text = str_replace(["\r\n", "\r"], "\n", wp_check_invalid_utf8($text));
-    $text = (string) preg_replace($multiline ? '/[^\P{Cc}\n\t]+/u' : '/[\p{Cc}\s]+/u', $multiline ? "" : " ", $text);
-    return trim($text);
+function djs_solution_meta(): DJS_Entry_Fields {
+    static $fields = null;
+    return $fields ??= new DJS_Entry_Fields(SOLUTION_POST_TYPE, DJS_SOLUTION_META_PREFIX, "djs_solution", "djs_solution_fields");
 }
+djs_solution_meta()->register();
 
 function djs_solution_sanitize(string $key, $value): string {
-    $field = djs_solution_fields()[$key] ?? null;
-    if ($field === null || !is_scalar($value)) {
-        return "";
-    }
-    $value = (string) $value;
-    switch ($field[0]) {
-        case "textarea":
-            $value = djs_solution_clean_text($value, true);
-            break;
-        case "url":
-            $value = esc_url_raw(trim($value), ["http", "https"]);
-            break;
-        case "date":
-            $value = trim($value);
-            $date = DateTime::createFromFormat("!Y-m-d", $value);
-            $value = $date && $date->format("Y-m-d") === $value ? $value : "";
-            break;
-        case "select":
-            $value = isset($field[4][$value]) ? $value : "";
-            break;
-        default:
-            $value = djs_solution_clean_text($value, false);
-    }
-    // Eine gekuerzte Adresse fuehrt ins Leere
-    return $field[0] === "url" ? (strlen($value) <= $field[3] ? $value : "") : trim(mb_substr($value, 0, $field[3]));
+    return djs_solution_meta()->sanitize($key, $value);
 }
 
 function djs_solution_get(int $post_id, string $key): string {
-    $value = get_post_meta($post_id, DJS_SOLUTION_META_PREFIX . $key, true);
-    return is_scalar($value) ? (string) $value : "";
+    return djs_solution_meta()->get($post_id, $key);
 }
 
 // Alle Angaben eines Eintrags: [Schluessel => Wert]
 function djs_solution_values(int $post_id): array {
-    $values = [];
-    foreach (array_keys(djs_solution_fields()) as $key) {
-        $values[$key] = djs_solution_get($post_id, $key);
-    }
-    return $values;
+    return djs_solution_meta()->values($post_id);
 }
 
 // Speichert Angaben; nicht genannte bleiben, leere entfallen.
 function djs_solution_save(int $post_id, array $values): void {
-    foreach (djs_solution_fields() as $key => $field) {
-        if (!array_key_exists($key, $values)) {
-            continue;
-        }
-        $value = djs_solution_sanitize($key, $values[$key]);
-        if ($value !== "") {
-            update_post_meta($post_id, DJS_SOLUTION_META_PREFIX . $key, wp_slash($value));
-        } else {
-            delete_post_meta($post_id, DJS_SOLUTION_META_PREFIX . $key);
-        }
-    }
+    djs_solution_meta()->save($post_id, $values);
 }
-
-// Jeder Schreibweg (REST, WP-CLI, Import) geht durch dieselbe Pruefung.
-add_action("init", function (): void {
-    foreach (array_keys(djs_solution_fields()) as $key) {
-        register_post_meta(SOLUTION_POST_TYPE, DJS_SOLUTION_META_PREFIX . $key, [
-            "type" => "string",
-            "single" => true,
-            "sanitize_callback" => static fn($value): string => djs_solution_sanitize($key, $value),
-            "auth_callback" => static fn($allowed, $meta_key, $post_id): bool => current_user_can("edit_post", (int) $post_id),
-        ]);
-    }
-}, 20);
-
-// Ueber die REST-Schnittstelle ein Feld "djs_solution" mit allen Angaben. Passwortgeschuetzt: leer,
-// ausser fuer Benutzer, die den Eintrag bearbeiten duerfen.
-add_action("rest_api_init", function (): void {
-    $properties = array_fill_keys(array_keys(djs_solution_fields()), ["type" => "string"]);
-    register_rest_field(SOLUTION_POST_TYPE, "djs_solution", [
-        "get_callback" => static function (array $data): array {
-            $post = get_post((int) ($data["id"] ?? 0));
-            $open = $post instanceof WP_Post && (!djs_tool_is_protected($post) || current_user_can("edit_post", $post->ID));
-            return $open ? djs_solution_values($post->ID) : array_fill_keys(array_keys(djs_solution_fields()), "");
-        },
-        "update_callback" => static function ($value, WP_Post $post) {
-            if (!current_user_can("edit_post", $post->ID)) {
-                return new WP_Error("rest_forbidden", __("You are not allowed to do this.", DJS_POSTTYPE_PLUGIN), ["status" => 403]);
-            }
-            djs_solution_save($post->ID, (array) $value);
-            return true;
-        },
-        "schema" => ["type" => "object", "context" => ["view", "edit"], "properties" => $properties, "additionalProperties" => false],
-    ]);
-});
 
 /* -------------------------------------------------------------------------
  *  Angaben fuer die Ausgabe
@@ -182,29 +104,12 @@ function djs_solution_origin(int $post_id): array {
     ];
 }
 
-// Die Tools der Toolbox nach Adresse (djs_tools_url_key), in der aufgerufenen Sprache. Die Adresse gilt in
-// jeder Sprache: Eingetragen sein kann auch die einer Uebersetzung, und beim Lesen des Felds in einer weiteren
-// Sprache setzt das Plugin fuer Mehrsprachigkeit deren Adresse ein.
-function djs_solution_toolbox(): array {
-    static $tools = null;
-    if ($tools === null) {
-        $tools = [];
-        foreach (djs_tools_localized(is_multisite() ? djs_tools_network_index() : djs_tools_site_index()) as $tool) {
-            $urls = array_merge([$tool["main_url"] ?? "", $tool["url"]], array_column((array) ($tool["i18n"] ?? []), "url"));
-            foreach (array_filter(array_map("strval", $urls)) as $url) {
-                $tools[djs_tools_url_key($url)] ??= $tool;
-            }
-        }
-    }
-    return $tools;
-}
-
 // Passende Tools eines Eintrags: die eingetragenen, sonst das Nachschlage-Tool zum Fehlercode.
 // Adressen, die nicht (mehr) in der Toolbox stehen, entfallen - die Maske weist darauf hin.
 function djs_solution_tools(int $post_id): array {
     $found = [];
     foreach (djs_solution_tool_lines($post_id) as $url) {
-        $tool = djs_solution_toolbox()[djs_tools_url_key($url)] ?? null;
+        $tool = djs_tools_by_url()[djs_tools_url_key($url)] ?? null;
         if ($tool) {
             $found[(string) $tool["url"]] = $tool;
         }
@@ -246,7 +151,7 @@ function djs_solution_lookup_tools(): array {
     if ($lookups === null) {
         $lookups = [];
         $by_slug = [];
-        foreach (djs_solution_toolbox() as $key => $tool) {
+        foreach (djs_tools_by_url() as $key => $tool) {
             $by_slug[basename((string) $key)] ??= $tool;
         }
         foreach (djs_solution_lookups() as $pattern => $slug) {

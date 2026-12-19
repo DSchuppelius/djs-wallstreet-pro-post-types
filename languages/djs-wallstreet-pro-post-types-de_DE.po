@@ -2527,3 +2527,265 @@ msgstr "Die Meldung vom Bildschirm einfügen – der passende Eintrag erklärt U
 #, php-format
 msgid "Event %s"
 msgstr "Ereignis %s"
+
+#: functions/guides/fields.php:24
+msgid "Duration in minutes"
+msgstr "Dauer in Minuten"
+
+#: functions/guides/fields.php:24
+msgid "How long it takes altogether. Empty: no statement."
+msgstr "Wie lange alles zusammen dauert. Leer: keine Angabe."
+
+#: functions/guides/fields.php:25
+msgid "Day on which the guide was last checked. Empty: the day of the last change."
+msgstr "Tag, an dem der Ratgeber zuletzt geprüft wurde. Leer: der Tag der letzten Änderung."
+
+#: functions/guides/fields.php:26
+msgid "Steps are"
+msgstr "Schritte sind"
+
+#: functions/guides/fields.php:26
+msgid "Only needed if the wrong headings are recognised as steps."
+msgstr "Nur nötig, wenn die falschen Überschriften als Schritte erkannt werden."
+
+#: functions/guides/fields.php:27
+msgid "recognised automatically"
+msgstr "automatisch erkannt"
+
+#: functions/guides/fields.php:28
+msgid "headings of level 2 (H2)"
+msgstr "Überschriften der Ebene 2 (H2)"
+
+#: functions/guides/fields.php:29
+msgid "headings of level 3 (H3)"
+msgstr "Überschriften der Ebene 3 (H3)"
+
+#: functions/guides/fields.php:30
+msgid "headings of level 4 (H4)"
+msgstr "Überschriften der Ebene 4 (H4)"
+
+#: functions/guides/fields.php:32
+msgid "Further words under which the guide should be found, separated by commas. Not shown on the page."
+msgstr "Weitere Wörter, unter denen der Ratgeber gefunden werden soll, mit Komma getrennt. Stehen nicht auf der Seite."
+
+#: functions/guides/migration.php:35
+msgid "Recognised steps"
+msgstr "Erkannte Schritte"
+
+#: functions/guides/migration.php:48
+msgid "Turns posts of this site into guides. ID, content, comments, pictures and categories stay, the old address is redirected. The steps are the subheadings of the post; numbers in front of them (\"1.\", \"Schritt 1:\") are not shown twice."
+msgstr "Macht aus Beiträgen dieser Website Ratgeber. ID, Inhalt, Kommentare, Bilder und Kategorien bleiben, die alte Adresse leitet weiter. Die Schritte sind die Zwischenüberschriften des Beitrags; Nummern davor („1.“, „Schritt 1:“) stehen nicht doppelt da."
+
+#: functions/guides/migration.php:49
+msgid "Posts with several subheadings that look like instructions."
+msgstr "Beiträge mit mehreren Zwischenüberschriften, die nach einer Anleitung aussehen."
+
+#: functions/guides/migration.php:50
+msgid "Area (\"Network > Cabling\")"
+msgstr "Bereich („Netzwerk > Verkabelung“)"
+
+#: functions/guides/migration.php:54
+msgid "Turning a guide back gives the post its old address again. The content stays as it is now."
+msgstr "Ein zurückgestellter Ratgeber bekommt als Beitrag seine alte Adresse wieder. Der Inhalt bleibt, wie er jetzt ist."
+
+#: functions/guides/migration.php:55
+msgid "Turn selected guides back into posts"
+msgstr "Ausgewählte Ratgeber wieder zu Beiträgen machen"
+
+#: functions/guides/migration.php:90
+msgid "No steps recognised - the post needs at least two subheadings."
+msgstr "Keine Schritte erkannt – der Beitrag braucht mindestens zwei Zwischenüberschriften."
+
+#: functions/guides/migration.php:102
+msgid "None"
+msgstr "Keine"
+
+#. translators: %s: number of steps
+#: functions/guides/migration.php:108
+#, php-format
+msgid "%s step"
+msgid_plural "%s steps"
+msgstr[0] "%s Schritt"
+msgstr[1] "%s Schritte"
+
+#. translators: %s: number of tools
+#: functions/guides/migration.php:111
+#, php-format
+msgid "%s tool"
+msgid_plural "%s tools"
+msgstr[0] "%s Tool"
+msgstr[1] "%s Tools"
+
+#. translators: %s: heading, e.g. "Voraussetzungen"
+#: functions/guides/migration.php:125
+#, php-format
+msgid "What you need: section \"%s\""
+msgstr "Was man braucht: Abschnitt „%s“"
+
+#. translators: %s: list of headings
+#: functions/guides/migration.php:129
+#, php-format
+msgid "Not a step: %s"
+msgstr "Kein Schritt: %s"
+
+#: functions/guides/settings.php:23
+msgid "Settings for guides"
+msgstr "Einstellungen für Ratgeber"
+
+#: functions/guides/settings.php:36
+msgid "Shown above the guides."
+msgstr "Steht über den Ratgebern."
+
+#: functions/guides/settings.php:40
+msgid "Single guide"
+msgstr "Einzelner Ratgeber"
+
+#: functions/guides/settings.php:42
+msgid "The view a guide opens with. Visitors can switch to the other one and to the sheet for printing."
+msgstr "Damit öffnet sich ein Ratgeber. Besucher können zur anderen Ansicht und zum Laufzettel zum Drucken wechseln."
+
+#: functions/guides/settings.php:43
+msgid "Route: all steps one below the other along a line"
+msgstr "Strecke: alle Schritte untereinander an einer Linie"
+
+#: functions/guides/settings.php:44
+msgid "Workbench: one large step at a time"
+msgstr "Werkbank: immer ein Schritt, dafür groß"
+
+#: functions/guides/settings.php:46
+msgid "Title of the box next to the steps"
+msgstr "Überschrift des Kastens neben den Schritten"
+
+#: functions/guides/settings.php:48
+msgid "Label of the button"
+msgstr "Beschriftung des Knopfs"
+
+#: functions/guides/settings.php:49
+msgid "Address of the button"
+msgstr "Adresse des Knopfs"
+
+#: functions/guides/settings.php:50
+msgid "Open comments on all guides"
+msgstr "Kommentare bei allen Ratgebern öffnen"
+
+#: functions/guides/settings.php:50
+msgid "Regardless of the setting \"Allow comments\" at the single guide. Comments on guides are never closed because of their age."
+msgstr "Unabhängig von der Einstellung „Kommentare erlauben“ am einzelnen Ratgeber. Kommentare zu Ratgebern schließen nie wegen ihres Alters."
+
+#: functions/guides/settings.php:56
+msgid "Overview and guides"
+msgstr "Übersicht und Ratgeber"
+
+#: functions/guides/settings.php:56
+msgid "Changing an address changes the links of all guides of this site."
+msgstr "Eine andere Adresse ändert die Links aller Ratgeber dieser Website."
+
+#: functions/guides/settings.php:60
+msgid "Breadcrumbs of a guide lead to"
+msgstr "Brotkrümel eines Ratgebers führen zu"
+
+#: functions/guides/settings.php:66
+msgid "The active theme does not show guides yet. This needs DJS-Wallstreet-Pro 3.65.0 or newer; without it, a guide looks like a normal post, without steps to tick off."
+msgstr "Das aktive Theme zeigt Ratgeber noch nicht. Dafür braucht es DJS-Wallstreet-Pro 3.65.0 oder neuer; ohne das sieht ein Ratgeber wie ein normaler Beitrag aus, ohne Schritte zum Abhaken."
+
+#: functions/meta-box/guide-meta.php:17
+msgid "Guide"
+msgstr "Ratgeber"
+
+#: functions/meta-box/guide-meta.php:24
+msgid "How to write a guide"
+msgstr "So schreibt man einen Ratgeber"
+
+#: functions/meta-box/guide-meta.php:26
+msgid "Every subheading becomes a step. The page sets the numbers itself."
+msgstr "Jede Zwischenüberschrift wird ein Schritt. Die Nummern setzt die Seite selbst."
+
+#: functions/meta-box/guide-meta.php:27
+msgid "A section \"Das brauchst du\", \"Werkzeug\" or \"Voraussetzungen\" before the first step becomes the list of things to have ready."
+msgstr "Ein Abschnitt „Das brauchst du“, „Werkzeug“ oder „Voraussetzungen“ vor dem ersten Schritt wird die Liste dessen, was bereitliegen soll."
+
+#: functions/meta-box/guide-meta.php:28
+msgid "A link to a tool of the toolbox unfolds the tool within the step."
+msgstr "Ein Link auf ein Tool der Toolbox klappt das Tool im Schritt auf."
+
+#: functions/meta-box/guide-meta.php:29
+msgid "A paragraph \"Notieren: New IP address; Valid until (Datum)\" becomes fields to fill in. After a label in brackets: (Datum), (Zahl) or choices (A / B)."
+msgstr "Ein Absatz „Notieren: Neue IP-Adresse; Gültig bis (Datum)“ wird zu Feldern zum Ausfüllen. Hinter einer Beschriftung in Klammern: (Datum), (Zahl) oder eine Auswahl (A / B)."
+
+#. translators: %s: a CSS class
+#: functions/meta-box/guide-meta.php:32
+#, php-format
+msgid "Sections like \"Fazit\" are no steps. For any other heading enter the CSS class %s."
+msgstr "Abschnitte wie „Fazit“ sind keine Schritte. Bei jeder anderen Überschrift hilft die CSS-Klasse %s."
+
+#: functions/meta-box/guide-meta.php:37
+msgid "Recognised steps (as last saved)"
+msgstr "Erkannte Schritte (Stand der letzten Speicherung)"
+
+#: functions/meta-box/guide-meta.php:54
+msgid "Steps"
+msgstr "Schritte"
+
+#: functions/meta-box/tool-meta.php:135
+#, php-format
+msgid "Turn the %d selected posts into guides?"
+msgstr "Die %d ausgewählten Beiträge als Ratgeber übernehmen?"
+
+#: functions/meta-box/tool-meta.php:136
+#, php-format
+msgid "Turn the %d selected guides back into posts?"
+msgstr "Die %d ausgewählten Ratgeber wieder zu Beiträgen machen?"
+
+#. translators: %s: link to the Material Icons overview
+#: functions/meta-box/tool-meta.php:570
+#, php-format
+msgid "Shown on the guides of the area. Pick one or type the name of any other icon of the font Material Icons (%s)."
+msgstr "Erscheint an den Ratgebern des Bereichs. Eines auswählen oder den Namen eines anderen Icons der Schrift Material Icons eintragen (%s)."
+
+#: functions/post-type/guide.php:47
+msgid "Guides"
+msgstr "Ratgeber"
+
+#: functions/post-type/guide.php:51
+msgid "Add New Guide"
+msgstr "Neuen Ratgeber erstellen"
+
+#: functions/post-type/guide.php:52
+msgid "Edit Guide"
+msgstr "Ratgeber bearbeiten"
+
+#: functions/post-type/guide.php:53
+msgid "New Guide"
+msgstr "Neuer Ratgeber"
+
+#: functions/post-type/guide.php:54
+msgid "All Guides"
+msgstr "Alle Ratgeber"
+
+#: functions/post-type/guide.php:55
+msgid "View Guide"
+msgstr "Ratgeber ansehen"
+
+#: functions/post-type/guide.php:56
+msgid "Search Guides"
+msgstr "Ratgeber durchsuchen"
+
+#: functions/post-type/guide.php:57
+msgid "No guides found"
+msgstr "Keine Ratgeber gefunden"
+
+#: functions/post-type/guide.php:58
+msgid "No guides found in Trash"
+msgstr "Keine Ratgeber im Papierkorb gefunden"
+
+#: plugin_setup_data.php:287
+msgid "Step by step to the goal. Ticks and notes stay in your browser, so you can continue later."
+msgstr "Schritt für Schritt zum Ziel. Haken und Notizen bleiben im Browser, so geht es später an derselben Stelle weiter."
+
+#: plugin_setup_data.php:288
+msgid "Stuck?"
+msgstr "Hängt es irgendwo?"
+
+#: plugin_setup_data.php:289
+msgid "Ask for help"
+msgstr "Um Hilfe bitten"
