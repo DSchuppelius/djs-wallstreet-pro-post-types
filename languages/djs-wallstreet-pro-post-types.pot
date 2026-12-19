@@ -2093,3 +2093,413 @@ msgstr ""
 #: functions/meta-box/tool-meta.php
 msgid "No icon"
 msgstr ""
+
+#: functions.php:70
+msgid "The DJS-Wallstreet-Pro Core plugin is required for this plugin."
+msgstr ""
+
+#: functions/meta-box/solution-meta.php:17
+msgid "Error and solution"
+msgstr ""
+
+#: functions/meta-box/solution-meta.php:23
+msgid "The single steps of the solution belong in the content. Message, short solution, cause and notes are placed around it by the page itself."
+msgstr ""
+
+#. translators: %s: list of addresses
+#: functions/meta-box/solution-meta.php:57
+#, php-format
+msgid "Not found in the toolbox and therefore not shown: %s"
+msgstr ""
+
+#: functions/meta-box/solution-meta.php:83
+msgid "Error code"
+msgstr ""
+
+#: functions/meta-box/solution-meta.php:84
+msgid "Still missing"
+msgstr ""
+
+#: functions/meta-box/solution-meta.php:99
+msgid "System"
+msgstr ""
+
+#: functions/meta-box/solution-meta.php:124
+msgid "All Systems"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php:134
+#, php-format
+msgid "Turn the %d selected posts into entries?"
+msgstr ""
+
+#: functions/meta-box/tool-meta.php:135
+#, php-format
+msgid "Turn the %d selected entries back into posts?"
+msgstr ""
+
+#. translators: %s: link to the Material Icons overview
+#: functions/meta-box/tool-meta.php:572
+#, php-format
+msgid "Shown in front of the entries of the system. Pick one or type the name of any other icon of the font Material Icons (%s)."
+msgstr ""
+
+#: functions/post-type/solution.php:32
+msgid "Errors & Solutions"
+msgstr ""
+
+#: functions/post-type/solution.php:33
+msgid "Error & Solution"
+msgstr ""
+
+#: functions/post-type/solution.php:36
+msgid "Add New Entry"
+msgstr ""
+
+#: functions/post-type/solution.php:37
+msgid "Edit Entry"
+msgstr ""
+
+#: functions/post-type/solution.php:38
+msgid "New Entry"
+msgstr ""
+
+#: functions/post-type/solution.php:39
+msgid "All Entries"
+msgstr ""
+
+#: functions/post-type/solution.php:40
+msgid "View Entry"
+msgstr ""
+
+#: functions/post-type/solution.php:41
+msgid "Search Entries"
+msgstr ""
+
+#: functions/post-type/solution.php:42
+msgid "No entries found"
+msgstr ""
+
+#: functions/post-type/solution.php:43
+msgid "No entries found in Trash"
+msgstr ""
+
+#: functions/post-type/solution.php:60
+msgid "Systems"
+msgstr ""
+
+#: functions/post-type/solution.php:64
+msgid "Edit System"
+msgstr ""
+
+#: functions/post-type/solution.php:65
+msgid "Add New System"
+msgstr ""
+
+#: functions/post-type/solution.php:66
+msgid "Parent System"
+msgstr ""
+
+#: functions/post-type/solution.php:67
+msgid "Search Systems"
+msgstr ""
+
+#: functions/solutions/fields.php:27
+msgid "Error message"
+msgstr ""
+
+#: functions/solutions/fields.php:27
+msgid "The wording as it appears on the screen. Visitors paste their message into the search field and find the entry by it."
+msgstr ""
+
+#: functions/solutions/fields.php:28
+msgid "For example 0x00000709, Event 4012 or ERR_CONTENT_DECODING_FAILED. Several codes separated by commas: the first one is shown, the search finds all of them."
+msgstr ""
+
+#: functions/solutions/fields.php:29
+msgid "Program or service"
+msgstr ""
+
+#: functions/solutions/fields.php:30
+msgid "Short solution"
+msgstr ""
+
+#: functions/solutions/fields.php:30
+msgid "One or two sentences. Shown right below the message and in the overview; the individual steps belong in the content of the entry."
+msgstr ""
+
+#: functions/solutions/fields.php:31
+msgid "Cause"
+msgstr ""
+
+#: functions/solutions/fields.php:31
+msgid "Commands and file names between `backticks` are shown as code - in all text fields of this box."
+msgstr ""
+
+#: functions/solutions/fields.php:32
+msgid "What to watch out for"
+msgstr ""
+
+#: functions/solutions/fields.php:33
+msgid "As of"
+msgstr ""
+
+#: functions/solutions/fields.php:33
+msgid "Day on which the solution was last checked. Empty: the day of the last change."
+msgstr ""
+
+#: functions/solutions/fields.php:34
+msgid "Origin"
+msgstr ""
+
+#: functions/solutions/fields.php:35
+msgid "No statement"
+msgstr ""
+
+#: functions/solutions/fields.php:36
+msgid "Solved ourselves"
+msgstr ""
+
+#: functions/solutions/fields.php:37
+msgid "Summarised from a source"
+msgstr ""
+
+#: functions/solutions/fields.php:39
+msgid "Name of the source"
+msgstr ""
+
+#: functions/solutions/fields.php:40
+msgid "Address of the source"
+msgstr ""
+
+#: functions/solutions/fields.php:41
+msgid "Matching tools"
+msgstr ""
+
+#: functions/solutions/fields.php:41
+msgid "Addresses of tools from the toolbox, one per line. Title and icon come from the toolbox."
+msgstr ""
+
+#: functions/solutions/fields.php:42
+msgid "Further words under which the entry should be found, separated by commas. Not shown on the page."
+msgstr ""
+
+#: functions/solutions/migration.php:31
+msgid "Take over posts"
+msgstr ""
+
+#: functions/solutions/migration.php:104
+msgid "An entry with this name already exists."
+msgstr ""
+
+#: functions/solutions/migration.php:110
+msgid "Contains hardly any text, possibly only a video."
+msgstr ""
+
+#: functions/solutions/migration.php:167
+msgid "Not a post."
+msgstr ""
+
+#: functions/solutions/migration.php:214
+msgid "Not an entry taken over from a post."
+msgstr ""
+
+#: functions/solutions/migration.php:307
+msgid "Already taken over"
+msgstr ""
+
+#: functions/solutions/migration.php:311
+msgid "Turns posts of this site into entries under Errors & Solutions. ID, comments, pictures and categories stay, the old address is redirected. Paragraphs that begin with \"Meldung:\", \"Ursache:\", \"Hinweis:\" or \"Quelle:\" move into the fields; everything else stays in the content."
+msgstr ""
+
+#: functions/solutions/migration.php:346
+msgid "Category"
+msgstr ""
+
+#: functions/solutions/migration.php:351
+msgid "All Categories"
+msgstr ""
+
+#: functions/solutions/migration.php:356
+msgid "Search word"
+msgstr ""
+
+#: functions/solutions/migration.php:358
+msgid "Show posts"
+msgstr ""
+
+#: functions/solutions/migration.php:360
+msgid "Back to the suggestions"
+msgstr ""
+
+#: functions/solutions/migration.php:364
+msgid "Selected posts"
+msgstr ""
+
+#: functions/solutions/migration.php:364
+msgid "Suggestions"
+msgstr ""
+
+#: functions/solutions/migration.php:366
+msgid "No posts found."
+msgstr ""
+
+#: functions/solutions/migration.php:370
+msgid "Posts whose title or structure looks like troubleshooting."
+msgstr ""
+
+#: functions/solutions/migration.php:371
+msgid "Nothing is changed until you press the button. Only posts with a recognised structure and without a note are ticked."
+msgstr ""
+
+#. translators: %d: number of posts
+#: functions/solutions/migration.php:374
+#, php-format
+msgid "The list ends after %d posts - narrow it down with category or search word."
+msgstr ""
+
+#: functions/solutions/migration.php:389
+msgid "Post"
+msgstr ""
+
+#: functions/solutions/migration.php:390
+msgid "System (\"Linux > Debian\")"
+msgstr ""
+
+#: functions/solutions/migration.php:392
+msgid "Recognised fields"
+msgstr ""
+
+#: functions/solutions/migration.php:418
+msgid "None - the content stays as it is, the fields can be filled in afterwards."
+msgstr ""
+
+#: functions/solutions/migration.php:425
+msgid "Take over the selected posts"
+msgstr ""
+
+#: functions/solutions/migration.php:434
+msgid "Nothing taken over on this site yet."
+msgstr ""
+
+#: functions/solutions/migration.php:437
+msgid "Turning an entry back restores address and content of the post. If the entry was edited in the meantime, the edited version is kept and message, cause, solution, note and source become paragraphs again. The other fields are kept in case you take the post over once more."
+msgstr ""
+
+#: functions/solutions/migration.php:443
+msgid "Entry"
+msgstr ""
+
+#: functions/solutions/migration.php:461
+msgid "Turn selected entries back into posts"
+msgstr ""
+
+#: functions/solutions/settings.php:19
+msgid "Settings for errors and solutions"
+msgstr ""
+
+#: functions/solutions/settings.php:34
+msgid "Introduction"
+msgstr ""
+
+#: functions/solutions/settings.php:35
+msgid "View"
+msgstr ""
+
+#: functions/solutions/settings.php:35
+msgid "The view the overview opens with. Visitors can switch to the other one there."
+msgstr ""
+
+#: functions/solutions/settings.php:36
+msgid "Search field: paste the message, the matching entry is on top; below it all entries by system"
+msgstr ""
+
+#: functions/solutions/settings.php:37
+msgid "Event log: list on the left, cause and short solution on the right"
+msgstr ""
+
+#: functions/solutions/settings.php:42
+msgid "Single entry"
+msgstr ""
+
+#: functions/solutions/settings.php:44
+msgid "Address for \"Still not working?\""
+msgstr ""
+
+#: functions/solutions/settings.php:44
+msgid "Page on which visitors can ask for help, e.g. /kontakt/. Empty: the page \"kontakt\" or \"contact\" of this site, if there is one. A single hyphen (-): do not show the box."
+msgstr ""
+
+#: functions/solutions/settings.php:45
+msgid "Sentence in this box"
+msgstr ""
+
+#: functions/solutions/settings.php:45
+msgid "For example what you offer. Empty: only the button."
+msgstr ""
+
+#: functions/solutions/settings.php:46
+msgid "Open comments on all entries"
+msgstr ""
+
+#: functions/solutions/settings.php:46
+msgid "Regardless of the setting \"Allow comments\" at the single entry. Comments on entries are never closed because of their age."
+msgstr ""
+
+#: functions/solutions/settings.php:52
+msgid "Overview and entries"
+msgstr ""
+
+#: functions/solutions/settings.php:52
+msgid "Changing an address changes the links of all entries of this site."
+msgstr ""
+
+#: functions/solutions/settings.php:62
+msgid "Breadcrumbs of an entry lead to"
+msgstr ""
+
+#: functions/solutions/settings.php:62
+msgid "The shared overview is used as soon as the main site shows the entries of all sites. Until then the breadcrumbs lead to the overview of this site."
+msgstr ""
+
+#: functions/solutions/settings.php:63
+msgid "the shared overview on the main site of the network"
+msgstr ""
+
+#: functions/solutions/settings.php:64
+msgid "the overview of this site"
+msgstr ""
+
+#: functions/solutions/settings.php:93
+msgid "The active theme does not show errors and solutions yet. This needs DJS-Wallstreet-Pro 3.64.0 or newer; without it, pages only show the content of an entry, not its message, cause and short solution."
+msgstr ""
+
+#: functions/solutions/settings.php:118
+msgid "Which entries does this site show?"
+msgstr ""
+
+#: functions/solutions/settings.php:121
+msgid "Only the entries of this site"
+msgstr ""
+
+#: functions/solutions/settings.php:122
+msgid "The entries of all sites of the network"
+msgstr ""
+
+#. translators: 1: number of entries of this site, 2: number of entries in the network
+#: functions/solutions/settings.php:125
+#, php-format
+msgid "Entries of this site: %1$d. In the whole network: %2$d."
+msgstr ""
+
+#: functions/taxonomies/taxonomies.php:29
+msgid "Default Category"
+msgstr ""
+
+#: functions/taxonomies/taxonomies.php:30
+msgid "All"
+msgstr ""
+
+#: plugin_setup_data.php:269
+msgid "Paste the message you see on the screen - the matching entry explains cause and solution."
+msgstr ""

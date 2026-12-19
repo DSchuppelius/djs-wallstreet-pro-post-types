@@ -35,7 +35,9 @@
 }
 
 .djs-tool-fields input[type="text"],
-.djs-tool-fields input[type="url"] {
+.djs-tool-fields input[type="url"],
+.djs-tool-fields input[type="date"],
+.djs-tool-fields select {
     width: 100%;
     min-width: 0;
     box-sizing: border-box;

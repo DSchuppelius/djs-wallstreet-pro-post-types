@@ -13,7 +13,8 @@ require_once DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/class-tool-icons.php";
 
 // Admin-Oberflaeche des Inhaltstyps "Tool": Angaben am Tool (mit Icon-Auswahl und Vorschau
 // der Karte) und die Liste der Tools (Menue-Haekchen per Klick, Schnellbearbeitung, Filter).
-// Das Symbol eines Bereichs (Tools > Bereiche) waehlt dasselbe Feld (djs_tool_icon_field).
+// Das Symbol eines Bereichs (Tools > Bereiche) und eines Systems (Fehler und Loesungen > Systeme) waehlt
+// dasselbe Feld (djs_tool_icon_field).
 
 // Auswahl gaengiger Material Icons; jedes andere Icon laesst sich per Namen eintragen.
 function djs_tool_icon_choices(): array {
@@ -38,13 +39,21 @@ function djs_tool_is_admin_screen(): bool {
     if (!$screen) {
         return false;
     }
-    return $screen->post_type === TOOL_POST_TYPE || $screen->taxonomy === TOOL_TAXONOMY || str_contains((string) $screen->id, "djs-tool-");
+    return in_array($screen->post_type, [TOOL_POST_TYPE, SOLUTION_POST_TYPE], true)
+        || in_array($screen->taxonomy, djs_tool_icon_taxonomies(), true)
+        || str_contains((string) $screen->id, "djs-tool-")
+        || str_contains((string) $screen->id, "djs-solution-");
 }
 
-// Seiten mit einem Symbolfeld: Tool bearbeiten, Bereiche
+// Taxonomien, deren Begriffe ein Symbol tragen: Bereiche der Tools, Systeme von Fehler und Loesungen
+function djs_tool_icon_taxonomies(): array {
+    return [TOOL_TAXONOMY, SOLUTION_TAXONOMY];
+}
+
+// Seiten mit einem Symbolfeld: Tool bearbeiten, Bereiche, Systeme
 function djs_tool_has_icon_field(): bool {
     $screen = function_exists("get_current_screen") ? get_current_screen() : null;
-    return $screen && (($screen->base === "post" && $screen->post_type === TOOL_POST_TYPE) || $screen->taxonomy === TOOL_TAXONOMY);
+    return $screen && (($screen->base === "post" && $screen->post_type === TOOL_POST_TYPE) || in_array($screen->taxonomy, djs_tool_icon_taxonomies(), true));
 }
 
 // Hinweis zu einem eingetragenen Namen, den die Schrift so nicht kennt; "" = keiner noetig.
@@ -122,6 +131,8 @@ add_action("admin_enqueue_scripts", function (): void {
         "untitled" => __("Title of the tool", DJS_POSTTYPE_PLUGIN),
         "confirmConvert" => __("Convert the %d selected pages to tools?", DJS_POSTTYPE_PLUGIN),
         "confirmRevert" => __("Turn the %d selected tools back into pages?", DJS_POSTTYPE_PLUGIN),
+        "confirmSolutions" => __("Turn the %d selected posts into entries?", DJS_POSTTYPE_PLUGIN),
+        "confirmSolutionsRevert" => __("Turn the %d selected entries back into posts?", DJS_POSTTYPE_PLUGIN),
         "confirmNumbers" => __("Convert the scripts of the %d selected tools?", DJS_POSTTYPE_PLUGIN),
         "confirmNumbersRevert" => __("Restore the content of the %d selected tools as it was before the conversion?", DJS_POSTTYPE_PLUGIN),
         "selected" => __("%d selected", DJS_POSTTYPE_PLUGIN),
@@ -508,7 +519,7 @@ add_action("pre_get_posts", function (WP_Query $query): void {
 });
 
 /* -------------------------------------------------------------------------
- *  Symbol der Bereiche (Tools > Bereiche)
+ *  Symbol der Bereiche (Tools > Bereiche) und Systeme (Fehler und Loesungen > Systeme)
  * ---------------------------------------------------------------------- */
 
 // Gespeichert wird immer ein Name der Schrift, auch ueber REST oder WP-CLI: update_term_meta() und
@@ -516,14 +527,16 @@ add_action("pre_get_posts", function (WP_Query $query): void {
 // Recht, den Bereich zu bearbeiten.
 add_action("init", function (): void {
     $resolve = static fn($value): string => DJS_Tool_Icons::resolve(is_scalar($value) ? (string) $value : "");
-    register_term_meta(TOOL_TAXONOMY, DJS_TOOL_AREA_ICON_META, [
-        "type" => "string",
-        "single" => true,
-        "default" => "",
-        "sanitize_callback" => $resolve,
-        "auth_callback" => static fn($allowed, $meta_key, $term_id): bool => current_user_can("edit_term", (int) $term_id),
-        "show_in_rest" => true,
-    ]);
+    foreach (djs_tool_icon_taxonomies() as $taxonomy) {
+        register_term_meta($taxonomy, DJS_TOOL_AREA_ICON_META, [
+            "type" => "string",
+            "single" => true,
+            "default" => "",
+            "sanitize_callback" => $resolve,
+            "auth_callback" => static fn($allowed, $meta_key, $term_id): bool => current_user_can("edit_term", (int) $term_id),
+            "show_in_rest" => true,
+        ]);
+    }
     register_post_meta(TOOL_POST_TYPE, "_djs_tool_icon", [
         "type" => "string",
         "single" => true,
@@ -545,34 +558,38 @@ function djs_tool_area_fallback_icon(?WP_Term $term): string {
     return djs_tool_default_icon($tools ? (string) $tools[0]["kind"] : DJS_TOOL_KIND_TOOL);
 }
 
-function djs_tool_area_icon_field(?WP_Term $term): void {
+function djs_tool_area_icon_field(?WP_Term $term, string $taxonomy = TOOL_TAXONOMY): void {
+    $is_system = $taxonomy === SOLUTION_TAXONOMY;
     wp_nonce_field("djs_tool_area_icon", "djs_tool_area_icon_nonce");
     djs_tool_icon_field([
         "name" => "djs_tool_area_icon",
         "id" => "djs_tool_area_icon",
         "value" => $term ? (string) get_term_meta($term->term_id, DJS_TOOL_AREA_ICON_META, true) : "",
-        "fallback" => djs_tool_area_fallback_icon($term),
+        "fallback" => $is_system ? djs_solution_default_icon() : djs_tool_area_fallback_icon($term),
         "description" => sprintf(
-            /* translators: %s: link to the Material Icons overview */
-            esc_html__("Shown on the card of the area. Pick one or type the name of any other icon of the font Material Icons (%s). Without an icon the first tool of the area with an icon provides it.", DJS_POSTTYPE_PLUGIN),
+            $is_system
+                /* translators: %s: link to the Material Icons overview */
+                ? esc_html__("Shown in front of the entries of the system. Pick one or type the name of any other icon of the font Material Icons (%s).", DJS_POSTTYPE_PLUGIN)
+                /* translators: %s: link to the Material Icons overview */
+                : esc_html__("Shown on the card of the area. Pick one or type the name of any other icon of the font Material Icons (%s). Without an icon the first tool of the area with an icon provides it.", DJS_POSTTYPE_PLUGIN),
             djs_tool_icon_font_link()
         ),
     ]);
 }
 
-add_action(TOOL_TAXONOMY . "_add_form_fields", function (): void { ?>
+function djs_tool_area_icon_add_form(string $taxonomy): void { ?>
     <div class="form-field term-djs-tool-icon-wrap">
         <label for="djs_tool_area_icon"><?php esc_html_e("Icon", DJS_POSTTYPE_PLUGIN); ?></label>
-        <?php djs_tool_area_icon_field(null); ?>
+        <?php djs_tool_area_icon_field(null, $taxonomy); ?>
     </div>
-<?php });
+<?php }
 
-add_action(TOOL_TAXONOMY . "_edit_form_fields", function (WP_Term $term): void { ?>
+function djs_tool_area_icon_edit_form(WP_Term $term, string $taxonomy): void { ?>
     <tr class="form-field term-djs-tool-icon-wrap">
         <th scope="row"><label for="djs_tool_area_icon"><?php esc_html_e("Icon", DJS_POSTTYPE_PLUGIN); ?></label></th>
-        <td><?php djs_tool_area_icon_field($term); ?></td>
+        <td><?php djs_tool_area_icon_field($term, $taxonomy); ?></td>
     </tr>
-<?php });
+<?php }
 
 // Nur aus den beiden Masken (eigene Nonce); die Schnellbearbeitung der Liste laesst das Symbol stehen.
 function djs_tool_area_icon_save(int $term_id): void {
@@ -586,10 +603,8 @@ function djs_tool_area_icon_save(int $term_id): void {
         delete_term_meta($term_id, DJS_TOOL_AREA_ICON_META);
     }
 }
-add_action("created_" . TOOL_TAXONOMY, "djs_tool_area_icon_save");
-add_action("edited_" . TOOL_TAXONOMY, "djs_tool_area_icon_save");
 
-add_filter("manage_edit-" . TOOL_TAXONOMY . "_columns", function (array $columns): array {
+function djs_tool_area_icon_columns(array $columns): array {
     $out = [];
     foreach ($columns as $key => $label) {
         if ($key === "name") {
@@ -598,9 +613,9 @@ add_filter("manage_edit-" . TOOL_TAXONOMY . "_columns", function (array $columns
         $out[$key] = $label;
     }
     return $out;
-});
+}
 
-add_filter("manage_" . TOOL_TAXONOMY . "_custom_column", function ($content, string $column, int $term_id) {
+function djs_tool_area_icon_column($content, string $column, int $term_id) {
     if ($column !== "djs_tool_area_icon") {
         return $content;
     }
@@ -608,4 +623,14 @@ add_filter("manage_" . TOOL_TAXONOMY . "_custom_column", function ($content, str
     return $icon !== ""
         ? '<span class="djs-tool-icon djs-tool-icon--list" aria-hidden="true">' . esc_html($icon) . '</span><span class="screen-reader-text">' . esc_html($icon) . "</span>"
         : '<span aria-hidden="true">&mdash;</span><span class="screen-reader-text">' . esc_html__("No icon", DJS_POSTTYPE_PLUGIN) . "</span>";
-}, 10, 3);
+}
+
+foreach (djs_tool_icon_taxonomies() as $taxonomy) {
+    add_action($taxonomy . "_add_form_fields", "djs_tool_area_icon_add_form");
+    add_action($taxonomy . "_edit_form_fields", "djs_tool_area_icon_edit_form", 10, 2);
+    add_action("created_" . $taxonomy, "djs_tool_area_icon_save");
+    add_action("edited_" . $taxonomy, "djs_tool_area_icon_save");
+    add_filter("manage_edit-" . $taxonomy . "_columns", "djs_tool_area_icon_columns");
+    add_filter("manage_" . $taxonomy . "_custom_column", "djs_tool_area_icon_column", 10, 3);
+}
+unset($taxonomy);

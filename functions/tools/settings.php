@@ -161,29 +161,7 @@ add_action("admin_post_" . DJS_TOOL_SETTINGS_PAGE, function (): void {
     $options = is_array($options) ? $options : [];
     $posted = isset($_POST["djs_tool"]) && is_array($_POST["djs_tool"]) ? wp_unslash($_POST["djs_tool"]) : [];
 
-    foreach (djs_tool_settings_fields() as $section) {
-        foreach ($section["fields"] as $key => $field) {
-            $type = $field[0];
-            $value = $posted[$key] ?? "";
-            if ($type === "select") {
-                $choices = array_keys($field[3] ?? []);
-                $options[$key] = in_array((string) $value, $choices, true) ? (string) $value : (string) ($choices[0] ?? "");
-            } elseif ($type === "checkbox") {
-                $options[$key] = !empty($value);
-            } elseif ($type === "number") {
-                $options[$key] = max(1, absint($value));
-            } elseif ($type === "slug") {
-                $slug = sanitize_title((string) $value);
-                if ($slug !== "") {
-                    $options[$key] = $slug;
-                }
-            } elseif ($type === "textarea") {
-                $options[$key] = wp_kses_post((string) $value);
-            } else {
-                $options[$key] = sanitize_text_field((string) $value);
-            }
-        }
-    }
+    $options = djs_settings_apply(djs_tool_settings_fields(), $posted, $options);
     $options["tool_catalog_scope"] = ($posted["tool_catalog_scope"] ?? "") === "network" ? "network" : "own";
     update_option(DJS_TOOL_OPTIONS, $options);
 
@@ -240,42 +218,7 @@ function djs_tool_settings_page(): void {
                 </tr>
             </table>
 
-            <?php foreach (djs_tool_settings_fields() as $section) { ?>
-                <h2><?php echo esc_html($section["title"]); ?></h2>
-                <table class="form-table" role="presentation">
-                    <?php foreach ($section["fields"] as $key => $field) {
-                        [$type, $label, $help] = $field;
-                        $id = "djs-tool-" . $key;
-                        $name = "djs_tool[" . $key . "]";
-                        $value = djs_tool_setting($key, ""); ?>
-                        <tr>
-                            <th scope="row"><?php if ($type !== "checkbox") { ?><label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></label><?php } ?></th>
-                            <td>
-                                <?php if ($type === "checkbox") { ?>
-                                    <label><input type="checkbox" id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>" value="1" <?php checked((bool) $value); ?>> <?php echo esc_html($label); ?></label>
-                                <?php } elseif ($type === "select") { ?>
-                                    <select id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>">
-                                        <?php foreach (($field[3] ?? []) as $choice => $choice_label) { ?>
-                                            <option value="<?php echo esc_attr((string) $choice); ?>" <?php selected((string) $value, (string) $choice); ?>><?php echo esc_html($choice_label); ?></option>
-                                        <?php } ?>
-                                    </select>
-                                <?php } elseif ($type === "textarea") { ?>
-                                    <textarea class="large-text" rows="3" id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>"><?php echo esc_textarea((string) $value); ?></textarea>
-                                <?php } elseif ($type === "number") { ?>
-                                    <input type="number" class="small-text" min="1" max="50" id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr((string) (int) $value); ?>">
-                                <?php } elseif ($type === "slug") { ?>
-                                    <code><?php echo esc_html(home_url("/")); ?></code><input type="text" class="regular-text code" id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr((string) $value); ?>"><code>/</code>
-                                <?php } else { ?>
-                                    <input type="text" class="regular-text" id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr((string) $value); ?>">
-                                <?php } ?>
-                                <?php if ($help !== "") { ?>
-                                    <p class="description"><?php echo esc_html($help); ?></p>
-                                <?php } ?>
-                            </td>
-                        </tr>
-                    <?php } ?>
-                </table>
-            <?php } ?>
+            <?php djs_settings_sections(djs_tool_settings_fields(), "djs_tool", "djs-tool-"); ?>
 
             <h2><?php esc_html_e("Areas", DJS_POSTTYPE_PLUGIN); ?></h2>
             <p><?php esc_html_e("Order of the areas in the overview and in the menu: smaller numbers first, areas without a number follow alphabetically. The sentence below an area is its description.", DJS_POSTTYPE_PLUGIN); ?></p>

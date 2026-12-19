@@ -1,0 +1,20 @@
+{
+    "about": "Text aus dem Suchfeld => Kurzadresse des Nachschlage-Tools (djs_solution_lookups), \"\" = keins. Geprueft von tests/solutions.test.php (PHP) und tests/solution-lookups.test.js (JavaScript): Das Plugin wertet die Muster in PHP aus, das Theme im Browser.",
+    "cases": [
+        ["0x80070005", "windows-fehlercode-entschluesseln"],
+        ["Fehler: 0X80070005 (Zugriff verweigert)", "windows-fehlercode-entschluesseln"],
+        ["0x709", ""],
+        ["550 5.7.1 Relaying denied", "smtp-fehlercode-erklaeren"],
+        ["550-5.7.1 relaying denied", "smtp-fehlercode-erklaeren"],
+        ["Status 4.4.7", "smtp-fehlercode-erklaeren"],
+        ["Ereignis 4012", "windows-ereignis-ids-tabelle"],
+        ["EREIGNIS-ID: 1003", "windows-ereignis-ids-tabelle"],
+        ["Event ID 41", "windows-ereignis-ids-tabelle"],
+        ["10016", "windows-ereignis-ids-tabelle"],
+        [" 10016 ", "windows-ereignis-ids-tabelle"],
+        ["Seit 2024 startet nichts", ""],
+        ["41", ""],
+        ["Drucker druckt nicht", ""],
+        ["", ""]
+    ]
+}

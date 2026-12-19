@@ -159,6 +159,8 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "tool_slug" => "toolbox",
             "tool_area_slug" => "toolbox-bereich",
             "tool_data_slug" => "datenbox",
+            "solution_slug" => "loesungen",
+            "solution_system_slug" => "loesungen-system",
 
             // Tools
             "tool_catalog_scope" => "own",
@@ -182,6 +184,16 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "tool_app_off" => false,
             "tool_app_name" => "",
             "tool_app_short_name" => "",
+
+            // Errors and solutions
+            "solution_catalog_scope" => "own",
+            "solution_hub" => "main",
+            "solution_archive_title" => "Errors & Solutions",
+            "solution_archive_intro" => "Paste the message you see on the screen - the matching entry explains cause and solution.",
+            "solution_overview_style" => "search",
+            "solution_comments_open" => false,
+            "solution_help_text" => "",
+            "solution_help_url" => "",
 
             // Testimonial Settings
             "testimonial_slide_type" => "scroll",
@@ -251,6 +263,10 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "tool_data_title" => __("Databox", DJS_POSTTYPE_PLUGIN),
             "tool_archive_intro" => __("All calculators, generators and checkers at a glance, sorted by topic.", DJS_POSTTYPE_PLUGIN),
             "tool_data_intro" => __("Reference tables at a glance, sorted by topic.", DJS_POSTTYPE_PLUGIN),
+
+            // Errors and solutions
+            "solution_archive_title" => __("Errors & Solutions", DJS_POSTTYPE_PLUGIN),
+            "solution_archive_intro" => __("Paste the message you see on the screen - the matching entry explains cause and solution.", DJS_POSTTYPE_PLUGIN),
         ];
     }
 }
