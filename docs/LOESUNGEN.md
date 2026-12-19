@@ -47,5 +47,19 @@ neue Adresse und die erkannten Felder.
 - **Zurück:** Reiter „Schon übernommen“. Unveränderte Einträge bekommen ihren alten Inhalt wieder,
   bearbeitete behalten ihre Fassung, die Felder werden wieder zu Absätzen.
 
+### Websites mit weiteren Sprachen
+
+Ab DJS-Wallstreet-Pro Multilingual 0.11.0 kommt die Übersetzung eines Beitrags mit.
+
+1. Zuerst unter **Einstellungen > Sprachen** (oder in der Netzwerkverwaltung) den Inhaltstyp „Fehler &
+   Lösungen“ anhaken. Fehlt er, weist die Seite „Beiträge übernehmen“ darauf hin.
+2. Dann übernehmen. Auch die alten Adressen der weiteren Sprachen leiten weiter.
+3. **Fehler & Lösungen > Übersetzungen** zeigt, was noch offen ist – etwa Felder, die erst danach
+   ausgefüllt wurden. Namen der Systeme werden unter **Systeme** übersetzt.
+
+„Ereignis 4012“ als Fehlercode heißt auf der englischen Seite von selbst „Event 4012“.
+
+### Danach
+
 Übernommene Beiträge erscheinen nicht mehr im Blog und in ihren Kategorien. Wer auf eine Kategorie
 verlinkt hat, sollte danach nachsehen, ob dort noch etwas steht.

@@ -10,6 +10,7 @@
  * Tests fuer DJS_Solution_Text (Beitraege in Felder zerlegen): php tests/solution-text.test.php
  *   - Beschriftete Absaetze wandern in die Felder, alles andere bleibt Zeichen fuer Zeichen
  *   - Nichts geht verloren: Absaetze mit Links oder Bildern bleiben stehen, Befehlsbloecke sind tabu
+ *   - Uebersetzung eines Beitrags: dieselben Absaetze, gleich welche Beschriftung sie dort tragen
  *   - Umkehrung: aus Feldern und Inhalt werden wieder Absaetze, die sich gleich zerlegen lassen
  *   - Fehlercodes im Text; Ausgabe maskiert
  */
@@ -107,6 +108,51 @@ $pre = "<p>Text</p><pre>&lt;p&gt;\n<p>Meldung: x</p></pre>";
 check("Befehlsblock mit <p>: unangetastet", DJS_Solution_Text::split($pre), ["fields" => [], "content" => $pre]);
 check("Nur ein Befehlsblock", DJS_Solution_Text::split("<pre>Meldung: x</pre>"), ["fields" => [], "content" => "<pre>Meldung: x</pre>"]);
 check("Leerer Inhalt", DJS_Solution_Text::split(""), ["fields" => [], "content" => ""]);
+
+/* ---------- Uebersetzung ---------- */
+
+$german = '<p class="a"><strong>Meldung:</strong> „Zugriff verweigert“ in <code>app.exe</code></p>
+<p><strong>Ursache:</strong> Ein Recht fehlt.</p>
+<!-- wp:paragraph -->
+<p><strong>Lösung:</strong> Recht vergeben. Dann neu starten:</p>
+<!-- /wp:paragraph -->
+<ol><li>Schritt</li></ol>
+<p>Hinweis: Nur als Administrator.</p>
+<p>Quelle: <a href="https://a.example/">A</a></p>';
+$english = [
+    '<p class="a"><strong>Meldung' => '<p class="a"><strong>Error message:</strong> “Access denied” in <code>app.exe</code></p>',
+    "<p><strong>Ursache" => "<p><strong>Cause :</strong> A right: it is missing.</p>",
+    "<!-- wp:paragraph -->" => "<!-- wp:paragraph -->\n<p><strong>Solution:</strong> Grant the right. “Then” restart. Now wait:</p>\n<!-- /wp:paragraph -->",
+    "<p>Hinweis" => "<p>Note: Only as administrator.</p>",
+];
+$asked = [];
+$translate = static function (string $paragraph) use ($english, &$asked): ?string {
+    foreach ($english as $start => $html) {
+        if (str_starts_with($paragraph, $start)) {
+            $asked[] = $start;
+            return $html;
+        }
+    }
+    $asked[] = $paragraph;
+    return null;
+};
+$result = DJS_Solution_Text::translated($german, $translate);
+check("Uebersetzung: Felder", $result["fields"], [
+    "message" => "“Access denied” in `app.exe`", "cause" => "A right: it is missing.", "fix" => "Grant the right. “Then” restart.", "note" => "Only as administrator.",
+]);
+check("Uebersetzung: nur nach beschrifteten Absaetzen gefragt, nicht nach der Quelle", $asked, array_keys($english));
+check("Uebersetzung: Absatz der Loesung mit und ohne Beschriftung", $result["relabelled"], [[
+    "<!-- wp:paragraph -->\n<p><strong>Lösung:</strong> Recht vergeben. Dann neu starten:</p>\n<!-- /wp:paragraph -->",
+    "<!-- wp:paragraph -->\n<p>Recht vergeben. Dann neu starten:</p>\n<!-- /wp:paragraph -->",
+]]);
+check("Uebersetzung: Absatz ohne Beschriftung steht so im Inhalt", str_contains(DJS_Solution_Text::split($german)["content"], $result["relabelled"][0][1]), true);
+check("Uebersetzung: nicht uebersetzt, kein Feld", DJS_Solution_Text::translated("<p>Meldung: x y</p>", static fn() => null)["fields"], []);
+check("Uebersetzung: ohne Beschriftung kein Feld", DJS_Solution_Text::translated("<p>Meldung: x y</p>", static fn() => "<p>Access denied</p>")["fields"], []);
+$late = "<p>" . str_repeat("Access is denied and ", 4) . "this: is why</p>";
+check("Uebersetzung: ein spaeter Doppelpunkt ist keine Beschriftung", DJS_Solution_Text::translated("<p>Meldung: x y</p>", static fn() => $late)["fields"], []);
+check("Uebersetzung: ohne <p>", DJS_Solution_Text::translated("Meldung: x y\n\nText", static fn() => "Message: a b")["fields"], ["message" => "a b"]);
+check("Uebersetzung: Loesung steht ganz im Feld, kein Absatz bleibt", DJS_Solution_Text::translated("<p>Lösung: Neu starten.</p>", static fn() => "<p>Fix: Restart.</p>"),
+    ["fields" => ["fix" => "Restart."], "relabelled" => []]);
 
 /* ---------- Umkehrung ---------- */
 

@@ -151,9 +151,15 @@ add_action("rest_api_init", function (): void {
  *  Angaben fuer die Ausgabe
  * ---------------------------------------------------------------------- */
 
-// Die Fehlercodes eines Eintrags, der erste ist der angezeigte.
+// Die Fehlercodes eines Eintrags, der erste ist der angezeigte. Codes sind in jeder Sprache gleich, bis auf
+// das Wort vor einer Ereignisnummer: "Ereignis 4012" heisst in der englischen Fassung "Event 4012".
 function djs_solution_codes(string $code): array {
-    return array_values(array_filter(array_map("trim", explode(",", $code)), static fn(string $part): bool => $part !== ""));
+    $codes = array_values(array_filter(array_map("trim", explode(",", $code)), static fn(string $part): bool => $part !== ""));
+    if (djs_tools_language() === "") {
+        return $codes;
+    }
+    /* translators: %s: number of an event in the Windows event log, e.g. "Event 4012" */
+    return array_map(static fn(string $part): string => preg_match('/^(?:Ereignis|Event)(?:[- ]?ID)?:?\s+(\d{1,5})$/iu', $part, $m) ? sprintf(__("Event %s", DJS_POSTTYPE_PLUGIN), $m[1]) : $part, $codes);
 }
 
 // Stand: der eingetragene Tag, sonst der Tag der letzten Aenderung (Y-m-d).
@@ -176,13 +182,18 @@ function djs_solution_origin(int $post_id): array {
     ];
 }
 
-// Die Tools der Toolbox nach Adresse (djs_tools_url_key), in der aufgerufenen Sprache.
+// Die Tools der Toolbox nach Adresse (djs_tools_url_key), in der aufgerufenen Sprache. Die Adresse gilt in
+// jeder Sprache: Eingetragen sein kann auch die einer Uebersetzung, und beim Lesen des Felds in einer weiteren
+// Sprache setzt das Plugin fuer Mehrsprachigkeit deren Adresse ein.
 function djs_solution_toolbox(): array {
     static $tools = null;
     if ($tools === null) {
         $tools = [];
         foreach (djs_tools_localized(is_multisite() ? djs_tools_network_index() : djs_tools_site_index()) as $tool) {
-            $tools[djs_tools_url_key((string) ($tool["main_url"] ?? $tool["url"]))] ??= $tool;
+            $urls = array_merge([$tool["main_url"] ?? "", $tool["url"]], array_column((array) ($tool["i18n"] ?? []), "url"));
+            foreach (array_filter(array_map("strval", $urls)) as $url) {
+                $tools[djs_tools_url_key($url)] ??= $tool;
+            }
         }
     }
     return $tools;

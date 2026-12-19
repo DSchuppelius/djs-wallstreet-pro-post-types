@@ -144,8 +144,7 @@ add_filter("get_the_excerpt", function ($excerpt, $post = null) {
     if (!$post instanceof WP_Post || $post->post_type !== SOLUTION_POST_TYPE || trim((string) $excerpt) !== "" || post_password_required($post)) {
         return $excerpt;
     }
-    $fix = DJS_Solution_Text::unmark(djs_solution_get($post->ID, "fix"));
-    return esc_html($fix !== "" ? $fix : djs_tool_summary($post, 155));
+    return esc_html(djs_solution_summary($post, 155));
 }, 9, 2);
 
 // Die Suche von WordPress liest nur Titel, Auszug und Inhalt. Meldung, Fehlercode und Ursache stehen in

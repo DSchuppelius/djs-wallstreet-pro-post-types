@@ -32,6 +32,23 @@ function djs_solutions_index(): DJS_Network_Index {
 }
 djs_solutions_index();
 
+// Kurztext eines Eintrags: die kurze Loesung, sonst der Textauszug bzw. der Anfang des Fliesstexts. In einer
+// weiteren Sprache kommt er aus ihrer Fassung (Sprachfelder des Verzeichnisses) - der gespeicherte Inhalt ist
+// immer der der Hauptsprache.
+function djs_solution_summary(WP_Post $post, int $max): string {
+    $fix = DJS_Solution_Text::unmark(djs_solution_get($post->ID, "fix"));
+    if ($fix !== "") {
+        return $fix;
+    }
+    $lang = djs_tools_language();
+    foreach ($lang !== "" ? djs_solutions_index()->entries() : [] as $entry) {
+        if ((int) $entry["id"] === $post->ID && ($entry["i18n"][$lang]["text"] ?? "") !== "") {
+            return (string) $entry["i18n"][$lang]["text"];
+        }
+    }
+    return djs_tool_summary($post, $max);
+}
+
 // Die Angaben eines Eintrags, wie sie ohne Passwort gezeigt werden duerfen. Befehle in `Backticks`
 // bleiben gekennzeichnet, die Ausgabe macht daraus <code>.
 function djs_solutions_public_fields(WP_Post $post): array {
@@ -40,9 +57,8 @@ function djs_solutions_public_fields(WP_Post $post): array {
         return array_fill_keys(array_merge($keys, ["text"]), "");
     }
     $values = array_intersect_key(djs_solution_values($post->ID), array_flip($keys));
-    // Kurztext: ohne kurze Loesung der Textauszug bzw. der Anfang des Fliesstexts. "fix" bleibt dann leer -
-    // irgendein Absatz ist keine Loesung.
-    $values["text"] = $values["fix"] !== "" ? DJS_Solution_Text::unmark($values["fix"]) : djs_tool_summary($post, 200);
+    // Ohne kurze Loesung bleibt "fix" leer - irgendein Absatz ist keine Loesung.
+    $values["text"] = djs_solution_summary($post, 200);
     return $values;
 }
 
@@ -82,17 +98,16 @@ function djs_solutions_build_entries(): array {
 }
 
 // Angaben zur Seite: wohin der Weg zur gemeinsamen Uebersicht fuehrt (djs_solutions_hub).
-// Titel aus der gespeicherten Option, nicht aus den geladenen Einstellungen - der Index entsteht in
-// der Hauptsprache.
+// Titel nur, wenn einer eingetragen ist: Der mitgelieferte folgt der Sprache dessen, der das Verzeichnis
+// liest, nicht der des Aufrufs, der es gebaut hat.
 function djs_solutions_site_record(): array {
     $stored = get_option(DJS_TOOL_OPTIONS, []);
-    $title = is_array($stored) ? trim((string) ($stored["solution_archive_title"] ?? "")) : "";
     return [
         "blog_id" => get_current_blog_id(),
         "name" => wp_specialchars_decode(get_bloginfo("name"), ENT_QUOTES),
         "scope" => djs_solutions_scope(),
         "archive" => djs_solution_archive_url(),
-        "title" => $title !== "" ? $title : (string) PostTypes_Plugin_Setup::instance()->__get("solution_archive_title"),
+        "title" => is_array($stored) ? trim((string) ($stored["solution_archive_title"] ?? "")) : "",
     ];
 }
 
@@ -212,9 +227,10 @@ function djs_solutions_hub(): array {
         return [];
     }
     $tr = $site["i18n"][djs_tools_language()] ?? [];
+    $title = (string) (($tr["title"] ?? "") !== "" ? $tr["title"] : $site["title"]);
     return [
         "url" => (string) (($tr["archive"] ?? "") !== "" ? $tr["archive"] : $site["archive"]),
-        "title" => (string) (($tr["title"] ?? "") !== "" ? $tr["title"] : $site["title"]),
+        "title" => $title !== "" ? $title : (string) PostTypes_Plugin_Setup::instance()->__get("solution_archive_title"),
     ];
 }
 

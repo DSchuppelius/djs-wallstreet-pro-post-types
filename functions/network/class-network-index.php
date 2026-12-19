@@ -26,6 +26,7 @@ if (!class_exists('DJS_Network_Index')) {
      */
     final class DJS_Network_Index {
         private string $name;
+        private string $post_type = "";
         private int $version;
         /** @var callable(): array */
         private $build_entries;
@@ -54,6 +55,11 @@ if (!class_exists('DJS_Network_Index')) {
             return $this->name;
         }
 
+        // Der Inhaltstyp, den watch() beobachtet; "" davor.
+        public function post_type(): string {
+            return $this->post_type;
+        }
+
         public function key(?int $blog_id = null): string {
             return "djs_index_" . $this->name . "_" . ($blog_id ?? get_current_blog_id());
         }
@@ -64,6 +70,7 @@ if (!class_exists('DJS_Network_Index')) {
 
         // Baut den Index neu, sobald sich ein Eintrag, ein Bereich oder eins der Felder aendert.
         public function watch(string $post_type, string $taxonomy, string $meta_prefix, string $term_meta = ""): void {
+            $this->post_type = $post_type;
             foreach (["save_post_" . $post_type, "edited_" . $taxonomy, "delete_" . $taxonomy, "update_option_blogname"] as $hook) {
                 add_action($hook, [$this, "schedule"]);
             }

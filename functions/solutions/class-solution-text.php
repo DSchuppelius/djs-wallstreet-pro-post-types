@@ -36,7 +36,45 @@ if (!class_exists('DJS_Solution_Text')) {
          *             "content" => Inhalt ohne die uebernommenen Absaetze]
          */
         public static function split(string $content): array {
+            return array_intersect_key(self::parts($content), ["fields" => 1, "content" => 1]);
+        }
+
+        /**
+         * Dieselbe Zerlegung fuer die Uebersetzung eines Beitrags. Sie erkennt die Absaetze am Inhalt der
+         * Hauptsprache - die Beschriftung der Uebersetzung kann jede Sprache tragen ("Message:", "Cause :").
+         * $translate macht aus einem Absatz (HTML) den uebersetzten, null ohne (vollstaendige) Uebersetzung.
+         *
+         * Rueckgabe: ["fields" => [Feld => Text in der anderen Sprache],
+         *             "relabelled" => [[Absatz, wie er war; Absatz ohne Beschriftung, wie er jetzt im Inhalt steht], ...]]
+         */
+        public static function translated(string $content, callable $translate): array {
+            $parts = self::parts($content);
             $fields = [];
+            $relabelled = [];
+            foreach ($parts["from"] as $kind => [$paragraph, $shorten, $kept]) {
+                if ($kept !== "" && $parts["content"] !== "") {
+                    $relabelled[] = [$paragraph, $kept];
+                }
+                $html = $translate($paragraph);
+                $text = is_string($html) ? self::without_label($html) : "";
+                // Ohne erkennbare Beschriftung stuende sie im Feld.
+                if ($text === "" || $text === $html) {
+                    continue;
+                }
+                $text = (string) preg_replace('~\A.*?<p\b[^>]*>|</p>.*\z~is', "", $text);
+                $value = $shorten ? self::first_sentences(self::plain($text), self::FIX_MAX) : self::field_text($text);
+                if ($value !== "") {
+                    $fields[$kind] = $value;
+                }
+            }
+            return ["fields" => $fields, "relabelled" => $relabelled];
+        }
+
+        // "from": woraus ein Feld entstand - [Feld => [Absatz, auf die ersten Saetze gekuerzt?, Absatz ohne
+        // Beschriftung, falls er im Inhalt bleibt, sonst ""]]. Ohne die Quelle: Name und Adresse gelten in jeder Sprache.
+        private static function parts(string $content): array {
+            $fields = [];
+            $from = [];
             $cut = [];
             $solution = "";
             foreach (self::paragraphs($content) as [$start, $length, $inner]) {
@@ -63,10 +101,14 @@ if (!class_exists('DJS_Solution_Text')) {
                         continue;
                     }
                     $fields["fix"] = self::first_sentences($solution, self::FIX_MAX);
+                    $paragraph = substr($content, $start, $length);
+                    $kept = "";
                     // Zusaetze wie in "Loesung laut Microsoft:" bleiben stehen.
                     if (preg_match('/^(?:Lösung|Loesung|Solution|Fix)$/iu', $label)) {
-                        $cut[] = [$start, $length, self::without_label(substr($content, $start, $length))];
+                        $kept = self::without_label($paragraph);
+                        $cut[] = [$start, $length, $kept];
                     }
+                    $from["fix"] = [$paragraph, true, $kept];
                     continue;
                 }
                 $value = self::field_text($text);
@@ -74,6 +116,7 @@ if (!class_exists('DJS_Solution_Text')) {
                     continue;
                 }
                 $fields[$kind] = $value;
+                $from[$kind] = [substr($content, $start, $length), false, ""];
                 if (!self::has_media($text)) {
                     $cut[] = [$start, $length, ""];
                 }
@@ -81,7 +124,7 @@ if (!class_exists('DJS_Solution_Text')) {
 
             // Nichts uebernommen: Der Inhalt bleibt Zeichen fuer Zeichen, wie er ist.
             if (!$cut) {
-                return ["fields" => $fields, "content" => $content];
+                return ["fields" => $fields, "content" => $content, "from" => $from];
             }
             // Von hinten nach vorn, damit die Stellen stimmen
             foreach (array_reverse($cut) as [$start, $length, $replacement]) {
@@ -92,7 +135,7 @@ if (!class_exists('DJS_Solution_Text')) {
             if (isset($fields["fix"]) && $solution === $fields["fix"] && self::plain(self::without_label($content)) === $solution) {
                 $content = "";
             }
-            return ["fields" => $fields, "content" => $content];
+            return ["fields" => $fields, "content" => $content, "from" => $from];
         }
 
         // Umkehrung fuer einen Eintrag, der nach dem Umzug bearbeitet wurde: die Felder als beschriftete
@@ -212,9 +255,9 @@ if (!class_exists('DJS_Solution_Text')) {
             return ["", "", ""];
         }
 
+        // Eine Beschriftung ist kurz: Ein Doppelpunkt weiter hinten gehoert zum Text.
         private static function without_label(string $paragraph): string {
-            $html = (string) preg_replace('~(<p\b[^>]*>|\A)\s*(?:<(strong|b)\b[^>]*>\s*[^<:]+\s*(?::\s*</\2>|</\2>\s*:)|[^<:]+:)\s*~iu', "$1", $paragraph, 1);
-            return $html;
+            return (string) preg_replace('~(<p\b[^>]*>|\A)\s*(?:<(strong|b)\b[^>]*>\s*[^<:]{1,60}(?::\s*</\2>|</\2>\s*:)|[^<:]{1,60}:)\s*~iu', "$1", $paragraph, 1);
         }
 
         private static function has_media(string $html): bool {
@@ -251,7 +294,7 @@ if (!class_exists('DJS_Solution_Text')) {
         // nur als erster - dann endet er mit einem Punkt.
         private static function first_sentences(string $text, int $max): string {
             $result = "";
-            foreach (preg_split('/(?<=[.!?:])\s+(?=[\p{Lu}\d„"»(])/u', $text) ?: [] as $sentence) {
+            foreach (preg_split('/(?<=[.!?:])\s+(?=[\p{Lu}\d„“"»«(])/u', $text) ?: [] as $sentence) {
                 $opens = str_ends_with($sentence, ":");
                 if ($result !== "" && ($opens || mb_strlen($result . " " . $sentence) > $max)) {
                     break;
