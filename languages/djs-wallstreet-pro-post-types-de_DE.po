@@ -2789,3 +2789,238 @@ msgstr "Hängt es irgendwo?"
 #: plugin_setup_data.php:289
 msgid "Ask for help"
 msgstr "Um Hilfe bitten"
+
+#: functions/media/fields.php:27
+msgid "Running time in minutes"
+msgstr "Laufzeit in Minuten"
+
+#: functions/media/fields.php:27
+msgid "Only if it is missing or wrong above."
+msgstr "Nur nötig, wenn die Angabe oben fehlt oder nicht stimmt."
+
+#: functions/media/fields.php:28
+msgid "Channel or series"
+msgstr "Sender oder Reihe"
+
+#: functions/media/fields.php:28
+msgid "Gives the video its color. Only if it is missing or wrong above."
+msgstr "Gibt dem Video seine Farbe. Nur nötig, wenn die Angabe oben fehlt oder nicht stimmt."
+
+#: functions/media/fields.php:29
+msgid "Available until"
+msgstr "Abrufbar bis"
+
+#: functions/media/fields.php:29
+msgid "Last day on which the video is available. Only if it is missing or wrong above."
+msgstr "Letzter Tag, an dem es das Video gibt. Nur nötig, wenn die Angabe oben fehlt oder nicht stimmt."
+
+#: functions/media/migration.php:36
+msgid "Recognised"
+msgstr "Erkannt"
+
+#: functions/media/migration.php:51
+msgid "Moves posts of this site that present a video or a recording to the media library. ID, content, comments, pictures and categories stay, the old address is redirected. Posts whose video no longer exists can be taken over as well: they keep their page, but are not part of the overview."
+msgstr "Übernimmt Beiträge dieser Website, die ein Video oder eine Aufnahme vorstellen, in die Mediathek. ID, Inhalt, Kommentare, Bilder und Kategorien bleiben, die alte Adresse leitet weiter. Beiträge, deren Video es nicht mehr gibt, lassen sich ebenfalls übernehmen: Sie behalten ihre Seite, stehen aber nicht in der Übersicht."
+
+#: functions/media/migration.php:52
+msgid "Posts with a video or a recording and little text of their own. The topic is suggested from category and tags."
+msgstr "Beiträge mit einem Video oder einer Aufnahme und wenig eigenem Text. Das Thema ist aus Kategorie und Schlagwörtern vorgeschlagen."
+
+#: functions/media/migration.php:53
+msgid "Topic"
+msgstr "Thema"
+
+#: functions/media/migration.php:57
+msgid "Turning an entry back gives the post its old address again. The content stays as it is now."
+msgstr "Beim Zurückstellen bekommt der Beitrag seine alte Adresse wieder. Der Inhalt bleibt, wie er jetzt ist."
+
+#: functions/media/migration.php:128
+msgid "No video or recording recognised."
+msgstr "Kein Video und keine Aufnahme erkannt."
+
+#: functions/media/migration.php:130
+msgid "Much text of its own - this may be an article with a video."
+msgstr "Viel eigener Text – das ist vielleicht ein Artikel mit Video."
+
+#: functions/media/migration.php:138
+msgid "Recording"
+msgstr "Aufnahme"
+
+#: functions/media/migration.php:138
+msgid "Own video"
+msgstr "Eigenes Video"
+
+#. translators: 1: minutes, 2: seconds, two digits
+#: functions/media/migration.php:141
+#, php-format
+msgid "%1$d:%2$s min"
+msgstr "%1$d:%2$s min"
+
+#. translators: 1: minutes, 2: seconds, two digits
+#: functions/media/migration.php:144
+msgid "no longer available"
+msgstr "nicht mehr abrufbar"
+
+#: functions/media/migration.php:146
+msgid "embedding not allowed"
+msgstr "Einbetten nicht erlaubt"
+
+#: functions/media/migration.php:148
+msgid "not checked yet"
+msgstr "noch nicht geprüft"
+
+#. translators: %s: date
+#: functions/media/migration.php:151
+#, php-format
+msgid "available until %s"
+msgstr "abrufbar bis %s"
+
+#. translators: %s: date
+#: functions/media/migration.php:153
+msgid "Nothing"
+msgstr "Nichts"
+
+#: functions/media/settings.php:23
+msgid "Settings for the media library"
+msgstr "Einstellungen für die Mediathek"
+
+#: functions/media/settings.php:36
+msgid "Shown above the videos."
+msgstr "Steht über den Videos."
+
+#: functions/media/settings.php:37
+msgid "The view the overview opens with. Visitors can switch to the other two."
+msgstr "Die Ansicht, mit der die Übersicht aufgeht. Besucher können zu den anderen beiden wechseln."
+
+#: functions/media/settings.php:38
+msgid "Shelf: one board per topic, the thicker the spine, the longer the video"
+msgstr "Regal: ein Brett je Thema, je dicker der Rücken, desto länger das Video"
+
+#: functions/media/settings.php:39
+msgid "Evening programme: videos that fit into the time at hand, new every day"
+msgstr "Abendprogramm: Videos, die in die verfügbare Zeit passen, jeden Tag neu"
+
+#: functions/media/settings.php:40
+msgid "Catalog: list with search and filters"
+msgstr "Katalog: Liste mit Suche und Filtern"
+
+#: functions/media/settings.php:42
+msgid "Not in the evening programme"
+msgstr "Nicht im Abendprogramm"
+
+#: functions/media/settings.php:42
+msgid "Slugs of topics separated by commas, e.g. for trailers. Videos of less than eight minutes are never part of it."
+msgstr "Kurznamen von Themen, mit Komma getrennt, z. B. für Trailer. Videos unter acht Minuten sind nie dabei."
+
+#: functions/media/settings.php:43
+msgid "Show the short text of the provider"
+msgstr "Kurztext des Anbieters zeigen"
+
+#: functions/media/settings.php:43
+msgid "For videos without a text of your own: the first sentences with which ZDF, ARTE, ARD or YouTube describe the video."
+msgstr "Für Videos ohne eigenen Text: die ersten Sätze, mit denen ZDF, ARTE, ARD oder YouTube das Video beschreiben."
+
+#: functions/media/settings.php:47
+msgid "Page with the recordings"
+msgstr "Seite mit den Aufnahmen"
+
+#: functions/media/settings.php:50
+msgid "Shown above the recordings."
+msgstr "Steht über den Aufnahmen."
+
+#: functions/media/settings.php:63
+msgid "Topics"
+msgstr "Themen"
+
+#: functions/media/settings.php:64
+msgid "Page with the recordings (below the overview)"
+msgstr "Seite mit den Aufnahmen (unterhalb der Übersicht)"
+
+#: functions/media/settings.php:77
+msgid "The active theme does not show the media library yet. This needs DJS-Wallstreet-Pro 3.66.0 or newer; without it, the overview is a plain list of posts."
+msgstr "Das aktive Theme zeigt die Mediathek noch nicht. Dafür braucht es DJS-Wallstreet-Pro ab 3.66.0; ohne das ist die Übersicht eine einfache Liste von Beiträgen."
+
+#: functions/media/settings.php:80
+msgid "Running time, channel and deadline of the videos come from the plugin DJS-Wallstreet-Pro Extensions, version 1.28.0 or newer. Without it, the library does not notice either when a video disappears."
+msgstr "Laufzeit, Sender und Frist der Videos liefert das Plugin DJS-Wallstreet-Pro Extensions ab Version 1.28.0. Ohne das Plugin merkt die Mediathek auch nicht, wenn ein Video verschwindet."
+
+#: functions/media/waves.php:42
+msgid "This recording is no longer part of the entry."
+msgstr "Diese Aufnahme gehört nicht mehr zum Eintrag."
+
+#. translators: 1: number of recordings done, 2: number of all recordings
+#: functions/media/waves.php:78
+#, php-format
+msgid "Waveforms of the recordings: %1$d of %2$d"
+msgstr "Wellenformen der Aufnahmen: %1$d von %2$d"
+
+#: functions/meta-box/media-meta.php:17
+msgid "Video or recording"
+msgstr "Video oder Aufnahme"
+
+#: functions/meta-box/media-meta.php:23
+msgid "Recognised (as last saved)"
+msgstr "Erkannt (Stand: zuletzt gespeichert)"
+
+#: functions/meta-box/media-meta.php:25
+msgid "Paste the address of the video on a line of its own. Running time, channel and deadline follow shortly after publishing."
+msgstr "Die Adresse des Videos in eine eigene Zeile einfügen. Laufzeit, Sender und Frist folgen kurz nach dem Veröffentlichen."
+
+#: functions/meta-box/media-meta.php:55
+msgid "New address"
+msgstr "Neue Adresse"
+
+#: functions/meta-box/media-meta.php:57
+msgid "Running time"
+msgstr "Laufzeit"
+
+#: functions/meta-box/media-meta.php:75
+msgid "All Topics"
+msgstr "Alle Themen"
+
+#: functions/meta-box/media-meta.php:80
+msgid "Check videos"
+msgstr "Videos prüfen"
+
+#: functions/meta-box/tool-meta.php:137
+#, php-format
+msgid "Move the %d selected posts to the media library?"
+msgstr "Die %d ausgewählten Beiträge in die Mediathek übernehmen?"
+
+#. translators: %s: link to the Material Icons overview
+#: functions/meta-box/tool-meta.php:574
+#, php-format
+msgid "Shown with the videos of the topic in the search. Pick one or type the name of any other icon of the font Material Icons (%s)."
+msgstr "Steht in der Suche bei den Videos des Themas. Ein Symbol auswählen oder den Namen eines anderen aus der Schrift Material Icons eintragen (%s)."
+
+#: functions/post-type/media.php:90
+msgid "Media Library"
+msgstr "Mediathek"
+
+#: functions/post-type/media.php:111
+msgid "Edit Topic"
+msgstr "Thema bearbeiten"
+
+#: functions/post-type/media.php:112
+msgid "Add New Topic"
+msgstr "Neues Thema hinzufügen"
+
+#: functions/post-type/media.php:113
+msgid "Parent Topic"
+msgstr "Übergeordnetes Thema"
+
+#: functions/post-type/media.php:114
+msgid "Search Topics"
+msgstr "Themen durchsuchen"
+
+#: plugin_setup_data.php:308
+msgid "Videos worth watching, sorted by topic - with their running time and the day until which they are available."
+msgstr "Sehenswerte Videos nach Themen, mit Laufzeit und dem Tag, bis zu dem es sie gibt."
+
+#: plugin_setup_data.php:309
+msgid "Sounds"
+msgstr "Geräusche"
+
+#: plugin_setup_data.php:310
+msgid "Recordings to tap. Several of them can play at the same time."
+msgstr "Aufnahmen zum Antippen. Mehrere können gleichzeitig laufen."

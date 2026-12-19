@@ -8,7 +8,7 @@
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  *
  * Nachbildung der WordPress-Funktionen fuer die Tests der Inhaltstypen mit Netzwerk-Verzeichnis
- * (solutions.test.php, guides.test.php) samt check(). Drei Seiten: https://seite1.example bis seite3.
+ * (solutions.test.php, guides.test.php, media.test.php) samt check(). Drei Seiten: https://seite1.example bis seite3.
  */
 
 PHP_SAPI === "cli" or die("Nur auf der Kommandozeile.");
@@ -22,6 +22,8 @@ define("SOLUTION_TAXONOMY", "wallstreet_solution_system");
 define("DJS_TOOL_OPTIONS", "wallstreet_pro_options");
 define("GUIDE_POST_TYPE", "wallstreet_guide");
 define("GUIDE_TAXONOMY", "wallstreet_guide_area");
+define("MEDIA_POST_TYPE", "wallstreet_media");
+define("MEDIA_TAXONOMY", "wallstreet_media_topic");
 define("DAY_IN_SECONDS", 86400);
 define("MINUTE_IN_SECONDS", 60);
 define("OBJECT", "OBJECT");
@@ -38,7 +40,7 @@ $meta = [];             // [Post-ID => [Schluessel => Wert]]
 $terms = [];            // [Post-ID => [WP_Term, ...]]
 $site_options = [];
 $site_transients = [];
-const TYPE_PATHS = [SOLUTION_POST_TYPE => "loesungen", GUIDE_POST_TYPE => "ratgeber", "post" => "blog"];
+const TYPE_PATHS = [SOLUTION_POST_TYPE => "loesungen", GUIDE_POST_TYPE => "ratgeber", MEDIA_POST_TYPE => "mediathek", "post" => "blog"];
 
 class WP_Post {
     public int $ID = 0;
@@ -73,7 +75,7 @@ class PostTypes_Plugin_Setup {
         return $GLOBALS["settings"][$GLOBALS["blog"]][$key] ?? "";
     }
     public function __get($key) {
-        return ["solution_archive_title" => "Errors & Solutions", "guide_archive_title" => "Guides"][$key] ?? "";
+        return ["solution_archive_title" => "Errors & Solutions", "guide_archive_title" => "Guides", "media_archive_title" => "Media Library"][$key] ?? "";
     }
 }
 

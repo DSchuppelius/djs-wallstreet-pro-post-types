@@ -6,7 +6,7 @@
 ## Developing
 
 -   **Contributors:** DSchuppelius
--   **Version:** 1.29.0
+-   **Version:** 1.30.0
 -   **Requires at least:** 5.3
 -   **Tested up to:** 6.0
 -   **Requires PHP:** 5.6
@@ -111,12 +111,34 @@ the tool within the step, a paragraph "Notieren: ..." becomes fields to fill in.
 -   With a password neither steps nor text appear outside the page - not in the index, the REST API, the structured
     data or the search.
 
-**Shared parts of both content types** (`functions/entries/`): registration and addresses (`DJS_Entry_Type`), fields with
+## Media library
+
+The content type `wallstreet_media` presents a video (ZDF, 3sat, ARTE, ARD, YouTube or a file of your own) or a
+recording. It is written like a post; running time, channel, deadline and whether the video still exists come from
+DJS-Wallstreet-Pro Extensions 1.28.0 or newer (`djs_video_post_facts()`), four fields correct them. Entries are sorted by
+topic (`wallstreet_media_topic`, with an icon). The theme renders overview, recordings and entry if it announces
+`add_theme_support("djs-media")` (DJS-Wallstreet-Pro 3.66.0 or newer). Guide (German):
+[docs/MEDIATHEK.md](docs/MEDIATHEK.md).
+
+-   **Facts of one entry:** `djs_media_facts($post)` (kind, state, seconds, sender, source, until, link, file, text). It
+    never asks a provider; a deadline in the past means the video is gone, also in an index built earlier.
+-   **Catalog:** `djs_media_catalog()` holds what can be watched, `djs_media_videos()`, `djs_media_sounds()` its parts,
+    `djs_media_vanished()` the entries whose video disappeared. Their pages stay. `djs_media_related()` finds entries of
+    the same topic by the words of the title.
+-   **Recordings** have a page of their own below the overview (`djs_media_sounds_url()`). Their waveform is calculated
+    once in the browser of whoever opens the list in the admin (`functions/media/waves.php`).
+-   **Taking over posts** (`functions/media/migration.php`): in place, old address redirected, revertible. The topic is
+    suggested from category and tags (`functions/media/topics.php`, filter `djs_media_topic_rules`). Actions
+    `djs_media_migrated`, `djs_media_reverted`.
+-   **Large libraries:** `DJS_Network_Index` keeps a short head per site (number of entries, address of the overview).
+    `any()` and `site()` read only that, so pages outside the library do not load its entries.
+
+**Shared parts of these content types** (`functions/entries/`): registration and addresses (`DJS_Entry_Type`), fields with
 form and REST field (`DJS_Entry_Fields`), catalog across the network (`catalog.php`), settings page
 (`DJS_Entry_Settings`), taking over posts (`DJS_Entry_Takeover`).
 
 Tests: `node --test "tests/*.test.js"` and `php tests/<name>.test.php` for tool-numbers, tool-app,
-tool-icons, catalog-cache, security, customizer-defaults, solutions, solution-text, guides, guide-text, paths and includes
+tool-icons, catalog-cache, security, customizer-defaults, solutions, solution-text, guides, guide-text, media, paths and includes
 (no `include`/`require` with a relative path).
 
 ## Customizer

@@ -39,14 +39,14 @@ function djs_tool_is_admin_screen(): bool {
     if (!$screen) {
         return false;
     }
-    return in_array($screen->post_type, [TOOL_POST_TYPE, SOLUTION_POST_TYPE, GUIDE_POST_TYPE], true)
+    return in_array($screen->post_type, [TOOL_POST_TYPE, SOLUTION_POST_TYPE, GUIDE_POST_TYPE, MEDIA_POST_TYPE], true)
         || in_array($screen->taxonomy, djs_tool_icon_taxonomies(), true)
-        || preg_match('~djs-(?:tool|solution|guide)-~', (string) $screen->id) === 1;
+        || preg_match('~djs-(?:tool|solution|guide|media)-~', (string) $screen->id) === 1;
 }
 
-// Taxonomien, deren Begriffe ein Symbol tragen: Bereiche der Tools und Ratgeber, Systeme von Fehler und Loesungen
+// Taxonomien, deren Begriffe ein Symbol tragen: Bereiche der Tools und Ratgeber, Themen der Mediathek, Systeme von Fehler und Loesungen
 function djs_tool_icon_taxonomies(): array {
-    return [TOOL_TAXONOMY, SOLUTION_TAXONOMY, GUIDE_TAXONOMY];
+    return [TOOL_TAXONOMY, SOLUTION_TAXONOMY, GUIDE_TAXONOMY, MEDIA_TAXONOMY];
 }
 
 // Seiten mit einem Symbolfeld: Tool bearbeiten, Bereiche, Systeme
@@ -134,6 +134,8 @@ add_action("admin_enqueue_scripts", function (): void {
         "confirmSolutionsRevert" => __("Turn the %d selected entries back into posts?", DJS_POSTTYPE_PLUGIN),
         "confirmGuides" => __("Turn the %d selected posts into guides?", DJS_POSTTYPE_PLUGIN),
         "confirmGuidesRevert" => __("Turn the %d selected guides back into posts?", DJS_POSTTYPE_PLUGIN),
+        "confirmMedia" => __("Move the %d selected posts to the media library?", DJS_POSTTYPE_PLUGIN),
+        "confirmMediaRevert" => __("Turn the %d selected entries back into posts?", DJS_POSTTYPE_PLUGIN),
         "confirmNumbers" => __("Convert the scripts of the %d selected tools?", DJS_POSTTYPE_PLUGIN),
         "confirmNumbersRevert" => __("Restore the content of the %d selected tools as it was before the conversion?", DJS_POSTTYPE_PLUGIN),
         "selected" => __("%d selected", DJS_POSTTYPE_PLUGIN),
@@ -560,7 +562,7 @@ function djs_tool_area_fallback_icon(?WP_Term $term): string {
 }
 
 function djs_tool_area_icon_field(?WP_Term $term, string $taxonomy = TOOL_TAXONOMY): void {
-    $fallbacks = [SOLUTION_TAXONOMY => "djs_solution_default_icon", GUIDE_TAXONOMY => "djs_guide_default_icon"];
+    $fallbacks = [SOLUTION_TAXONOMY => "djs_solution_default_icon", GUIDE_TAXONOMY => "djs_guide_default_icon", MEDIA_TAXONOMY => "djs_media_default_icon"];
     $descriptions = [
         /* translators: %s: link to the Material Icons overview */
         TOOL_TAXONOMY => __("Shown on the card of the area. Pick one or type the name of any other icon of the font Material Icons (%s). Without an icon the first tool of the area with an icon provides it.", DJS_POSTTYPE_PLUGIN),
@@ -568,6 +570,8 @@ function djs_tool_area_icon_field(?WP_Term $term, string $taxonomy = TOOL_TAXONO
         SOLUTION_TAXONOMY => __("Shown in front of the entries of the system. Pick one or type the name of any other icon of the font Material Icons (%s).", DJS_POSTTYPE_PLUGIN),
         /* translators: %s: link to the Material Icons overview */
         GUIDE_TAXONOMY => __("Shown on the guides of the area. Pick one or type the name of any other icon of the font Material Icons (%s).", DJS_POSTTYPE_PLUGIN),
+        /* translators: %s: link to the Material Icons overview */
+        MEDIA_TAXONOMY => __("Shown with the videos of the topic in the search. Pick one or type the name of any other icon of the font Material Icons (%s).", DJS_POSTTYPE_PLUGIN),
     ];
     wp_nonce_field("djs_tool_area_icon", "djs_tool_area_icon_nonce");
     djs_tool_icon_field([

@@ -34,6 +34,7 @@ if (defined('DJS_CORE_PLUGIN_CLASSES_PATH') && file_exists(DJS_CORE_PLUGIN_CLASS
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "meta-box/tool-meta.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "meta-box/solution-meta.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "meta-box/guide-meta.php");
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "meta-box/media-meta.php");
 
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/catalog.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/hits.php");
@@ -53,6 +54,11 @@ if (defined('DJS_CORE_PLUGIN_CLASSES_PATH') && file_exists(DJS_CORE_PLUGIN_CLASS
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "guides/catalog.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "guides/migration.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "guides/settings.php");
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "media/fields.php");
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "media/catalog.php");
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "media/waves.php");
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "media/migration.php");
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "media/settings.php");
 
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "customizer/plugin_customizer.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "customizer/customizer-posttypes.php");

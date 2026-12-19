@@ -25,6 +25,8 @@ define("SOLUTION_POST_TYPE", "wallstreet_solution");
 define("SOLUTION_TAXONOMY", "wallstreet_solution_system");
 define("GUIDE_POST_TYPE", "wallstreet_guide");
 define("GUIDE_TAXONOMY", "wallstreet_guide_area");
+define("MEDIA_POST_TYPE", "wallstreet_media");
+define("MEDIA_TAXONOMY", "wallstreet_media_topic");
 
 /* ---------- Nachbildungen der WordPress-Funktionen ---------- */
 
