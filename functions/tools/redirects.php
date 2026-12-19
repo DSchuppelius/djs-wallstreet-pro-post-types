@@ -34,6 +34,9 @@ function djs_tool_request_path(): string {
 }
 
 function djs_tool_redirect_target(string $path): string {
+    // Adressen einer weiteren Sprache koennen eigene Kurznamen tragen: Das Plugin fuer Mehrsprachigkeit macht
+    // daraus den Pfad der Hauptsprache, unter dem die alte Adresse gemerkt ist.
+    $path = (string) apply_filters("djs_tool_redirect_path", $path);
     if ($path === "") {
         return "";
     }
@@ -50,6 +53,8 @@ function djs_tool_redirect_target(string $path): string {
             "posts_per_page" => 1,
             "fields" => "ids",
             "no_found_rows" => true,
+            // In einer weiteren Sprache auch Beitraege, die es dort nicht gibt - sie fuehren zur Hauptsprache
+            "djs_ml_all" => true,
             "meta_key" => $meta_key,
             "meta_value" => $path,
         ]);
@@ -73,6 +78,8 @@ function djs_tool_redirect_for_request(string $path): string {
 
 // Vor redirect_canonical() (Prioritaet 10): WordPress raet bei einem 404 die Adresse nach dem Anfang des
 // Namens und kann dabei einen aehnlich benannten Beitrag treffen. Die gemerkte Adresse ist genau.
+// Und vor dem Plugin fuer Mehrsprachigkeit (1): Es schickt, was es in einer Sprache nicht gibt, zur
+// Hauptsprache - die alte englische Adresse fuehrte dann auf den deutschen Eintrag.
 // Der Feed eines Beitrags, den es nicht mehr gibt, ist fuer WordPress kein 404, sondern leer.
 add_action("template_redirect", function (): void {
     if (!is_404() && !(is_feed() && !have_posts())) {
@@ -84,7 +91,7 @@ add_action("template_redirect", function (): void {
         wp_redirect(esc_url_raw($target), 301, "DJS-Wallstreet-Pro");
         exit;
     }
-}, 5);
+}, 0);
 
 // Liest "alter/pfad => https://ziel" zeilenweise ein.
 function djs_tool_parse_redirects(string $text): array {

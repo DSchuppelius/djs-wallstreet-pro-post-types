@@ -16,13 +16,23 @@ defined('ABSPATH') or die('Hm, Are you ok?');
 // die Auswahl (Wert => Beschriftung)]]], ...]
 // Arten: text, textarea, slug, number, checkbox, select
 
+// Steht im Feld noch der mitgelieferte Text? Dann wird er nicht gespeichert: Als Vorgabe folgt er der Sprache
+// der Seite, gespeichert bliebe er in der Sprache, in der jemand das Formular abgeschickt hat.
+function djs_settings_is_default(string $key, string $value): bool {
+    $default = PostTypes_Plugin_Setup::instance()->__get($key);
+    $plain = static fn(string $text): string => trim(str_replace("\r\n", "\n", $text));
+    return is_string($default) && $default !== "" && $plain($value) === $plain($default);
+}
+
 // Uebernimmt die gesendeten Werte geprueft in die Einstellungen.
 function djs_settings_apply(array $sections, array $posted, array $options): array {
     foreach ($sections as $section) {
         foreach ($section["fields"] as $key => $field) {
             $type = $field[0];
             $value = $posted[$key] ?? "";
-            if ($type === "select") {
+            if (in_array($type, ["text", "textarea"], true) && djs_settings_is_default((string) $key, (string) $value)) {
+                unset($options[$key]);
+            } elseif ($type === "select") {
                 $choices = array_map("strval", array_keys($field[3] ?? []));
                 $options[$key] = in_array((string) $value, $choices, true) ? (string) $value : (string) ($choices[0] ?? "");
             } elseif ($type === "checkbox") {

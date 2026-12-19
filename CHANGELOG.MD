@@ -1,5 +1,25 @@
 ### Versionhistory
 
+#### Version 1.28.1:
+
+    1. Errors & Solutions on a site with several languages (DJS-Wallstreet-Pro Multilingual 0.11.0):
+       taking over a translated post keeps its translation. Labelled paragraphs move into the
+       fields, and DJS_Solution_Text::translated() finds the same paragraphs in the translation,
+       whatever their label is called there
+    2. Matching tools of an entry are found under the address of every language. With a further
+       language in the address a single tool was missing from the translated entry
+    3. Redirects of old addresses also work for the translated name of a post (filter
+       djs_tool_redirect_path) and for posts that do not exist in the requested language. An old
+       address of a further language leads straight to the entry in that language; before, it took
+       a detour to the main language and ended there (also old addresses of converted tools)
+    4. Codes of events read "Event 4012" in an English entry, not "Ereignis 4012"
+    5. Meta description and structured data of a translated entry without a short solution took the
+       first sentences of the German content; now those of the translation
+    6. Settings of toolbox and Errors & Solutions: the text that comes with the plugin is no longer
+       stored when the form is saved. Stored, it stayed in the language of the person who saved it;
+       as a default it follows the language of the page
+    7. DJS_Network_Index::post_type() names the content type of an index
+
 #### Version 1.28.0:
 
     1. New content type "Errors & Solutions": an error message with code, cause, short solution and

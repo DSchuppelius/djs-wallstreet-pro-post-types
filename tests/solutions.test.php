@@ -37,6 +37,7 @@ define("OBJECT", "OBJECT");
 /* ---------- Nachbildungen der WordPress-Funktionen ---------- */
 
 $actions = [];
+$priorities = [];       // [Hook => [Prioritaet, ...]]
 $filters = [];          // [Hook => Funktion]
 $blog = 1;
 $settings = [];         // [Blog => [Schluessel => Wert]]
@@ -82,8 +83,9 @@ class PostTypes_Plugin_Setup {
     }
 }
 
-function add_action(string $hook, $callback = null, ...$rest): void {
+function add_action(string $hook, $callback = null, int $priority = 10, ...$rest): void {
     $GLOBALS["actions"][$hook][] = $callback;
+    $GLOBALS["priorities"][$hook][] = $priority;
 }
 function add_filter(...$args): void {}
 function do_action(string $hook, ...$args): void {
@@ -328,6 +330,13 @@ check("Speichern: geleert heisst weg, nicht genannte bleiben", array_keys($meta[
 check("Codes: der erste zaehlt", djs_solution_codes(" 0x709 ,, Ereignis 5,"), ["0x709", "Ereignis 5"]);
 check("Codes: leer", djs_solution_codes(""), []);
 
+/* ---------- Fehlercodes ---------- */
+
+check("Codes: getrennt, leere entfallen", djs_solution_codes("Ereignis 4012, , 0x80070005"), ["Ereignis 4012", "0x80070005"]);
+$filters["djs_tools_language"] = static fn(): string => "en";
+check("Codes: das Wort vor einer Ereignisnummer in der Sprache der Seite", djs_solution_codes("Ereignis 4012, Ereignis-ID: 7, Event 9, 0x80070005, Ereignis"), ["Event 4012", "Event 7", "Event 9", "0x80070005", "Ereignis"]);
+unset($filters["djs_tools_language"]);
+
 /* ---------- Nachschlage-Tools ---------- */
 
 $tool = static fn(int $id, string $slug): array => [
@@ -335,6 +344,7 @@ $tool = static fn(int $id, string $slug): array => [
     "kind" => "tool", "icon" => "", "in_menu" => false, "order" => 0, "date" => 0, "area" => null, "sub" => null, "image" => "",
 ];
 $site_options[djs_tools_index_key(1)] = ["v" => DJS_TOOLS_INDEX_VERSION, "tools" => array_map($tool, [1, 2, 3], array_values(djs_solution_lookups()))];
+$site_options[djs_tools_index_key(1)]["tools"][1]["i18n"] = ["en" => ["title" => "Explain", "url" => "https://en.seite1.example/toolbox/explain-smtp-code/"]];
 $site_options[djs_tools_index_key(2)] = ["v" => DJS_TOOLS_INDEX_VERSION, "tools" => []];
 $site_options[djs_tools_index_key(3)] = ["v" => DJS_TOOLS_INDEX_VERSION, "tools" => []];
 foreach (json_decode((string) file_get_contents(__DIR__ . "/lookup-cases.json"), true)["cases"] as [$text, $slug]) {
@@ -342,6 +352,8 @@ foreach (json_decode((string) file_get_contents(__DIR__ . "/lookup-cases.json"),
 }
 $meta[20] = ["solution_code" => "0x80070005", "solution_tools" => "/toolbox/smtp-fehlercode-erklaeren/\nhttps://fremd.example/x/"];
 check("Passende Tools: eingetragene, unbekannte entfallen", array_column(djs_solution_tools(20), "title"), ["smtp-fehlercode-erklaeren"]);
+$meta[20]["solution_tools"] = "https://en.seite1.example/toolbox/explain-smtp-code/";
+check("Passende Tools: auch unter der Adresse einer Uebersetzung", array_column(djs_solution_tools(20), "title"), ["smtp-fehlercode-erklaeren"]);
 $meta[20]["solution_tools"] = "https://fremd.example/x/";
 check("Passende Tools: sonst das zum Fehlercode", array_column(djs_solution_tools(20), "title"), ["windows-fehlercode-entschluesseln"]);
 
@@ -367,6 +379,7 @@ $terms = [1 => [$windows], 2 => [$windows]];
 
 $index = djs_solutions_index();
 check("Verzeichnis: angemeldet", DJS_Network_Index::all()["solutions"] ?? null, $index);
+check("Verzeichnis: nennt seinen Inhaltstyp", $index->post_type(), SOLUTION_POST_TYPE);
 $due = static fn(): bool => isset($GLOBALS["site_options"][DJS_TOOLS_PURGE_DUE_OPTION]);
 $own = $index->entries();
 check("Verzeichnis: baut sich beim ersten Zugriff", array_column($own, "title"), ["Drucker & Spooler", "Geheim", "Ohne System"]);
@@ -434,6 +447,7 @@ $blog = 1;
 $index->rebuild();
 $blog = 2;
 check("Gemeinsame Uebersicht: Adresse und Titel der Hauptseite", djs_solutions_hub(), ["url" => "https://seite1.example/loesungen/", "title" => "Errors & Solutions"]);
+check("Gemeinsame Uebersicht: der mitgelieferte Titel steht nicht im Verzeichnis, er folgt der Sprache des Lesers", $index->site(1)["title"], "");
 $settings[2]["solution_hub"] = "own";
 check("Gemeinsame Uebersicht: abschaltbar", djs_solutions_hub(), []);
 $blog = 1;
@@ -449,6 +463,9 @@ check("Uebersetzung: Passwort - nur Titel und Adresse", array_keys($built[1]["i1
 $filters["djs_tools_language"] = static fn(): string => "en";
 $english = djs_solutions_catalog("own");
 check("Uebersetzung: Felder der Sprache", [$english[0]["title"], $english[0]["fix"], $english[0]["lang"]], ["Printer", "Set the value.", "en"]);
+check("Uebersetzung: Kurztext ohne kurze Loesung, ohne Fassung der Sprache", djs_solution_summary($posts[1][2], 155), "Ein ganzer Satz mit genug Text, damit daraus ein Kurztext wird.");
+$site_options[$index->key(1)]["entries"][2]["i18n"] = ["en" => ["title" => "Other", "text" => "A whole sentence."]];
+check("Uebersetzung: Kurztext aus der Fassung der Sprache", djs_solution_summary($posts[1][2], 155), "A whole sentence.");
 check("Uebersetzung: ohne eigenen Text der urspruengliche", [$english[0]["text"], $english[2]["title"], $english[2]["lang"]], ["Wert x setzen.", "Ohne System", ""]);
 check("Uebersetzung: die Suche kennt auch das Original", $english[0]["keywords"], "print Drucker & Spooler Fehler `0709`");
 $blog = 2;
@@ -486,6 +503,11 @@ foreach (["allgemein/drucker" => $new, "allgemein/drucker/comment-page-2" => $ne
     "allgemein/drucker/feed/atom" => $new . "feed/", "allgemein/drucker/embed" => $new, "allgemein/anderes" => "", "drucker" => "", "feed" => ""] as $path => $target) {
     check("Weiterleitung: /$path", djs_tool_redirect_for_request($path), $target);
 }
+// Kurzname einer weiteren Sprache: Der Filter nennt den Pfad der Hauptsprache
+$filters["djs_tool_redirect_path"] = static fn(string $path): string => str_replace("printer", "drucker", $path);
+check("Weiterleitung: uebersetzter Kurzname", djs_tool_redirect_for_request("allgemein/printer/comment-page-2"), $new);
+unset($filters["djs_tool_redirect_path"]);
+check("Weiterleitung: vor der Umleitung zur Hauptsprache (Plugin fuer Mehrsprachigkeit, Prioritaet 1)", min($priorities["template_redirect"]), 0);
 
 /* ---------- Einstellungen ---------- */
 
@@ -495,6 +517,9 @@ $sections = [["title" => "", "fields" => [
 ]]];
 check("Einstellungen: geprueft uebernommen", djs_settings_apply($sections, ["view" => "log", "slug" => "Meine Lösungen", "open" => "1", "count" => "-3", "intro" => "<b>a</b><script>x</script>", "title" => "<i>T</i>", "fremd" => "x"], ["bleibt" => 1]),
     ["bleibt" => 1, "view" => "log", "slug" => "meine-l-sungen", "open" => true, "count" => 3, "intro" => "<b>a</b>", "title" => "T"]);
+$titles = [["title" => "", "fields" => ["solution_archive_title" => ["text", "", ""], "solution_help_text" => ["text", "", ""]]]];
+check("Einstellungen: der mitgelieferte Text wird nicht gespeichert, er folgt der Sprache", djs_settings_apply($titles, ["solution_archive_title" => " Errors & Solutions"], ["solution_archive_title" => "Fehler"]), ["solution_help_text" => ""]);
+check("Einstellungen: eigener Text und leerer Titel bleiben", [djs_settings_apply($titles, ["solution_archive_title" => "Pannen"], [])["solution_archive_title"], djs_settings_apply($titles, [], [])["solution_archive_title"]], ["Pannen", ""]);
 check("Einstellungen: Unbekanntes faellt auf die erste Wahl, leere Adresse aendert nichts", djs_settings_apply($sections, ["view" => "window", "slug" => " "], ["slug" => "loesungen"]),
     ["slug" => "loesungen", "view" => "search", "open" => false, "count" => 1, "intro" => "", "title" => ""]);
 

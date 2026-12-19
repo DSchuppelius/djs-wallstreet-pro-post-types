@@ -2521,3 +2521,9 @@ msgstr "Alle"
 #: plugin_setup_data.php:269
 msgid "Paste the message you see on the screen - the matching entry explains cause and solution."
 msgstr "Die Meldung vom Bildschirm einfügen – der passende Eintrag erklärt Ursache und Lösung."
+
+#. translators: %s: number of an event in the Windows event log, e.g. "Event 4012"
+#: functions/solutions/fields.php:162
+#, php-format
+msgid "Event %s"
+msgstr "Ereignis %s"
