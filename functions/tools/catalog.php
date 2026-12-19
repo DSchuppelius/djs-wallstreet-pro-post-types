@@ -730,6 +730,23 @@ function djs_tools_unique(array $tools): array {
     return array_values($unique);
 }
 
+// Die Tools der Toolbox nach Adresse (djs_tools_url_key), in der aufgerufenen Sprache. Die Adresse gilt in
+// jeder Sprache: Eingetragen sein kann auch die einer Uebersetzung, und beim Lesen des Felds in einer weiteren
+// Sprache setzt das Plugin fuer Mehrsprachigkeit deren Adresse ein.
+function djs_tools_by_url(): array {
+    static $tools = null;
+    if ($tools === null) {
+        $tools = [];
+        foreach (djs_tools_localized(is_multisite() ? djs_tools_network_index() : djs_tools_site_index()) as $tool) {
+            $urls = array_merge([$tool["main_url"] ?? "", $tool["url"]], array_column((array) ($tool["i18n"] ?? []), "url"));
+            foreach (array_filter(array_map("strval", $urls)) as $url) {
+                $tools[djs_tools_url_key($url)] ??= $tool;
+            }
+        }
+    }
+    return $tools;
+}
+
 function djs_tools_of_kind(array $tools, string $kind): array {
     return $kind === "" ? $tools : array_values(array_filter($tools, static fn(array $tool): bool => $tool["kind"] === $kind));
 }

@@ -12,7 +12,8 @@ defined('ABSPATH') or die('Hm, Are you ok?');
 // Weiterleitungen fuer Adressen, die es seit dem Umzug zu einem eigenen Inhaltstyp nicht
 // mehr gibt. Greift nur, wenn WordPress sonst einen 404 (oder einen leeren Feed) ausgeben wuerde.
 //  a) Post-Meta _djs_tool_old_path: alter Seitenpfad eines umgezogenen Tools,
-//     _djs_solution_old_path: alte Adresse eines Beitrags, der jetzt unter "Fehler und Loesungen" steht
+//     _djs_solution_old_path, _djs_guide_old_path: alte Adresse eines Beitrags, der jetzt unter "Fehler und
+//     Loesungen" bzw. bei den Ratgebern steht
 //  b) Option djs_tool_redirects: frei gepflegte Liste (Pfad => Ziel), z. B. fuer die
 //     frueheren Bereichs- und Uebersichtsseiten
 
@@ -46,7 +47,7 @@ function djs_tool_redirect_target(string $path): string {
         return (string) $map[$path];
     }
 
-    foreach ([TOOL_POST_TYPE => "_djs_tool_old_path", SOLUTION_POST_TYPE => "_djs_solution_old_path"] as $type => $meta_key) {
+    foreach ([TOOL_POST_TYPE => "_djs_tool_old_path", SOLUTION_POST_TYPE => "_djs_solution_old_path", GUIDE_POST_TYPE => "_djs_guide_old_path"] as $type => $meta_key) {
         $ids = get_posts([
             "post_type" => $type,
             "post_status" => "publish",

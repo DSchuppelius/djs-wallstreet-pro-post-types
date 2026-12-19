@@ -161,6 +161,8 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "tool_data_slug" => "datenbox",
             "solution_slug" => "loesungen",
             "solution_system_slug" => "loesungen-system",
+            "guide_slug" => "ratgeber",
+            "guide_area_slug" => "ratgeber-bereich",
 
             // Tools
             "tool_catalog_scope" => "own",
@@ -194,6 +196,18 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "solution_comments_open" => false,
             "solution_help_text" => "",
             "solution_help_url" => "",
+
+            // Guides
+            "guide_catalog_scope" => "own",
+            "guide_hub" => "main",
+            "guide_archive_title" => "Guides",
+            "guide_archive_intro" => "Step by step to the goal. Ticks and notes stay in your browser, so you can continue later.",
+            "guide_view" => "route",
+            "guide_comments_open" => false,
+            "guide_help_title" => "Stuck?",
+            "guide_help_text" => "",
+            "guide_help_button" => "Ask for help",
+            "guide_help_url" => "",
 
             // Testimonial Settings
             "testimonial_slide_type" => "scroll",
@@ -267,6 +281,12 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             // Errors and solutions
             "solution_archive_title" => __("Errors & Solutions", DJS_POSTTYPE_PLUGIN),
             "solution_archive_intro" => __("Paste the message you see on the screen - the matching entry explains cause and solution.", DJS_POSTTYPE_PLUGIN),
+
+            // Guides
+            "guide_archive_title" => __("Guides", DJS_POSTTYPE_PLUGIN),
+            "guide_archive_intro" => __("Step by step to the goal. Ticks and notes stay in your browser, so you can continue later.", DJS_POSTTYPE_PLUGIN),
+            "guide_help_title" => __("Stuck?", DJS_POSTTYPE_PLUGIN),
+            "guide_help_button" => __("Ask for help", DJS_POSTTYPE_PLUGIN),
         ];
     }
 }

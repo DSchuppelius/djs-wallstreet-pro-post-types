@@ -361,6 +361,44 @@
     padding: 0;
 }
 
+/* ---- Ratgeber: erkannte Schritte, Hilfe zum Schreiben ----------------- */
+.djs-guide-outline {
+    margin: 8px 0 12px 1.6em;
+    padding: 0;
+    overflow-wrap: anywhere;
+}
+
+.djs-guide-outline li {
+    margin: 0 0 6px;
+}
+
+.djs-guide-outline small {
+    color: #646970;
+}
+
+.djs-guide-help {
+    margin: 10px 0 16px 1.2em;
+    list-style: disc;
+}
+
+.djs-guide-help li {
+    margin: 0 0 8px;
+}
+
+.djs-tool-fields summary,
+.djs-tool-migration summary {
+    cursor: pointer;
+}
+
+.djs-tool-fields details > summary {
+    margin-bottom: 12px;
+}
+
+.djs-tool-field h3 {
+    margin: 0 0 6px;
+    font-size: 13px;
+}
+
 /* ---- Symbolfeld: Hinweis zu Namen, die die Schrift nicht kennt ------- */
 /* wie ein Hinweis von WordPress (notice-warning), nur kleiner */
 .djs-tool-iconnote {

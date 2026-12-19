@@ -1,5 +1,25 @@
 ### Versionhistory
 
+#### Version 1.29.0:
+
+    1. New content type "Guides": an instruction to tick off, written like a post. Every subheading
+       becomes a step (numbers in front of it are dropped), a section such as "Das brauchst du" or
+       "Voraussetzungen" the list of things to have ready, sections such as "Fazit" stay text. A link
+       to a tool of the toolbox unfolds the tool within the step, a paragraph "Notieren: ..." becomes
+       fields to fill in (text, date, number, choice). Overview at /ratgeber/, guides below it, sorted
+       by area; both addresses can be changed. Overview and guide are rendered by DJS-Wallstreet-Pro
+       3.65.0 or newer; with another theme the settings say so. Manual (German): docs/RATGEBER.md
+    2. Guides > Take over posts: turns posts into guides in place. ID, content, comments, pictures and
+       categories stay, the old address redirects (301), also its comment pages and its feed. The list
+       shows the recognised steps before anything changes; only posts that look like instructions are
+       ticked. Taking it back restores the address
+    3. Every site of a network keeps its own guides, a site can show those of all sites. With a further
+       language the main language decides what is a step, and ticks are valid in every language
+    4. What Errors & Solutions and Guides have in common - registration, fields, catalog, settings,
+       taking over posts - exists once (functions/entries/). Nothing changes for existing entries
+    5. Areas of guides get an icon like the areas of the toolbox and the systems
+    6. Tests for guides, recognised steps and the shared parts
+
 #### Version 1.28.1:
 
     1. Errors & Solutions on a site with several languages (DJS-Wallstreet-Pro Multilingual 0.11.0):

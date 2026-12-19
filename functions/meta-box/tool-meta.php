@@ -39,15 +39,14 @@ function djs_tool_is_admin_screen(): bool {
     if (!$screen) {
         return false;
     }
-    return in_array($screen->post_type, [TOOL_POST_TYPE, SOLUTION_POST_TYPE], true)
+    return in_array($screen->post_type, [TOOL_POST_TYPE, SOLUTION_POST_TYPE, GUIDE_POST_TYPE], true)
         || in_array($screen->taxonomy, djs_tool_icon_taxonomies(), true)
-        || str_contains((string) $screen->id, "djs-tool-")
-        || str_contains((string) $screen->id, "djs-solution-");
+        || preg_match('~djs-(?:tool|solution|guide)-~', (string) $screen->id) === 1;
 }
 
-// Taxonomien, deren Begriffe ein Symbol tragen: Bereiche der Tools, Systeme von Fehler und Loesungen
+// Taxonomien, deren Begriffe ein Symbol tragen: Bereiche der Tools und Ratgeber, Systeme von Fehler und Loesungen
 function djs_tool_icon_taxonomies(): array {
-    return [TOOL_TAXONOMY, SOLUTION_TAXONOMY];
+    return [TOOL_TAXONOMY, SOLUTION_TAXONOMY, GUIDE_TAXONOMY];
 }
 
 // Seiten mit einem Symbolfeld: Tool bearbeiten, Bereiche, Systeme
@@ -133,6 +132,8 @@ add_action("admin_enqueue_scripts", function (): void {
         "confirmRevert" => __("Turn the %d selected tools back into pages?", DJS_POSTTYPE_PLUGIN),
         "confirmSolutions" => __("Turn the %d selected posts into entries?", DJS_POSTTYPE_PLUGIN),
         "confirmSolutionsRevert" => __("Turn the %d selected entries back into posts?", DJS_POSTTYPE_PLUGIN),
+        "confirmGuides" => __("Turn the %d selected posts into guides?", DJS_POSTTYPE_PLUGIN),
+        "confirmGuidesRevert" => __("Turn the %d selected guides back into posts?", DJS_POSTTYPE_PLUGIN),
         "confirmNumbers" => __("Convert the scripts of the %d selected tools?", DJS_POSTTYPE_PLUGIN),
         "confirmNumbersRevert" => __("Restore the content of the %d selected tools as it was before the conversion?", DJS_POSTTYPE_PLUGIN),
         "selected" => __("%d selected", DJS_POSTTYPE_PLUGIN),
@@ -559,21 +560,22 @@ function djs_tool_area_fallback_icon(?WP_Term $term): string {
 }
 
 function djs_tool_area_icon_field(?WP_Term $term, string $taxonomy = TOOL_TAXONOMY): void {
-    $is_system = $taxonomy === SOLUTION_TAXONOMY;
+    $fallbacks = [SOLUTION_TAXONOMY => "djs_solution_default_icon", GUIDE_TAXONOMY => "djs_guide_default_icon"];
+    $descriptions = [
+        /* translators: %s: link to the Material Icons overview */
+        TOOL_TAXONOMY => __("Shown on the card of the area. Pick one or type the name of any other icon of the font Material Icons (%s). Without an icon the first tool of the area with an icon provides it.", DJS_POSTTYPE_PLUGIN),
+        /* translators: %s: link to the Material Icons overview */
+        SOLUTION_TAXONOMY => __("Shown in front of the entries of the system. Pick one or type the name of any other icon of the font Material Icons (%s).", DJS_POSTTYPE_PLUGIN),
+        /* translators: %s: link to the Material Icons overview */
+        GUIDE_TAXONOMY => __("Shown on the guides of the area. Pick one or type the name of any other icon of the font Material Icons (%s).", DJS_POSTTYPE_PLUGIN),
+    ];
     wp_nonce_field("djs_tool_area_icon", "djs_tool_area_icon_nonce");
     djs_tool_icon_field([
         "name" => "djs_tool_area_icon",
         "id" => "djs_tool_area_icon",
         "value" => $term ? (string) get_term_meta($term->term_id, DJS_TOOL_AREA_ICON_META, true) : "",
-        "fallback" => $is_system ? djs_solution_default_icon() : djs_tool_area_fallback_icon($term),
-        "description" => sprintf(
-            $is_system
-                /* translators: %s: link to the Material Icons overview */
-                ? esc_html__("Shown in front of the entries of the system. Pick one or type the name of any other icon of the font Material Icons (%s).", DJS_POSTTYPE_PLUGIN)
-                /* translators: %s: link to the Material Icons overview */
-                : esc_html__("Shown on the card of the area. Pick one or type the name of any other icon of the font Material Icons (%s). Without an icon the first tool of the area with an icon provides it.", DJS_POSTTYPE_PLUGIN),
-            djs_tool_icon_font_link()
-        ),
+        "fallback" => isset($fallbacks[$taxonomy]) ? $fallbacks[$taxonomy]() : djs_tool_area_fallback_icon($term),
+        "description" => sprintf(esc_html($descriptions[$taxonomy] ?? $descriptions[TOOL_TAXONOMY]), djs_tool_icon_font_link()),
     ]);
 }
 
