@@ -127,13 +127,13 @@ function djs_tool_migration_candidates(): array {
 }
 
 // Legt die Bereichskette an (falls noetig) und liefert die ID des letzten Begriffs.
-function djs_tool_migration_area_term(string $area): int {
+function djs_tool_migration_area_term(string $area, string $taxonomy = TOOL_TAXONOMY): int {
     $parent = 0;
     foreach (array_filter(array_map("trim", explode(">", $area))) as $name) {
         $name = sanitize_text_field($name);
-        $found = term_exists($name, TOOL_TAXONOMY, $parent);
+        $found = term_exists($name, $taxonomy, $parent);
         if (!$found) {
-            $found = wp_insert_term($name, TOOL_TAXONOMY, ["parent" => $parent]);
+            $found = wp_insert_term($name, $taxonomy, ["parent" => $parent]);
         }
         if (is_wp_error($found) || !$found) {
             break;

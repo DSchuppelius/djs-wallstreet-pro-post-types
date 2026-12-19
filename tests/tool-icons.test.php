@@ -21,6 +21,8 @@ define("DJS_POSTTYPE_PLUGIN", "djs-wallstreet-pro-post-types");
 define("DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH", dirname(__DIR__) . "/functions/");
 define("TOOL_POST_TYPE", "wallstreet_tool");
 define("TOOL_TAXONOMY", "wallstreet_tool_area");
+define("SOLUTION_POST_TYPE", "wallstreet_solution");
+define("SOLUTION_TAXONOMY", "wallstreet_solution_system");
 
 /* ---------- Nachbildungen der WordPress-Funktionen ---------- */
 

@@ -167,9 +167,10 @@ function djs_tool_language_fields(WP_Post $post): array {
     return [];
 }
 
-// Bereich eines Tools als Kette von der obersten Ebene bis zum zugewiesenen Begriff.
-function djs_tools_area_path(int $post_id): array {
-    $terms = get_the_terms($post_id, TOOL_TAXONOMY);
+// Bereich eines Tools als Kette von der obersten Ebene bis zum zugewiesenen Begriff. Andere
+// Inhaltstypen mit Katalog (Fehler und Loesungen) nennen ihre eigene Taxonomie.
+function djs_tools_area_path(int $post_id, string $taxonomy = TOOL_TAXONOMY): array {
+    $terms = get_the_terms($post_id, $taxonomy);
     if (!is_array($terms) || !$terms) {
         return [];
     }
@@ -177,8 +178,8 @@ function djs_tools_area_path(int $post_id): array {
     $best = [];
     foreach ($terms as $term) {
         $path = [];
-        foreach (array_reverse(get_ancestors($term->term_id, TOOL_TAXONOMY, "taxonomy")) as $ancestor_id) {
-            $ancestor = get_term($ancestor_id, TOOL_TAXONOMY);
+        foreach (array_reverse(get_ancestors($term->term_id, $taxonomy, "taxonomy")) as $ancestor_id) {
+            $ancestor = get_term($ancestor_id, $taxonomy);
             if ($ancestor instanceof WP_Term) {
                 $path[] = djs_tools_area_entry($ancestor);
             }

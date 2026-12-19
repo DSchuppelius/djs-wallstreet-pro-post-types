@@ -2111,3 +2111,413 @@ msgstr "Erscheint auf der Karte des Bereichs. Eines auswählen oder den Namen ei
 #: functions/meta-box/tool-meta.php
 msgid "No icon"
 msgstr "Kein Icon"
+
+#: functions.php:70
+msgid "The DJS-Wallstreet-Pro Core plugin is required for this plugin."
+msgstr "Dieses Plugin benötigt das Plugin DJS-Wallstreet-Pro Core."
+
+#: functions/meta-box/solution-meta.php:17
+msgid "Error and solution"
+msgstr "Fehler und Lösung"
+
+#: functions/meta-box/solution-meta.php:23
+msgid "The single steps of the solution belong in the content. Message, short solution, cause and notes are placed around it by the page itself."
+msgstr "Die einzelnen Schritte der Lösung gehören in den Inhalt. Meldung, kurze Lösung, Ursache und Hinweise setzt die Seite selbst darum herum."
+
+#. translators: %s: list of addresses
+#: functions/meta-box/solution-meta.php:57
+#, php-format
+msgid "Not found in the toolbox and therefore not shown: %s"
+msgstr "Nicht in der Toolbox gefunden und deshalb nicht gezeigt: %s"
+
+#: functions/meta-box/solution-meta.php:83
+msgid "Error code"
+msgstr "Fehlercode"
+
+#: functions/meta-box/solution-meta.php:84
+msgid "Still missing"
+msgstr "Fehlt noch"
+
+#: functions/meta-box/solution-meta.php:99
+msgid "System"
+msgstr "System"
+
+#: functions/meta-box/solution-meta.php:124
+msgid "All Systems"
+msgstr "Alle Systeme"
+
+#: functions/meta-box/tool-meta.php:134
+#, php-format
+msgid "Turn the %d selected posts into entries?"
+msgstr "Die %d ausgewählten Beiträge als Einträge übernehmen?"
+
+#: functions/meta-box/tool-meta.php:135
+#, php-format
+msgid "Turn the %d selected entries back into posts?"
+msgstr "Die %d ausgewählten Einträge wieder zu Beiträgen machen?"
+
+#. translators: %s: link to the Material Icons overview
+#: functions/meta-box/tool-meta.php:572
+#, php-format
+msgid "Shown in front of the entries of the system. Pick one or type the name of any other icon of the font Material Icons (%s)."
+msgstr "Erscheint vor den Einträgen des Systems. Eines auswählen oder den Namen eines anderen Icons der Schrift Material Icons eintragen (%s)."
+
+#: functions/post-type/solution.php:32
+msgid "Errors & Solutions"
+msgstr "Fehler & Lösungen"
+
+#: functions/post-type/solution.php:33
+msgid "Error & Solution"
+msgstr "Fehler & Lösung"
+
+#: functions/post-type/solution.php:36
+msgid "Add New Entry"
+msgstr "Neuen Eintrag erstellen"
+
+#: functions/post-type/solution.php:37
+msgid "Edit Entry"
+msgstr "Eintrag bearbeiten"
+
+#: functions/post-type/solution.php:38
+msgid "New Entry"
+msgstr "Neuer Eintrag"
+
+#: functions/post-type/solution.php:39
+msgid "All Entries"
+msgstr "Alle Einträge"
+
+#: functions/post-type/solution.php:40
+msgid "View Entry"
+msgstr "Eintrag ansehen"
+
+#: functions/post-type/solution.php:41
+msgid "Search Entries"
+msgstr "Einträge durchsuchen"
+
+#: functions/post-type/solution.php:42
+msgid "No entries found"
+msgstr "Keine Einträge gefunden"
+
+#: functions/post-type/solution.php:43
+msgid "No entries found in Trash"
+msgstr "Keine Einträge im Papierkorb gefunden"
+
+#: functions/post-type/solution.php:60
+msgid "Systems"
+msgstr "Systeme"
+
+#: functions/post-type/solution.php:64
+msgid "Edit System"
+msgstr "System bearbeiten"
+
+#: functions/post-type/solution.php:65
+msgid "Add New System"
+msgstr "Neues System erstellen"
+
+#: functions/post-type/solution.php:66
+msgid "Parent System"
+msgstr "Übergeordnetes System"
+
+#: functions/post-type/solution.php:67
+msgid "Search Systems"
+msgstr "Systeme durchsuchen"
+
+#: functions/solutions/fields.php:27
+msgid "Error message"
+msgstr "Fehlermeldung"
+
+#: functions/solutions/fields.php:27
+msgid "The wording as it appears on the screen. Visitors paste their message into the search field and find the entry by it."
+msgstr "Der Wortlaut, wie er auf dem Bildschirm steht. Besucher fügen ihre Meldung ins Suchfeld ein und finden den Eintrag darüber."
+
+#: functions/solutions/fields.php:28
+msgid "For example 0x00000709, Event 4012 or ERR_CONTENT_DECODING_FAILED. Several codes separated by commas: the first one is shown, the search finds all of them."
+msgstr "Zum Beispiel 0x00000709, Ereignis 4012 oder ERR_CONTENT_DECODING_FAILED. Mehrere Codes mit Komma trennen: Der erste wird gezeigt, die Suche findet alle."
+
+#: functions/solutions/fields.php:29
+msgid "Program or service"
+msgstr "Programm oder Dienst"
+
+#: functions/solutions/fields.php:30
+msgid "Short solution"
+msgstr "Kurze Lösung"
+
+#: functions/solutions/fields.php:30
+msgid "One or two sentences. Shown right below the message and in the overview; the individual steps belong in the content of the entry."
+msgstr "Ein oder zwei Sätze. Steht direkt unter der Meldung und in der Übersicht; die einzelnen Schritte gehören in den Inhalt des Eintrags."
+
+#: functions/solutions/fields.php:31
+msgid "Cause"
+msgstr "Ursache"
+
+#: functions/solutions/fields.php:31
+msgid "Commands and file names between `backticks` are shown as code - in all text fields of this box."
+msgstr "Befehle und Dateinamen zwischen `Backticks` erscheinen als Code – in allen Textfeldern dieses Kastens."
+
+#: functions/solutions/fields.php:32
+msgid "What to watch out for"
+msgstr "Worauf achten?"
+
+#: functions/solutions/fields.php:33
+msgid "As of"
+msgstr "Stand"
+
+#: functions/solutions/fields.php:33
+msgid "Day on which the solution was last checked. Empty: the day of the last change."
+msgstr "Tag, an dem die Lösung zuletzt geprüft wurde. Leer: der Tag der letzten Änderung."
+
+#: functions/solutions/fields.php:34
+msgid "Origin"
+msgstr "Herkunft"
+
+#: functions/solutions/fields.php:35
+msgid "No statement"
+msgstr "Keine Angabe"
+
+#: functions/solutions/fields.php:36
+msgid "Solved ourselves"
+msgstr "Selbst gelöst"
+
+#: functions/solutions/fields.php:37
+msgid "Summarised from a source"
+msgstr "Nach einer Quelle zusammengefasst"
+
+#: functions/solutions/fields.php:39
+msgid "Name of the source"
+msgstr "Name der Quelle"
+
+#: functions/solutions/fields.php:40
+msgid "Address of the source"
+msgstr "Adresse der Quelle"
+
+#: functions/solutions/fields.php:41
+msgid "Matching tools"
+msgstr "Passende Tools"
+
+#: functions/solutions/fields.php:41
+msgid "Addresses of tools from the toolbox, one per line. Title and icon come from the toolbox."
+msgstr "Adressen von Tools aus der Toolbox, eine je Zeile. Titel und Icon kommen aus der Toolbox."
+
+#: functions/solutions/fields.php:42
+msgid "Further words under which the entry should be found, separated by commas. Not shown on the page."
+msgstr "Weitere Wörter, unter denen der Eintrag gefunden werden soll, mit Komma getrennt. Stehen nicht auf der Seite."
+
+#: functions/solutions/migration.php:31
+msgid "Take over posts"
+msgstr "Beiträge übernehmen"
+
+#: functions/solutions/migration.php:104
+msgid "An entry with this name already exists."
+msgstr "Einen Eintrag mit diesem Namen gibt es schon."
+
+#: functions/solutions/migration.php:110
+msgid "Contains hardly any text, possibly only a video."
+msgstr "Enthält kaum Text, vielleicht nur ein Video."
+
+#: functions/solutions/migration.php:167
+msgid "Not a post."
+msgstr "Kein Beitrag."
+
+#: functions/solutions/migration.php:214
+msgid "Not an entry taken over from a post."
+msgstr "Kein aus einem Beitrag übernommener Eintrag."
+
+#: functions/solutions/migration.php:307
+msgid "Already taken over"
+msgstr "Schon übernommen"
+
+#: functions/solutions/migration.php:311
+msgid "Turns posts of this site into entries under Errors & Solutions. ID, comments, pictures and categories stay, the old address is redirected. Paragraphs that begin with \"Meldung:\", \"Ursache:\", \"Hinweis:\" or \"Quelle:\" move into the fields; everything else stays in the content."
+msgstr "Macht aus Beiträgen dieser Website Einträge unter Fehler & Lösungen. ID, Kommentare, Bilder und Kategorien bleiben, die alte Adresse leitet weiter. Absätze, die mit „Meldung:“, „Ursache:“, „Hinweis:“ oder „Quelle:“ beginnen, wandern in die Felder; alles andere bleibt im Inhalt."
+
+#: functions/solutions/migration.php:346
+msgid "Category"
+msgstr "Kategorie"
+
+#: functions/solutions/migration.php:351
+msgid "All Categories"
+msgstr "Alle Kategorien"
+
+#: functions/solutions/migration.php:356
+msgid "Search word"
+msgstr "Suchwort"
+
+#: functions/solutions/migration.php:358
+msgid "Show posts"
+msgstr "Beiträge zeigen"
+
+#: functions/solutions/migration.php:360
+msgid "Back to the suggestions"
+msgstr "Zurück zu den Vorschlägen"
+
+#: functions/solutions/migration.php:364
+msgid "Selected posts"
+msgstr "Ausgewählte Beiträge"
+
+#: functions/solutions/migration.php:364
+msgid "Suggestions"
+msgstr "Vorschläge"
+
+#: functions/solutions/migration.php:366
+msgid "No posts found."
+msgstr "Keine Beiträge gefunden."
+
+#: functions/solutions/migration.php:370
+msgid "Posts whose title or structure looks like troubleshooting."
+msgstr "Beiträge, deren Titel oder Gliederung nach einer Fehlerbehebung aussieht."
+
+#: functions/solutions/migration.php:371
+msgid "Nothing is changed until you press the button. Only posts with a recognised structure and without a note are ticked."
+msgstr "Geändert wird erst etwas, wenn der Knopf gedrückt wird. Angehakt sind nur Beiträge mit erkannter Gliederung und ohne Hinweis."
+
+#. translators: %d: number of posts
+#: functions/solutions/migration.php:374
+#, php-format
+msgid "The list ends after %d posts - narrow it down with category or search word."
+msgstr "Die Liste endet nach %d Beiträgen – mit Kategorie oder Suchwort eingrenzen."
+
+#: functions/solutions/migration.php:389
+msgid "Post"
+msgstr "Beitrag"
+
+#: functions/solutions/migration.php:390
+msgid "System (\"Linux > Debian\")"
+msgstr "System („Linux > Debian“)"
+
+#: functions/solutions/migration.php:392
+msgid "Recognised fields"
+msgstr "Erkannte Felder"
+
+#: functions/solutions/migration.php:418
+msgid "None - the content stays as it is, the fields can be filled in afterwards."
+msgstr "Keine – der Inhalt bleibt, wie er ist, die Felder lassen sich danach ausfüllen."
+
+#: functions/solutions/migration.php:425
+msgid "Take over the selected posts"
+msgstr "Ausgewählte Beiträge übernehmen"
+
+#: functions/solutions/migration.php:434
+msgid "Nothing taken over on this site yet."
+msgstr "Auf dieser Website wurde noch nichts übernommen."
+
+#: functions/solutions/migration.php:437
+msgid "Turning an entry back restores address and content of the post. If the entry was edited in the meantime, the edited version is kept and message, cause, solution, note and source become paragraphs again. The other fields are kept in case you take the post over once more."
+msgstr "Beim Zurückstellen bekommt der Beitrag seine alte Adresse und seinen alten Inhalt wieder. Wurde der Eintrag inzwischen bearbeitet, bleibt die bearbeitete Fassung; Meldung, Ursache, Lösung, Hinweis und Quelle werden wieder zu Absätzen. Die übrigen Felder bleiben gespeichert, falls der Beitrag noch einmal übernommen wird."
+
+#: functions/solutions/migration.php:443
+msgid "Entry"
+msgstr "Eintrag"
+
+#: functions/solutions/migration.php:461
+msgid "Turn selected entries back into posts"
+msgstr "Ausgewählte Einträge wieder zu Beiträgen machen"
+
+#: functions/solutions/settings.php:19
+msgid "Settings for errors and solutions"
+msgstr "Einstellungen für Fehler und Lösungen"
+
+#: functions/solutions/settings.php:34
+msgid "Introduction"
+msgstr "Einleitung"
+
+#: functions/solutions/settings.php:35
+msgid "View"
+msgstr "Ansicht"
+
+#: functions/solutions/settings.php:35
+msgid "The view the overview opens with. Visitors can switch to the other one there."
+msgstr "Mit dieser Ansicht öffnet sich die Übersicht. Besucher können dort zur anderen wechseln."
+
+#: functions/solutions/settings.php:36
+msgid "Search field: paste the message, the matching entry is on top; below it all entries by system"
+msgstr "Suchfeld: Meldung einfügen, der passende Eintrag steht oben; darunter alle Einträge nach System"
+
+#: functions/solutions/settings.php:37
+msgid "Event log: list on the left, cause and short solution on the right"
+msgstr "Ereignisprotokoll: links die Liste, rechts Ursache und kurze Lösung"
+
+#: functions/solutions/settings.php:42
+msgid "Single entry"
+msgstr "Einzelner Eintrag"
+
+#: functions/solutions/settings.php:44
+msgid "Address for \"Still not working?\""
+msgstr "Adresse für „Klappt es nicht?“"
+
+#: functions/solutions/settings.php:44
+msgid "Page on which visitors can ask for help, e.g. /kontakt/. Empty: the page \"kontakt\" or \"contact\" of this site, if there is one. A single hyphen (-): do not show the box."
+msgstr "Seite, auf der Besucher um Hilfe bitten können, z. B. /kontakt/. Leer: die Seite „kontakt“ oder „contact“ dieser Website, falls es sie gibt. Ein einzelner Bindestrich (-): den Kasten nicht zeigen."
+
+#: functions/solutions/settings.php:45
+msgid "Sentence in this box"
+msgstr "Satz in diesem Kasten"
+
+#: functions/solutions/settings.php:45
+msgid "For example what you offer. Empty: only the button."
+msgstr "Zum Beispiel, was angeboten wird. Leer: nur der Knopf."
+
+#: functions/solutions/settings.php:46
+msgid "Open comments on all entries"
+msgstr "Kommentare bei allen Einträgen öffnen"
+
+#: functions/solutions/settings.php:46
+msgid "Regardless of the setting \"Allow comments\" at the single entry. Comments on entries are never closed because of their age."
+msgstr "Unabhängig von der Einstellung „Kommentare erlauben“ am einzelnen Eintrag. Kommentare zu Einträgen schließen nie wegen ihres Alters."
+
+#: functions/solutions/settings.php:52
+msgid "Overview and entries"
+msgstr "Übersicht und Einträge"
+
+#: functions/solutions/settings.php:52
+msgid "Changing an address changes the links of all entries of this site."
+msgstr "Eine andere Adresse ändert die Links aller Einträge dieser Website."
+
+#: functions/solutions/settings.php:62
+msgid "Breadcrumbs of an entry lead to"
+msgstr "Brotkrümel eines Eintrags führen zu"
+
+#: functions/solutions/settings.php:62
+msgid "The shared overview is used as soon as the main site shows the entries of all sites. Until then the breadcrumbs lead to the overview of this site."
+msgstr "Die gemeinsame Übersicht gilt, sobald die Hauptseite die Einträge aller Websites zeigt. Bis dahin führen die Brotkrümel zur Übersicht dieser Website."
+
+#: functions/solutions/settings.php:63
+msgid "the shared overview on the main site of the network"
+msgstr "der gemeinsamen Übersicht auf der Hauptseite des Netzwerks"
+
+#: functions/solutions/settings.php:64
+msgid "the overview of this site"
+msgstr "der Übersicht dieser Website"
+
+#: functions/solutions/settings.php:93
+msgid "The active theme does not show errors and solutions yet. This needs DJS-Wallstreet-Pro 3.64.0 or newer; without it, pages only show the content of an entry, not its message, cause and short solution."
+msgstr "Das aktive Theme zeigt Fehler und Lösungen noch nicht. Dafür braucht es DJS-Wallstreet-Pro 3.64.0 oder neuer; ohne das zeigen Seiten nur den Inhalt eines Eintrags, nicht Meldung, Ursache und kurze Lösung."
+
+#: functions/solutions/settings.php:118
+msgid "Which entries does this site show?"
+msgstr "Welche Einträge zeigt diese Website?"
+
+#: functions/solutions/settings.php:121
+msgid "Only the entries of this site"
+msgstr "Nur die Einträge dieser Website"
+
+#: functions/solutions/settings.php:122
+msgid "The entries of all sites of the network"
+msgstr "Die Einträge aller Websites des Netzwerks"
+
+#. translators: 1: number of entries of this site, 2: number of entries in the network
+#: functions/solutions/settings.php:125
+#, php-format
+msgid "Entries of this site: %1$d. In the whole network: %2$d."
+msgstr "Einträge dieser Website: %1$d. Im ganzen Netzwerk: %2$d."
+
+#: functions/taxonomies/taxonomies.php:29
+msgid "Default Category"
+msgstr "Standardkategorie"
+
+#: functions/taxonomies/taxonomies.php:30
+msgid "All"
+msgstr "Alle"
+
+#: plugin_setup_data.php:269
+msgid "Paste the message you see on the screen - the matching entry explains cause and solution."
+msgstr "Die Meldung vom Bildschirm einfügen – der passende Eintrag erklärt Ursache und Lösung."

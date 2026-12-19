@@ -1,5 +1,32 @@
 ### Versionhistory
 
+#### Version 1.28.0:
+
+    1. New content type "Errors & Solutions": an error message with code, cause, short solution and
+       steps, sorted by system (Windows, Linux > Debian ...). Every site of a network keeps its own
+       entries, a site can show those of all sites. Overview at /loesungen/, entries below it; both
+       addresses can be changed. An existing page at the address keeps it as long as there is no
+       entry. Overview and entry are rendered by DJS-Wallstreet-Pro 3.64.0 or newer; with another
+       theme the settings say so
+    2. Errors & Solutions > Take over posts: turns posts into entries in place. ID, comments,
+       pictures, revisions and categories stay, the old address redirects (301), also its comment
+       pages and its feed. Labelled paragraphs ("Meldung:", "Ursache:", "Hinweis:", "Quelle:")
+       move into the fields; posts without such labels keep their content character by character. Nothing is
+       lost: paragraphs with links or pictures stay, command blocks are left alone, the original
+       content is kept. Taking it back restores the post; an entry edited in the meantime keeps its
+       edits, its fields become paragraphs again
+    3. Matching tools of an entry come from the toolbox, for a known kind of code (Windows error,
+       event ID, SMTP) on their own. The search of WordPress finds entries by message and code
+    4. With a password, message, cause, solution and source appear nowhere: not in the catalog, the
+       REST API, the structured data or the search
+    5. DJS_Network_Index: the index of entries across a network as a building block for further
+       content types, with hooks for translations. Settings pages share fields, checks and output
+       (functions/plugin/settings-fields.php)
+    6. Redirects of old addresses run before WordPress guesses an address from the beginning of the
+       name - that could lead to another post with a similar name. This also applies to the
+       addresses of converted tools
+    7. Tests: solution-text, solutions, solution-lookups; German translation for all new texts
+
 #### Version 1.27.5:
 
     1. Paths of the plugin's images no longer carry a double slash: DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI

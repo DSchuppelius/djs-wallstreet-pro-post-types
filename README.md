@@ -6,7 +6,7 @@
 ## Developing
 
 -   **Contributors:** DSchuppelius
--   **Version:** 1.27.5
+-   **Version:** 1.28.0
 -   **Requires at least:** 5.3
 -   **Tested up to:** 6.0
 -   **Requires PHP:** 5.6
@@ -67,9 +67,35 @@ event is involved, so it does not matter for which sites wp-cron.php is called. 
 (false) leaves WP-Optimize alone. The catalog itself is current at once - only cached pages show a
 new tool that much later.
 
+## Errors & Solutions
+
+The content type `wallstreet_solution` describes an error: message, code, cause, short solution, what
+to watch out for, as-of date, origin and matching tools are fields, the steps are the content. Entries
+are sorted by system (`wallstreet_solution_system`, with an icon like the areas of the toolbox). The
+theme renders overview and entry if it announces `add_theme_support("djs-solutions")`
+(DJS-Wallstreet-Pro 3.64.0 or newer). Guide (German): [docs/LOESUNGEN.md](docs/LOESUNGEN.md).
+
+-   **Fields** (`functions/solutions/fields.php`): `djs_solution_fields()` is the only list - form, REST
+    field `djs_solution`, saving and index follow it. The values are plain text; commands between
+    backticks become `<code>` (`DJS_Solution_Text::format()`), everything else is escaped.
+-   **Index of the network** (`DJS_Network_Index`, `functions/network/`): every site writes its entries
+    ready to use into a network option, reading needs no `switch_to_blog()`. Made for any content type:
+    name, layout version, two functions for entries and site, `watch()`. Multilingual plugins hook in
+    once for all of them (`djs_network_index_before_build`, `djs_network_index_after_build`,
+    `djs_network_index_i18n`, `djs_network_index_site_i18n`). `djs_solutions_catalog()` reads it.
+-   **Taking over posts** (Errors & Solutions > Take over posts): a post becomes an entry in place - ID,
+    comments, pictures and revisions stay, the old address redirects (301, also comment pages and feed).
+    `DJS_Solution_Text` moves paragraphs labelled "Meldung:", "Ursache:", "Hinweis:" or "Quelle:" into the fields and
+    leaves everything else untouched. The step can be taken back, edited entries keep their edits.
+-   **Lookup tools** (filter `djs_solution_lookups`): pattern of a code => slug of the tool in the
+    toolbox that explains it. The patterns have to work in PHP and JavaScript (`tests/lookup-cases.json`).
+-   **Search:** WordPress' search also finds entries by the words and codes in their fields.
+-   With a password, message, cause, solution and source appear nowhere - not in the index, the REST API,
+    the structured data or the search.
+
 Tests: `node --test "tests/*.test.js"` and `php tests/<name>.test.php` for tool-numbers, tool-app,
-tool-icons, catalog-cache, security, customizer-defaults and includes (no `include`/`require` with a
-relative path).
+tool-icons, catalog-cache, security, customizer-defaults, solutions, solution-text, paths and includes
+(no `include`/`require` with a relative path).
 
 ## Customizer
 

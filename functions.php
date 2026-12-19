@@ -25,11 +25,13 @@ if (defined('DJS_CORE_PLUGIN_CLASSES_PATH') && file_exists(DJS_CORE_PLUGIN_CLASS
     require_once DJS_CORE_PLUGIN_CLASSES_PATH . "djs_base.php";
 
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "plugin/plugin_setup.php");
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "plugin/settings-fields.php");
 
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "post-type/custom-post-types.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "taxonomies/taxonomies.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "meta-box/post-meta.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "meta-box/tool-meta.php");
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "meta-box/solution-meta.php");
 
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/catalog.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/hits.php");
@@ -39,6 +41,11 @@ if (defined('DJS_CORE_PLUGIN_CLASSES_PATH') && file_exists(DJS_CORE_PLUGIN_CLASS
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/numbers.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/settings.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "tools/app.php");
+
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "solutions/fields.php");
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "solutions/catalog.php");
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "solutions/migration.php");
+    require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "solutions/settings.php");
 
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "customizer/plugin_customizer.php");
     require_once(DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "customizer/customizer-posttypes.php");

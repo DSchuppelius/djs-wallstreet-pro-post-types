@@ -14,11 +14,13 @@ define("PARTNER_POST_TYPE", "wallstreet_partner");
 define("PORTFOLIO_POST_TYPE", "wallstreet_portfolio");
 define("SERVICE_POST_TYPE", "wallstreet_service");
 define("SLIDER_POST_TYPE", "wallstreet_slider");
+define("SOLUTION_POST_TYPE", "wallstreet_solution");
 define("TEAM_POST_TYPE", "wallstreet_team");
 define("TESTIMONIAL_POST_TYPE", "wallstreet_testi");
 define("TOOL_POST_TYPE", "wallstreet_tool");
 
 define("PORTFOLIO_TAXONOMY", "portfolio_categories");
+define("SOLUTION_TAXONOMY", "wallstreet_solution_system");
 define("TOOL_TAXONOMY", "wallstreet_tool_area");
 
 require_once __DIR__ . "/client.php";
@@ -29,4 +31,5 @@ require_once __DIR__ . "/slider.php";
 require_once __DIR__ . "/team.php";
 require_once __DIR__ . "/testimonial.php";
 require_once __DIR__ . "/tool.php";
+require_once __DIR__ . "/solution.php";
 ?>
