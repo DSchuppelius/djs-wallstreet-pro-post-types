@@ -29,7 +29,7 @@ function djs_media_type(): DJS_Entry_Type {
         "index" => "djs_media_index",
         "catalog" => "djs_media_catalog",
         "search" => static fn(): array => [DJS_MEDIA_META_PREFIX . "keywords", DJS_MEDIA_META_PREFIX . "source"],
-        "rules" => "djs_media_sounds_slug",
+        "rules" => static fn(): string => implode("|", array_map("djs_media_section_slug", array_keys(djs_media_sections()))),
     ]);
 }
 
@@ -44,33 +44,48 @@ function djs_media_archive_url(string $topic = ""): string {
 }
 
 /* -------------------------------------------------------------------------
- *  Seite der Geraeusche: /mediathek/geraeusche/
+ *  Seiten der Arten: /mediathek/filmtipps/, /mediathek/musik/ ... (functions/media/sections.php)
  * ---------------------------------------------------------------------- */
 
-// Parameter der Hauptabfrage; "sounds" heisst: die Uebersicht der Tonaufnahmen
+// Parameter der Hauptabfrage: die Art der Unterseite ("films", "own", "music", "sounds")
 const DJS_MEDIA_PAGE_VAR = "djs_media_page";
 
 function djs_media_sounds_slug(): string {
-    return djs_tool_slug("media_sounds_slug", "geraeusche");
+    return djs_media_section_slug("sounds");
 }
 
 function djs_media_sounds_url(): string {
-    $url = djs_media_archive_url();
-    // Ohne sprechende Adressen traegt die Uebersicht selbst schon einen Parameter
-    return str_contains($url, "?") ? add_query_arg(DJS_MEDIA_PAGE_VAR, "sounds", $url) : trailingslashit($url) . user_trailingslashit(djs_media_sounds_slug());
+    return djs_media_section_url("sounds");
 }
 
 function djs_media_is_sounds_page(): bool {
-    return is_post_type_archive(MEDIA_POST_TYPE) && get_query_var(DJS_MEDIA_PAGE_VAR) === "sounds";
+    return djs_media_page_section() === "sounds";
 }
 
 add_filter("query_vars", static fn(array $vars): array => array_merge($vars, [DJS_MEDIA_PAGE_VAR]));
 
-// Die Adresse ist vergeben: Ein Eintrag mit diesem Kurznamen waere nicht erreichbar.
-add_filter("wp_unique_post_slug_is_bad_flat_slug", static fn($bad, $slug, $post_type) => $post_type === MEDIA_POST_TYPE && $slug === djs_media_sounds_slug() ? true : $bad, 10, 3);
+// Die Adressen sind vergeben: Ein Eintrag mit einem dieser Kurznamen waere nicht erreichbar.
+add_filter("wp_unique_post_slug_is_bad_flat_slug", static fn($bad, $slug, $post_type) => $post_type === MEDIA_POST_TYPE && in_array($slug, array_filter(array_map("djs_media_section_slug", array_keys(djs_media_sections()))), true) ? true : $bad, 10, 3);
 
+// Eine Art ohne Eintraege hat keine Seite (404). Zeigt die Uebersicht keine Sendungen, gibt es aber andere Arten,
+// fuehrt sie zur ersten davon - etwa auf einer Seite, die nur die Musik einer anderen Seite des Netzwerks mitzeigt.
 add_action("wp", function (): void {
-    if (is_admin() || !djs_media_is_sounds_page() || djs_media_sounds()) {
+    $section = djs_media_page_section();
+    if (is_admin() || $section === "" || is_tax(MEDIA_TAXONOMY)) {
+        return;
+    }
+    $counts = djs_media_section_counts();
+    if ($counts[$section] > 0) {
+        return;
+    }
+    // Die Uebersicht selbst: Mit Parametern (Thema, Ansicht) zeigt das Theme, was sie verlangen; ganz ohne Eintraege
+    // antwortet sie mit 404 (DJS_Entry_Type::no_empty_overview).
+    if ($section === "shows") {
+        $first = array_key_first(array_filter($counts));
+        if ($first !== null && !djs_media_request_has_args()) {
+            wp_safe_redirect(djs_media_section_url($first), 302);
+            exit;
+        }
         return;
     }
     global $wp_query;
@@ -79,12 +94,22 @@ add_action("wp", function (): void {
     nocache_headers();
 });
 
+// Hat die Anfrage Parameter (Ansicht, Thema, Seite)? Dann zeigt die Uebersicht, was sie verlangt.
+function djs_media_request_has_args(): bool {
+    return (string) wp_parse_url((string) ($_SERVER["REQUEST_URI"] ?? ""), PHP_URL_QUERY) !== "";
+}
+
 /* -------------------------------------------------------------------------
  *  Anmeldung
  * ---------------------------------------------------------------------- */
 
 function djs_media_register(): void {
-    add_rewrite_rule("^" . preg_quote(djs_media_slug(), "~") . "/" . preg_quote(djs_media_sounds_slug(), "~") . "/?$", "index.php?post_type=" . MEDIA_POST_TYPE . "&" . DJS_MEDIA_PAGE_VAR . "=sounds", "top");
+    foreach (array_keys(djs_media_sections()) as $section) {
+        $slug = djs_media_section_slug($section);
+        if ($slug !== "") {
+            add_rewrite_rule("^" . preg_quote(djs_media_slug(), "~") . "/" . preg_quote($slug, "~") . "/?$", "index.php?post_type=" . MEDIA_POST_TYPE . "&" . DJS_MEDIA_PAGE_VAR . "=" . $section, "top");
+        }
+    }
     djs_media_type()->register([
         "labels" => [
             "name" => esc_html__("Media Library", DJS_POSTTYPE_PLUGIN),
@@ -143,7 +168,7 @@ function djs_media_schema(WP_Post $post): array {
     $facts = $open ? djs_media_facts($post) : [];
     $sound = ($facts["kind"] ?? "") === "sound" && $facts["file"] !== "";
     $image = (string) get_the_post_thumbnail_url($post, "large");
-    $video = $facts && !$sound && $facts["state"] !== "gone" && $image !== "";
+    $video = ($facts["kind"] ?? "") === "video" && !in_array($facts["state"], ["gone", "none"], true) && $image !== "";
     $author = trim((string) get_the_author_meta("display_name", (int) $post->post_author));
     $title = djs_tool_plain_text(get_the_title($post));
     $seconds = (int) ($facts["seconds"] ?? 0);

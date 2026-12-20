@@ -44,20 +44,24 @@ add_filter("manage_" . MEDIA_POST_TYPE . "_posts_columns", function (array $colu
     return $out;
 });
 
-// Was einem Eintrag noch fehlt, damit die Uebersicht ihn gut zeigen kann: [Beschriftung, ...]
+// Was einem Eintrag noch fehlt, damit die Uebersicht ihn gut zeigen kann: [Beschriftung, ...]. Eine Playlist nennt
+// keine Laufzeit, ein Zitat braucht seinen Film oder seine Serie.
 function djs_media_missing(int $post_id): array {
     $post = get_post($post_id);
     $facts = $post instanceof WP_Post ? djs_media_facts($post) : null;
     $missing = [];
-    if (!$facts || ($facts["link"] === "" && $facts["file"] === "")) {
+    if (!$facts || $facts["state"] === "none") {
         $missing[] = __("Video or recording", DJS_POSTTYPE_PLUGIN);
     } elseif ($facts["state"] === "gone") {
         $missing[] = __("New address", DJS_POSTTYPE_PLUGIN);
-    } elseif ($facts["seconds"] < 1) {
+    } elseif ($facts["seconds"] < 1 && $facts["kind"] !== "stream") {
         $missing[] = __("Running time", DJS_POSTTYPE_PLUGIN);
     }
     if (!get_the_terms($post_id, MEDIA_TAXONOMY)) {
         $missing[] = __("Topic", DJS_POSTTYPE_PLUGIN);
+    }
+    if ($facts && djs_media_section_of($post, $facts)["quote"] && djs_media_get($post_id, "source") === "") {
+        $missing[] = __("Film or series", DJS_POSTTYPE_PLUGIN);
     }
     return $missing;
 }
@@ -65,7 +69,9 @@ function djs_media_missing(int $post_id): array {
 add_action("manage_" . MEDIA_POST_TYPE . "_posts_custom_column", function (string $column, int $post_id): void {
     $post = get_post($post_id);
     if ($column === "djs_media_facts" && $post instanceof WP_Post) {
-        echo esc_html(djs_media_facts_line(djs_media_facts($post)));
+        $facts = djs_media_facts($post);
+        $kind = djs_media_section_of($post, $facts);
+        echo esc_html(($kind["quote"] ? __("Quote", DJS_POSTTYPE_PLUGIN) : djs_media_sections()[$kind["section"]]["label"]) . " · " . djs_media_facts_line($facts));
     } elseif ($column === "djs_media_missing") {
         $missing = djs_media_missing($post_id);
         echo $missing ? esc_html(implode(", ", $missing)) : "&mdash;";

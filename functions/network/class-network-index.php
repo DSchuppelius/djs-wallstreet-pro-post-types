@@ -82,7 +82,7 @@ if (!class_exists('DJS_Network_Index')) {
 
         // Baut den Index neu, sobald sich ein Eintrag, ein Bereich oder eins der Felder aendert. $meta_prefixes: ein
         // Anfang der Feldnamen oder mehrere.
-        public function watch(string $post_type, string $taxonomy, string|array $meta_prefixes, string $term_meta = ""): void {
+        public function watch(string $post_type, string $taxonomy, string|array $meta_prefixes, string|array $term_meta = ""): void {
             $this->post_type = $post_type;
             foreach (["save_post_" . $post_type, "edited_" . $taxonomy, "delete_" . $taxonomy, "update_option_blogname"] as $hook) {
                 add_action($hook, [$this, "schedule"]);
@@ -104,9 +104,9 @@ if (!class_exists('DJS_Network_Index')) {
                         $this->schedule();
                     }
                 }, 10, 3);
-                if ($term_meta !== "") {
+                if ($term_meta !== "" && $term_meta !== []) {
                     add_action($event . "_term_meta", function ($meta_id, $term_id, $key) use ($term_meta): void {
-                        if ($key === $term_meta) {
+                        if (in_array($key, (array) $term_meta, true)) {
                             $this->schedule();
                         }
                     }, 10, 3);

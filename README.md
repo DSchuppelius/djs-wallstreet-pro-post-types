@@ -6,7 +6,7 @@
 ## Developing
 
 -   **Contributors:** DSchuppelius
--   **Version:** 1.30.1
+-   **Version:** 1.31.0
 -   **Requires at least:** 5.3
 -   **Tested up to:** 6.0
 -   **Requires PHP:** 5.6
@@ -113,20 +113,28 @@ the tool within the step, a paragraph "Notieren: ..." becomes fields to fill in.
 
 ## Media library
 
-The content type `wallstreet_media` presents a video (ZDF, 3sat, ARTE, ARD, YouTube or a file of your own) or a
-recording. It is written like a post; running time, channel, deadline and whether the video still exists come from
+The content type `wallstreet_media` presents a video (ZDF, 3sat, ARTE, ARD, YouTube or a file of your own), a
+recording or a playlist (Spotify). It is written like a post; running time, channel, deadline and whether the video still exists come from
 DJS-Wallstreet-Pro Extensions 1.28.0 or newer (`djs_video_post_facts()`), four fields correct them. Entries are sorted by
 topic (`wallstreet_media_topic`, with an icon). The theme renders overview, recordings and entry if it announces
-`add_theme_support("djs-media")` (DJS-Wallstreet-Pro 3.66.0 or newer). Guide (German):
+`add_theme_support("djs-media")` (DJS-Wallstreet-Pro 3.66.0 or newer; the pages of the kinds 3.70.0). Guide (German):
 [docs/MEDIATHEK.md](docs/MEDIATHEK.md).
 
--   **Facts of one entry:** `djs_media_facts($post)` (kind, state, seconds, sender, source, until, link, file, text). It
-    never asks a provider; a deadline in the past means the video is gone, also in an index built earlier.
+-   **Facts of one entry:** `djs_media_facts($post)` (kind video/sound/stream, state, seconds, sender, source, until,
+    link, play, file, made, text). It never asks a provider; a deadline in the past means the video is gone, also in an
+    index built earlier; without video, recording or playlist the state is `none`.
+-   **Kinds** (`functions/media/sections.php`): `djs_media_sections()` (shows, films, own, music, sounds, each with a page
+    below the overview), `djs_media_section_of($post)` (field, kind of the topic, content), `djs_media_in_section()`,
+    `djs_media_section_counts()`. Defaults of topics: filter `djs_media_topic_sections`; music services: filter
+    `djs_media_streams`. `djs_media_borrowed()` adds entries of other sites in the topics of the setting "Also from the
+    network".
 -   **Catalog:** `djs_media_catalog()` holds what can be watched, `djs_media_videos()`, `djs_media_sounds()` its parts,
     `djs_media_vanished()` the entries whose video disappeared. Their pages stay. `djs_media_related()` finds entries of
     the same topic by the words of the title.
 -   **Recordings** have a page of their own below the overview (`djs_media_sounds_url()`). Their waveform is calculated
     once in the browser of whoever opens the list in the admin (`functions/media/waves.php`).
+-   **Finding files** (`functions/media/scan.php`): sound files in uploads that are no entry yet become drafts. Folders
+    left out: filter `djs_media_scan_skip`.
 -   **Taking over posts** (`functions/media/migration.php`): in place, old address redirected, revertible. The topic is
     suggested from category and tags (`functions/media/topics.php`, filter `djs_media_topic_rules`). Actions
     `djs_media_migrated`, `djs_media_reverted`.

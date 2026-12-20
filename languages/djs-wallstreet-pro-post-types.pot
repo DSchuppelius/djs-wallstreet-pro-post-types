@@ -3006,3 +3006,283 @@ msgstr ""
 #: plugin_setup_data.php:310
 msgid "Recordings to tap. Several of them can play at the same time."
 msgstr ""
+
+#: functions/media/fields.php:28
+msgid "Page of the media library on which the entry appears. Automatic: the kind of its topic, otherwise recognised from the content."
+msgstr ""
+
+#: functions/media/fields.php:28
+msgid "Automatic"
+msgstr ""
+
+#: functions/media/fields.php:30
+msgid "Gives the video its color. For a quote: the film or series it comes from. Otherwise only if it is missing or wrong above."
+msgstr ""
+
+#: functions/media/fields.php:32
+msgid "Place"
+msgstr ""
+
+#: functions/media/fields.php:32
+msgid "Where you filmed or recorded it. Shown with own videos and recordings."
+msgstr ""
+
+#: functions/media/scan.php:192
+msgid "The file is no longer there."
+msgstr ""
+
+#: functions/media/scan.php:203
+msgid "WordPress could not take the file into the media."
+msgstr ""
+
+#: functions/media/scan.php:222
+msgid "Find files"
+msgstr ""
+
+#. translators: %d: number of selected files
+#: functions/media/scan.php:288
+#, php-format
+msgid "Create %d drafts"
+msgstr ""
+
+#. translators: %d: number of selected files
+#: functions/media/scan.php:289
+msgid "Select files first"
+msgstr ""
+
+#. translators: %d: number of selected files
+#: functions/media/scan.php:290
+msgid "Listen"
+msgstr ""
+
+#. translators: %d: number of selected files
+#: functions/media/scan.php:291
+msgid "Stop"
+msgstr ""
+
+#: functions/media/scan.php:320
+msgid "Search again"
+msgstr ""
+
+#. translators: %d: number of new drafts
+#: functions/media/scan.php:327
+#, php-format
+msgid "%d draft created. You find it under All Entries."
+msgid_plural "%d drafts created. You find them under All Entries."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: name of the folder, e.g. "uploads"
+#: functions/media/scan.php:335
+#, php-format
+msgid "Sound files in the folder %s of this site that are not an entry of the media library yet - also those WordPress never registered. Listen to them, give them a title and a topic. The selected ones are taken into the media and become entries as drafts. The files stay where they are."
+msgstr ""
+
+#: functions/media/scan.php:339
+msgid "sound files found"
+msgstr ""
+
+#: functions/media/scan.php:340
+msgid "of them already in a post or entry"
+msgstr ""
+
+#: functions/media/scan.php:341
+msgid "without an entry"
+msgstr ""
+
+#. translators: %s: number of files
+#: functions/media/scan.php:344
+#, php-format
+msgid "%s of them already in the media"
+msgstr ""
+
+#. translators: %s: number of files
+#: functions/media/scan.php:345
+msgid "in the files without an entry"
+msgstr ""
+
+#. translators: 1: number of files, 2: link "Take over posts"
+#: functions/media/scan.php:351
+#, php-format
+msgid "%1$s file is in an ordinary post. Such posts become entries under %2$s."
+msgid_plural "%1$s files are in ordinary posts. Such posts become entries under %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files, 2: seconds
+#: functions/media/scan.php:357
+#, php-format
+msgid "The search stopped after %1$d files or %2$d seconds. The list is not complete."
+msgstr ""
+
+#. translators: 1: number of files, 2: seconds
+#: functions/media/scan.php:360
+msgid "No sound files found."
+msgstr ""
+
+#: functions/media/scan.php:369
+msgid "Topic for the selected files"
+msgstr ""
+
+#: functions/media/scan.php:374
+msgid "Apply"
+msgstr ""
+
+#: functions/media/scan.php:375
+msgid "Only files without an entry"
+msgstr ""
+
+#. translators: 1: date and time of the search
+#: functions/media/scan.php:380
+#, php-format
+msgid "Searched %s"
+msgstr ""
+
+#: functions/media/scan.php:390
+msgid "File"
+msgstr ""
+
+#: functions/media/scan.php:391
+msgid "Length"
+msgstr ""
+
+#: functions/media/scan.php:394
+msgid "State"
+msgstr ""
+
+#. translators: %s: file name
+#: functions/media/scan.php:405
+#, php-format
+msgid "Select %s"
+msgstr ""
+
+#. translators: %s: file name
+#: functions/media/scan.php:410
+#, php-format
+msgid "Listen to %s"
+msgstr ""
+
+#. translators: %s: file name
+#: functions/media/scan.php:418
+#, php-format
+msgid "Title for %s"
+msgstr ""
+
+#. translators: %s: file name
+#: functions/media/scan.php:423
+#, php-format
+msgid "Topic for %s"
+msgstr ""
+
+#. translators: %s: file name
+#: functions/media/scan.php:424
+msgid "Still open"
+msgstr ""
+
+#: functions/media/scan.php:430
+msgid "In a post"
+msgstr ""
+
+#: functions/media/scan.php:431
+msgid "Edit"
+msgstr ""
+
+#: functions/media/scan.php:433
+msgid "In the media"
+msgstr ""
+
+#: functions/media/scan.php:433
+msgid "New"
+msgstr ""
+
+#: functions/media/scan.php:440
+msgid "Create the selected files as drafts"
+msgstr ""
+
+#. translators: %d: maximum number of files at once
+#: functions/media/scan.php:443
+#, php-format
+msgid "Up to %d files at once. Quotes from film and television get no download on the website; enter the film or series at the entry."
+msgstr ""
+
+#: functions/media/sections.php:34
+msgid "Shows"
+msgstr ""
+
+#: functions/media/sections.php:35
+msgid "Film tips"
+msgstr ""
+
+#: functions/media/sections.php:36
+msgid "Own videos"
+msgstr ""
+
+#: functions/media/sections.php:37
+msgid "Music"
+msgstr ""
+
+#: functions/media/sections.php:79
+msgid "Quotes from film and television"
+msgstr ""
+
+#: functions/media/sections.php:190
+msgid "Page of the media library on which the entries of this topic and its subtopics appear. Automatic: recognised from each entry - playlist, own recording, own video. A single entry can still choose another one."
+msgstr ""
+
+#: functions/media/settings.php:48
+msgid "Recognising the kinds"
+msgstr ""
+
+#: functions/media/settings.php:50
+msgid "My channels"
+msgstr ""
+
+#: functions/media/settings.php:50
+msgid "Names of your own channels at YouTube and other providers, one per line, as the provider writes them. Their videos appear under the own videos."
+msgstr ""
+
+#: functions/media/settings.php:51
+msgid "Music by tag"
+msgstr ""
+
+#: functions/media/settings.php:51
+msgid "Slugs of tags separated by commas. Entries with one of them appear under music, like every playlist of a music service. Empty: musik."
+msgstr ""
+
+#: functions/media/settings.php:52
+msgid "Also from the network"
+msgstr ""
+
+#: functions/media/settings.php:52
+msgid "Slugs of topics of other sites of the network separated by commas, e.g. mit-dem-rad. Their entries appear here as well and keep their address."
+msgstr ""
+
+#: functions/media/settings.php:66
+msgid "Film tips (below the overview)"
+msgstr ""
+
+#: functions/media/settings.php:67
+msgid "Own videos (below the overview)"
+msgstr ""
+
+#: functions/media/settings.php:68
+msgid "Music (below the overview)"
+msgstr ""
+
+#: functions/media/settings.php:69
+msgid "Sounds (below the overview)"
+msgstr ""
+
+#. translators: %s: kind of media, e.g. "Music"
+#: functions/media/settings.php:84
+#, php-format
+msgid "Page: %s"
+msgstr ""
+
+#: functions/meta-box/media-meta.php:64
+msgid "Film or series"
+msgstr ""
+
+#: functions/meta-box/media-meta.php:74
+msgid "Quote"
+msgstr ""

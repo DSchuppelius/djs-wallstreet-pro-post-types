@@ -23,10 +23,13 @@ const DJS_MEDIA_TEXT_LENGTH = 260;
 
 // Aufbau: siehe DJS_Entry_Fields
 function djs_media_fields(): array {
+    $sections = array_map(static fn(array $section): string => $section["label"], djs_media_sections());
     return [
+        "section" => ["select", __("Kind", DJS_POSTTYPE_PLUGIN), __("Page of the media library on which the entry appears. Automatic: the kind of its topic, otherwise recognised from the content.", DJS_POSTTYPE_PLUGIN), 10, ["" => __("Automatic", DJS_POSTTYPE_PLUGIN)] + $sections],
         "minutes" => ["number", __("Running time in minutes", DJS_POSTTYPE_PLUGIN), __("Only if it is missing or wrong above.", DJS_POSTTYPE_PLUGIN), 360],
-        "source" => ["text", __("Channel or series", DJS_POSTTYPE_PLUGIN), __("Gives the video its color. Only if it is missing or wrong above.", DJS_POSTTYPE_PLUGIN), 60],
+        "source" => ["text", __("Channel or series", DJS_POSTTYPE_PLUGIN), __("Gives the video its color. For a quote: the film or series it comes from. Otherwise only if it is missing or wrong above.", DJS_POSTTYPE_PLUGIN), 60],
         "until" => ["date", __("Available until", DJS_POSTTYPE_PLUGIN), __("Last day on which the video is available. Only if it is missing or wrong above.", DJS_POSTTYPE_PLUGIN), 10],
+        "place" => ["text", __("Place", DJS_POSTTYPE_PLUGIN), __("Where you filmed or recorded it. Shown with own videos and recordings.", DJS_POSTTYPE_PLUGIN), 120],
         "keywords" => ["textarea", __("Search terms", DJS_POSTTYPE_PLUGIN), __("Further words under which the entry should be found, separated by commas. Not shown on the page.", DJS_POSTTYPE_PLUGIN), 300],
     ];
 }
@@ -66,21 +69,69 @@ function djs_media_own_file(string $content): array {
 
 // Laenge einer eigenen Datei in Sekunden, wie WordPress sie beim Hochladen gelesen hat; 0 ohne Angabe.
 function djs_media_file_seconds(string $url): int {
+    return djs_media_file_meta($url)["seconds"];
+}
+
+// Was WordPress beim Hochladen aus einer eigenen Datei gelesen hat: ["seconds", "made" (Aufnahmezeit, Unix-Zeit;
+// 0 ohne Angabe)].
+function djs_media_file_meta(string $url): array {
     $id = $url !== "" ? attachment_url_to_postid($url) : 0;
+    // Im Inhalt steht ein Leerzeichen als %20, bei WordPress im Pfad der Datei als Leerzeichen
+    if (!$id && str_contains($url, "%")) {
+        $id = attachment_url_to_postid(rawurldecode($url));
+    }
     $meta = $id ? wp_get_attachment_metadata($id) : [];
-    return is_array($meta) ? (int) round((float) ($meta["length"] ?? 0)) : 0;
+    $meta = is_array($meta) ? $meta : [];
+    return ["seconds" => (int) round((float) ($meta["length"] ?? 0)), "made" => max(0, (int) ($meta["created_timestamp"] ?? 0))];
+}
+
+/* -------------------------------------------------------------------------
+ *  Playlists bei Musikdiensten
+ * ---------------------------------------------------------------------- */
+
+// Dienste, deren Playlists die Mediathek erkennt: [Name => [Muster, Adresse, Player]]. Im Muster heissen die
+// Teile "type" und "id"; Adresse und Player setzen sie fuer {type} und {id} ein. Erweitern: Filter djs_media_streams.
+function djs_media_stream_services(): array {
+    return (array) apply_filters("djs_media_streams", [
+        "Spotify" => [
+            '~https?://open\.spotify\.com/(?:intl-[a-z]{2}(?:-[a-z]{2})?/)?(?:embed/)?(?<type>playlist|album|track|episode|show|artist)/(?<id>[A-Za-z0-9]{10,40})~i',
+            "https://open.spotify.com/{type}/{id}",
+            "https://open.spotify.com/embed/{type}/{id}",
+        ],
+    ]);
+}
+
+// Erste Playlist eines Musikdienstes im Inhalt: ["service", "url", "play"]; leer ohne.
+function djs_media_stream(string $content): array {
+    foreach (djs_media_stream_services() as $service => [$pattern, $link, $player]) {
+        if (preg_match($pattern, html_entity_decode($content, ENT_QUOTES, "UTF-8"), $m)) {
+            $parts = ["{type}" => strtolower((string) ($m["type"] ?? "")), "{id}" => (string) ($m["id"] ?? "")];
+            return ["service" => (string) $service, "url" => strtr($link, $parts), "play" => strtr($player, $parts)];
+        }
+    }
+    return [];
+}
+
+// Adresse, unter der ein Video ohne Umweg ueber seine Seite laeuft (Filmtipps, Musik): YouTube ohne Cookies; leer
+// bei allen anderen Anbietern.
+function djs_media_player_url(array $video): string {
+    $id = (string) ($video["id"] ?? "");
+    return ($video["provider"] ?? "") === "youtube" && preg_match('~^[A-Za-z0-9_-]{6,20}$~', $id) ? "https://www.youtube-nocookie.com/embed/" . $id : "";
 }
 
 /**
  * Alles, was ueber das Video oder die Aufnahme eines Beitrags bekannt ist. Fragt nie einen Anbieter.
- *   kind      "video" oder "sound"
- *   state     "ok", "gone" (gibt es nicht mehr), "locked" (nur beim Anbieter), "unknown" (nie geprueft)
+ *   kind      "video", "sound" oder "stream" (Playlist bei einem Musikdienst)
+ *   state     "ok", "gone" (gibt es nicht mehr), "locked" (nur beim Anbieter), "unknown" (nie geprueft), "none"
+ *             (weder Video noch Aufnahme noch Playlist im Inhalt)
  *   seconds   Laufzeit, 0 ohne Angabe
  *   sender    Anbieter, z. B. "ZDF"; leer bei einer eigenen Datei
  *   source    Kanal oder Reihe, sonst der Anbieter
  *   until     letzter Tag, Y-m-d; leer ohne Frist
- *   link      Seite des Videos beim Anbieter
+ *   link      Seite des Videos (der Playlist) beim Anbieter
+ *   play      Adresse des Players fuer die Uebersicht (djs_media_player_url, Playlist); leer, wenn es keinen gibt
  *   file      Adresse der eigenen Datei
+ *   made      Aufnahmezeit der eigenen Datei (Unix-Zeit), 0 ohne Angabe
  *   text      Kurztext des Anbieters
  */
 function djs_media_facts(WP_Post $post): array {
@@ -88,24 +139,28 @@ function djs_media_facts(WP_Post $post): array {
     $videos = function_exists("djs_video_find") ? djs_video_find($content) : [];
     $known = $videos && function_exists("djs_video_post_facts") ? djs_video_post_facts($post->ID) : [];
     $file = $videos ? [] : djs_media_own_file($content);
+    $stream = $videos || $file ? [] : djs_media_stream($content);
     $video = $known ?: $videos[0] ?? [];
     $own = djs_media_meta()->values($post->ID);
+    $stored = $file ? djs_media_file_meta($file["url"]) : ["seconds" => 0, "made" => 0];
 
     $seconds = (int) $own["minutes"] * 60 ?: (int) ($known["seconds"] ?? 0);
     if (!$seconds && $file) {
-        $seconds = djs_media_file_seconds($file["url"]) ?: djs_media_wave($post->ID, $file["url"])["seconds"];
+        $seconds = $stored["seconds"] ?: djs_media_wave($post->ID, $file["url"])["seconds"];
     }
     $until = $own["until"] ?: (string) ($known["until"] ?? "");
-    $sender = (string) ($video["name"] ?? "");
+    $sender = $stream ? $stream["service"] : (string) ($video["name"] ?? "");
     $facts = [
-        "kind" => $file["kind"] ?? "video",
-        "state" => $file ? "ok" : (string) ($known["state"] ?? "unknown"),
+        "kind" => $file["kind"] ?? ($stream ? "stream" : "video"),
+        "state" => $file || $stream ? "ok" : ($videos ? (string) ($known["state"] ?? "unknown") : "none"),
         "seconds" => $seconds <= DJS_MEDIA_MAX_SECONDS ? $seconds : 0,
         "sender" => $sender,
         "source" => $own["source"] ?: (string) ($known["source"] ?? "") ?: $sender,
         "until" => $until,
-        "link" => (string) ($video["link"] ?? ""),
+        "link" => $stream ? $stream["url"] : (string) ($video["link"] ?? ""),
+        "play" => $stream ? $stream["play"] : djs_media_player_url($video),
         "file" => (string) ($file["url"] ?? ""),
+        "made" => $stored["made"],
         "text" => (string) ($known["text"] ?? ""),
     ];
     // Eine eingetragene Frist gilt auch fuer ein Video, das der Anbieter noch zeigt - und hebt seine auf
