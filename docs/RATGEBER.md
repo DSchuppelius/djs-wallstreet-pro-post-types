@@ -53,8 +53,9 @@ Stehen H2 über mehreren H3-Schritten, werden die H2 zu Teilen des Ratgebers.
 
 - **Strecke:** alle Schritte untereinander an einer Linie, daneben Fortschritt und Merkzettel.
 - **Werkbank:** immer ein Schritt, dafür groß – für das Telefon neben der Arbeit.
-- **Laufzettel:** alles auf einem Blatt zum Ausdrucken, mit Kästchen, Feldern und einem QR-Code zurück zur Seite. Schon
-  gesetzte Haken und Werte werden mitgedruckt.
+- **Laufzettel:** alle Schritte zum Ausdrucken, mit Kästchen, Feldern und einem QR-Code zurück zur Seite. Schon
+  gesetzte Haken und Werte werden mitgedruckt. Der Text steht ganz da, auch Hinweise (Zitat) und Befehle bis 15 Zeilen;
+  Bilder, Tabellen, Tools und längere Auflistungen bleiben auf der Seite.
 
 Haken und Werte liegen nur im Browser des Besuchers (`localStorage`) und werden nicht übertragen. „Weitermachen“ in der
 Übersicht zeigt angefangene Ratgeber derselben Domain – was jemand auf einer anderen Domain des Netzwerks

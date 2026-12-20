@@ -173,15 +173,24 @@ foreach ([
 /* ---------- Laufzettel ---------- */
 
 check("Liste: Text der Eintraege", DJS_Guide_Text::items("<ul><li>Säge</li><li>Leim<ul><li>Holzleim</li></ul></li></ul>"), ["Säge", "Leim", "Holzleim"]);
-$long = "Der erste Satz ist lang genug, um allein zu stehen. " . str_repeat("Noch ein Satz. ", 60);
-check("Kurzfassung: Text, Liste und Befehl ohne Bild und Tabelle", DJS_Guide_Text::brief("<p>Kurz.</p><figure><img src=a><figcaption>B</figcaption></figure><table><tr><td>T</td></tr></table><ul><li>a</li><li>b</li></ul><pre><code>apt update &amp;&amp; x</code></pre>"), [
+check("Laufzettel: Text, Liste und Befehl ohne Bild und Tabelle", DJS_Guide_Text::brief("<p>Kurz.</p><figure><img src=a><figcaption>B</figcaption></figure><table><tr><td>T</td></tr></table><ul><li>a</li><li>b</li></ul><pre><code>apt update &amp;&amp; x</code></pre>"), [
     ["type" => "text", "text" => "Kurz."], ["type" => "list", "items" => ["a", "b"]], ["type" => "code", "text" => "apt update && x"],
 ]);
-check("Kurzfassung: Zwischenueberschrift nur, wenn etwas folgt", DJS_Guide_Text::brief("<p>A.</p><h3>Wenn es <em>klemmt</em></h3><p>B.</p><h3>Leer</h3>"),
+check("Laufzettel: Zwischenueberschrift nur, wenn etwas folgt", DJS_Guide_Text::brief("<p>A.</p><h3>Wenn es <em>klemmt</em></h3><p>B.</p><h3>Leer</h3>"),
     [["type" => "text", "text" => "A."], ["type" => "head", "text" => "Wenn es klemmt"], ["type" => "text", "text" => "B."]]);
+// Auf Papier fehlte sonst die halbe Anweisung, bei einem Schritt aus einer langen Liste die ganze
+$long = trim(str_repeat("Ein Satz mit einer Anweisung. ", 60));
+check("Laufzettel: langer Text steht ganz da", DJS_Guide_Text::brief("<p>$long</p><p>Zum Schluss: Version 1:9.2 pruefen.</p>"),
+    [["type" => "text", "text" => $long], ["type" => "text", "text" => "Zum Schluss: Version 1:9.2 pruefen."]]);
+check("Laufzettel: lange Liste steht ganz da", count(DJS_Guide_Text::brief("<ol>" . str_repeat("<li>$long</li>", 12) . "</ol>")[0]["items"]), 12);
+check("Laufzettel: Hinweis steht da, die Vorschau einer eingebetteten Seite nicht",
+    DJS_Guide_Text::brief('<blockquote class="wp-block-quote"><p><strong>Hinweis:</strong> Erst sichern.</p></blockquote><blockquote class="wp-embedded-content"><p><a href="https://x.example/">X</a></p></blockquote>'),
+    [["type" => "text", "text" => "Hinweis: Erst sichern."]]);
+$lines = static fn(int $n): string => implode("\n", array_map(static fn(int $i): string => "zeile $i", range(1, $n)));
+check("Laufzettel: Einstellungen bis 15 Zeilen, keine langen Ausgaben", DJS_Guide_Text::brief("<pre>" . $lines(15) . "</pre><pre>" . $lines(16) . "</pre>"),
+    [["type" => "code", "text" => $lines(15)]]);
 check("Ebene der Schritte", [DJS_Guide_Text::split("<h3>A</h3><h3>B</h3>")["level"], DJS_Guide_Text::split("<p>x</p>")["level"]], [3, 0]);
-$brief = DJS_Guide_Text::brief("<p>$long</p><p>Mehr</p>");
-check("Kurzfassung: endet mit einem Satz", [mb_strlen($brief[0]["text"]) <= 420, str_ends_with($brief[0]["text"], "Satz.")], [true, true]);
+check("Kuerzen: endet mit einem Satz", [mb_strlen(DJS_Guide_Text::shorten($long, 420)) <= 420, str_ends_with(DJS_Guide_Text::shorten($long, 420), "Anweisung.")], [true, true]);
 check("Kuerzen: ohne Satzende am Wort", DJS_Guide_Text::shorten("Donaudampfschiff fährt heute", 22), "Donaudampfschiff …");
 
 echo "$passed bestanden, $failed fehlgeschlagen\n";
