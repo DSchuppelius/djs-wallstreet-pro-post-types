@@ -49,6 +49,9 @@ if (!class_exists('DJS_Guide_Text')) {
 
         private const NOTE = '(?:Notieren|Zum Notieren|Note down|To note down)\s*:\s*';
 
+        // Laufzettel: Befehle und Einstellungen bis zu so vielen Zeilen
+        private const BRIEF_CODE_LINES = 15;
+
         // Elemente, die Ueberschriften einschliessen koennen. Eine Ueberschrift darin ist kein Schritt:
         // Dort laesst sich der Text nicht teilen, ohne etwas zu zerreissen.
         private const CONTAINERS = 'div|section|article|aside|header|footer|main|table|ul|ol|dl|blockquote|figure|details|form|fieldset|nav|pre|script|style|template|noscript|svg|iframe|button';
@@ -432,14 +435,14 @@ if (!class_exists('DJS_Guide_Text')) {
         }
 
         /**
-         * Kurzfassung eines Schritts fuer den Laufzettel: der Anfang des Texts samt Zwischenueberschriften, kurze
-         * Listen und Befehle - ohne Bilder, Tabellen und Auszeichnung.
+         * Text eines Schritts fuer den Laufzettel: Absaetze, Hinweise, Zwischenueberschriften, Listen und Befehle,
+         * ohne Bilder, Tabellen und Auszeichnung. Der Text steht ganz da: Eine halbe Anweisung ist auf Papier
+         * schlimmer als eine zweite Seite. Nur lange Auflistungen (Ausgaben, ganze Dateien) bleiben weg.
          *
          * @return array<int, array{type: string, text?: string, items?: string[]}> type: text, list, code oder head (Zwischenueberschrift)
          */
-        public static function brief(string $html, int $max = 420): array {
+        public static function brief(string $html): array {
             $parts = [];
-            $length = 0;
             // Eine Zwischenueberschrift steht nur da, wenn darunter etwas folgt
             $head = "";
             $add = static function (array $part) use (&$parts, &$head): void {
@@ -449,36 +452,28 @@ if (!class_exists('DJS_Guide_Text')) {
                 $head = "";
                 $parts[] = $part;
             };
-            preg_match_all('~<(p|pre|ul|ol|h[2-6])\b[^>]*>(.*?)</\1>~isu', (string) preg_replace('~<(figure|table|blockquote|script|style)\b.*?</\1>~is', "", $html), $blocks, PREG_SET_ORDER);
+            // Ein Zitat ist ein Hinweis - ausser es ist die Vorschau einer eingebetteten Seite
+            $html = (string) preg_replace('~<(figure|table|script|style)\b.*?</\1>|<blockquote\b[^>]*\bwp-embedded-content\b.*?</blockquote>~is', "", $html);
+            preg_match_all('~<(p|pre|ul|ol|h[2-6])\b[^>]*>(.*?)</\1>~isu', $html, $blocks, PREG_SET_ORDER);
             foreach ($blocks as $block) {
                 $type = strtolower($block[1]);
-                if ($type[0] === "h") {
-                    $head = $length < $max ? self::plain($block[2]) : "";
-                    continue;
-                }
                 if ($type === "pre") {
                     $code = trim(html_entity_decode(strip_tags((string) preg_replace('~<br\s*/?>~i', "\n", $block[2])), ENT_QUOTES | ENT_HTML5, "UTF-8"), "\r\n");
-                    if ($code !== "" && substr_count($code, "\n") < 6) {
+                    if ($code !== "" && substr_count($code, "\n") < self::BRIEF_CODE_LINES) {
                         $add(["type" => "code", "text" => $code]);
                     }
-                    continue;
-                }
-                if ($length >= $max) {
-                    continue;
-                }
-                if ($type === "p") {
-                    $text = self::shorten(self::plain($block[2]), $max - $length);
+                } elseif ($type === "ul" || $type === "ol") {
+                    $items = self::items($block[0]);
+                    if ($items) {
+                        $add(["type" => "list", "items" => $items]);
+                    }
+                } elseif ($type === "p") {
+                    $text = self::plain($block[2]);
                     if ($text !== "") {
                         $add(["type" => "text", "text" => $text]);
-                        $length += mb_strlen($text);
                     }
-                    continue;
-                }
-                $items = self::items($block[0]);
-                $size = mb_strlen(implode(" ", $items));
-                if ($items && count($items) <= 8 && $size <= $max) {
-                    $add(["type" => "list", "items" => $items]);
-                    $length += $size;
+                } else {
+                    $head = self::plain($block[2]);
                 }
             }
             return $parts;

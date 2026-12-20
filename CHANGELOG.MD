@@ -1,5 +1,12 @@
 ### Versionhistory
 
+#### Version 1.30.1:
+
+    1. Guides, sheet to print: every step shows its whole text. So far it ended after 420 characters,
+       sometimes in the middle of a sentence, and a step that only consists of a long list stayed
+       empty. Notes (quotes) and commands or settings of up to 15 lines are printed as well; only
+       longer listings, pictures and tables are left out
+
 #### Version 1.30.0:
 
     1. New content type "Media library": videos of ZDF, 3sat, ARTE, ARD and YouTube or of your own,
