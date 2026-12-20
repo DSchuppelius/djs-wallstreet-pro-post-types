@@ -13,6 +13,8 @@
  *   - Kopf der Indexe: ob es Eintraege gibt, ohne sie zu lesen
  *   - Passt dazu, Strukturierte Daten
  *   - Thema aus Kategorie und Schlagwort, Uebernehmen und Zurueckstellen
+ *   - Arten (Sendungen, Filmtipps, Eigene Videos, Musik, Geraeusche), Zitate, Playlists, Eintraege aus dem Netzwerk
+ *   - Dateien finden: Titelvorschlag, Pfad unter uploads
  * Wie ein Video im Inhalt erkannt wird und was der Anbieter darueber sagt, prueft DJS-Wallstreet-Pro Extensions
  * (tests/video-facts.test.php); hier stehen dafuer zwei Nachbildungen.
  */
@@ -56,6 +58,13 @@ function get_post_format(WP_Post $post) {
 function mysql2date(string $format, string $date): string {
     return substr($date, 0, 10);
 }
+// Begriffe der Themen: Art und Symbol kommen aus get_term_meta (tests/wordpress.php), fuer neue Begriffe leer
+function get_term_by(string $field, $value, string $taxonomy): WP_Term {
+    return new WP_Term(40, (string) $value, ucfirst((string) $value));
+}
+function has_term(array $slugs, string $taxonomy, WP_Post $post): bool {
+    return $taxonomy === "post_tag" && array_intersect($slugs, $GLOBALS["tags"][$post->ID] ?? []);
+}
 // DJS-Wallstreet-Pro Extensions
 function djs_video_find(string $content): array {
     preg_match_all('~https://www\.zdf\.de/(\w+)~', $content, $m);
@@ -72,10 +81,12 @@ require $functions . "tools/catalog.php";
 require $functions . "tools/redirects.php";
 require $functions . "media/waves.php";
 require $functions . "media/fields.php";
+require $functions . "media/sections.php";
 require $functions . "post-type/media.php";
 require $functions . "media/catalog.php";
 require $functions . "meta-box/media-meta.php";
 require $functions . "media/migration.php";
+require $functions . "media/scan.php";
 
 $facts = static fn(array $more): array => $more + ["provider" => "zdf", "name" => "ZDF", "id" => "x", "link" => "https://www.zdf.de/x", "state" => "ok", "seconds" => 2640, "title" => "", "source" => "Terra X", "published" => "", "until" => "", "text" => "Text des ZDF."];
 $video = "<!-- wp:embed -->https://www.zdf.de/x<!-- /wp:embed -->";
@@ -99,7 +110,7 @@ foreach ([
 $one = $media(1, "Klima in Not", $video);
 check("Angaben: nie geprueft", array_intersect_key(djs_media_facts($one), array_flip(["kind", "state", "seconds", "source", "link"])), ["kind" => "video", "state" => "unknown", "seconds" => 0, "source" => "ZDF", "link" => "https://www.zdf.de/x"]);
 $video_facts[1] = $facts(["until" => "2026-12-19"]);
-check("Angaben: des Anbieters", array_diff_key(djs_media_facts($one), ["link" => 1]), ["kind" => "video", "state" => "ok", "seconds" => 2640, "sender" => "ZDF", "source" => "Terra X", "until" => "2026-12-19", "file" => "", "text" => "Text des ZDF."]);
+check("Angaben: des Anbieters", array_diff_key(djs_media_facts($one), ["link" => 1]), ["kind" => "video", "state" => "ok", "seconds" => 2640, "sender" => "ZDF", "source" => "Terra X", "until" => "2026-12-19", "play" => "", "file" => "", "made" => 0, "text" => "Text des ZDF."]);
 $video_facts[1]["until"] = "2026-12-18";
 check("Frist: am Tag danach gibt es das Video nicht mehr", djs_media_facts($one)["state"], "gone");
 $video_facts[1]["state"] = "gone";
@@ -118,6 +129,8 @@ $meta[2] = ["_djs_media_wave" => json_encode(["file" => md5($file), "seconds" =>
 check("Aufnahme: Laenge aus der Wellenform", array_intersect_key(djs_media_facts($sound), array_flip(["kind", "state", "seconds", "file", "source"])), ["kind" => "sound", "state" => "ok", "seconds" => 61, "source" => "", "file" => $file]);
 $attachments[$file] = 63.4;
 check("Aufnahme: was WordPress beim Hochladen gelesen hat, geht vor", djs_media_facts($sound)["seconds"], 63);
+$attachments["https://seite1.example/wp-content/uploads/sfx/TV Zitate/batman.mp3"] = 4.6;
+check("Aufnahme: Leerzeichen im Pfad", djs_media_facts($media(2, "Batman", '<audio src="https://seite1.example/wp-content/uploads/sfx/TV%20Zitate/batman.mp3"></audio>'))["seconds"], 5);
 check("Wellenform: zu einer anderen Datei gehoert sie nicht", djs_media_wave(2, "https://seite1.example/neu.mp3"), ["wave" => [], "seconds" => 0]);
 
 /* ---------- Verzeichnis ---------- */
@@ -231,6 +244,120 @@ check("Weiterleitung: alte Adresse", djs_tool_redirect_for_request("blog/beitrag
 check("Zuruecktun", [djs_media_revert_post(20), $post->post_type, isset($meta[20]["_djs_media_old_path"]), $post->post_content === $content], [true, "post", false, true]);
 check("Zuruecktun: nur, was uebernommen wurde", djs_media_revert_post(1), "Not an entry taken over from a post.");
 check("Fehlt noch: neue Adresse, Laufzeit, Thema", [djs_media_missing(1), djs_media_missing(6), djs_media_missing(50)], [[], ["New address"], ["Video or recording", "Topic"]]);
+
+/* ---------- Arten ---------- */
+
+$spotify = '<iframe src="https://open.spotify.com/embed/playlist/37i9dQZF1DX0XUsuxWHRQd?utm_source=generator&amp;si=abc"></iframe>';
+check("Playlist: Spotify im Inhalt", djs_media_stream($spotify), ["service" => "Spotify", "url" => "https://open.spotify.com/playlist/37i9dQZF1DX0XUsuxWHRQd", "play" => "https://open.spotify.com/embed/playlist/37i9dQZF1DX0XUsuxWHRQd"]);
+check("Playlist: Adresse mit Sprache, als Link", djs_media_stream('<a href="https://open.spotify.com/intl-de/album/4aawyAB9vmqN3uQ7FjRGTy?si=1">Album</a>')["url"], "https://open.spotify.com/album/4aawyAB9vmqN3uQ7FjRGTy");
+check("Playlist: andere Seiten von Spotify nicht", [djs_media_stream('<a href="https://open.spotify.com/user/schuppe">x</a>'), djs_media_stream("<p>open.spotify.com</p>")], [[], []]);
+
+$sfx = '<audio src="https://seite1.example/wp-content/uploads/sfx/imbatman.wav"></audio>';
+$kinds = [
+    30 => [$video, [new WP_Term(41, "filme", "Filme")], []],
+    31 => [$sfx, [new WP_Term(42, "tv", "TV")], []],
+    32 => [$video, [], []],
+    33 => [$video, [], ["musik"]],
+    34 => [$spotify, [], []],
+    35 => ['<video src="https://seite1.example/wp-content/uploads/krebs.mp4"></video>', [], []],
+    36 => [$video, [], []],
+    37 => [$sfx, [], []],
+    38 => ["<p>Windy zeigt den Wind.</p>", [], []],
+];
+foreach ($kinds as $id => [$content, $topics, $slugs]) {
+    $terms[$id] = $topics;
+    $tags[$id] = $slugs;
+}
+$kind = static fn(int $id): array => djs_media_section_of($media($id, "Eintrag $id", $kinds[$id][0]));
+$video_facts[32] = $facts(["provider" => "youtube", "name" => "YouTube", "source" => "Daniel Schuppelius"]);
+$video_facts += [30 => $facts([]), 33 => $facts([]), 36 => $facts([])];
+check("Art: Thema Filme", $kind(30), ["section" => "films", "quote" => false]);
+check("Art: Thema TV sind Zitate unter den Geraeuschen", $kind(31), ["section" => "sounds", "quote" => true]);
+check("Art: ein fremder Kanal ist eine Sendung", $kind(32), ["section" => "shows", "quote" => false]);
+$settings[1]["media_own_channels"] = "Schuppe\nDaniel Schuppelius";
+check("Art: Video eines eigenen Kanals", $kind(32), ["section" => "own", "quote" => false]);
+check("Art: Schlagwort Musik", $kind(33)["section"], "music");
+check("Art: Playlist", $kind(34)["section"], "music");
+check("Art: eigene Videodatei", $kind(35)["section"], "own");
+check("Art: alles andere ist eine Sendung, eine Aufnahme ein Geraeusch", [$kind(36)["section"], $kind(37)], ["shows", ["section" => "sounds", "quote" => false]]);
+$settings[1]["media_music_tags"] = "mixed, dj-sets";
+check("Art: Musik an anderen Schlagwoertern", $kind(33)["section"], "shows");
+$meta[30] = ["media_section" => "shows"];
+$meta[31] = ["media_section" => "sounds"];
+check("Art: das Feld geht dem Thema vor, ein Zitat bleibt eins", [$kind(30)["section"], $kind(31)], ["shows", ["section" => "sounds", "quote" => true]]);
+$meta[30] = ["media_section" => "quatsch"];
+check("Art: unbekannter Wert im Feld zaehlt nicht", $kind(30)["section"], "films");
+$filters["djs_media_topic_sections"] = static fn(array $defaults): array => ["natur" => "own"];
+$terms[36] = [new WP_Term(43, "natur", "Natur")];
+check("Art: Vorgaben der Themen sind erweiterbar", [$kind(36)["section"], $kind(30)["section"]], ["own", "shows"]);
+$filters = [];
+$terms[36] = [];
+$meta[30] = [];
+$meta[31] = [];
+$settings = [];
+
+$stream = djs_media_facts($media(34, "Lounge 4 Biking", $spotify));
+check("Angaben: Playlist", array_intersect_key($stream, array_flip(["kind", "state", "sender", "source", "link", "play"])), ["kind" => "stream", "state" => "ok", "sender" => "Spotify", "source" => "Spotify", "link" => "https://open.spotify.com/playlist/37i9dQZF1DX0XUsuxWHRQd", "play" => "https://open.spotify.com/embed/playlist/37i9dQZF1DX0XUsuxWHRQd"]);
+check("Angaben: ohne Video, Aufnahme und Playlist", djs_media_facts($media(38, "Windy", $kinds[38][0]))["state"], "none");
+$posts[1][] = $media(34, "Lounge 4 Biking", $spotify);
+$posts[1][] = $media(38, "Windy", $kinds[38][0]);
+$posts[1][] = $media(31, "Ich bin Batman", $sfx);
+$terms[34] = [new WP_Term(2, "tiere", "Tiere")];
+$terms[38] = [new WP_Term(2, "tiere", "Tiere")];
+check("Fehlt noch: eine Aufnahme ohne Laenge", djs_media_missing(31), ["Running time", "Film or series"]);
+$attachments["https://seite1.example/wp-content/uploads/sfx/imbatman.wav"] = 2.4;
+check("Fehlt noch: bei einer Playlist keine Laufzeit, bei einem Zitat die Quelle", [djs_media_missing(34), djs_media_missing(31), djs_media_missing(38)], [[], ["Film or series"], ["Video or recording"]]);
+$meta[31] = ["media_source" => "The Dark Knight"];
+check("Fehlt noch: Zitat mit Film", djs_media_missing(31), []);
+$built = array_column(djs_media_build_entries(), null, "id");
+check("Verzeichnis: Art und Zitat stehen im Eintrag", [$built[34]["section"], $built[34]["play"], $built[31]["section"], $built[31]["quote"], $built[31]["source"]], ["music", "https://open.spotify.com/embed/playlist/37i9dQZF1DX0XUsuxWHRQd", "sounds", true, "The Dark Knight"]);
+$posts[1][] = $media(39, "Geheimes Zitat", $sfx, ["post_password" => "x"]);
+$terms[39] = [new WP_Term(42, "tv", "TV")];
+$hidden = djs_media_public_fields(get_post(39));
+check("Passwort: die Art aus dem Thema, sonst nichts", [$hidden["section"], $hidden["quote"], $hidden["play"], $hidden["wave"]], ["sounds", true, "", []]);
+check("Verzeichnis: ein Eintrag ohne Inhalt", $built[38]["state"], "none");
+djs_media_index()->rebuild();
+$counts = djs_media_section_counts("network");
+check("Zahl je Art, ohne Verschwundenes und Leeres", $counts, ["shows" => 4, "films" => 0, "own" => 0, "music" => 1, "sounds" => 3]);
+check("Art eines alten Eintrags ohne Angabe", [djs_media_entry_section(["kind" => "sound"]), djs_media_entry_section(["kind" => "video"])], ["sounds", "shows"]);
+
+/* ---------- Aus dem Netzwerk ---------- */
+
+$blog = 2;
+$posts[2] = [
+    $media(60, "Beats 4 Critical Mass 2024", $spotify),
+    $media(61, "Tourenplaylist 2023", $spotify),
+    $media(62, "Waldbrand", $video),
+];
+$terms += [60 => [new WP_Term(5, "beats", "Beats")], 61 => [new WP_Term(44, "mit-dem-rad", "Mit dem Rad")], 62 => [new WP_Term(43, "umwelt", "Umwelt")]];
+$video_facts[62] = $facts([]);
+djs_media_index()->rebuild();
+$blog = 3;
+check("Netzwerk: ohne Einstellung nichts", djs_media_borrowed(), []);
+$settings[3]["media_network_topics"] = "Mit dem Rad, beats";
+check("Netzwerk: Themen anderer Seiten, oben oder darunter, mit ihrer Adresse", [array_column(djs_media_borrowed(), "title"), array_column(djs_media_borrowed(), "url")], [["Beats 4 Critical Mass 2024", "Tourenplaylist 2023"], ["https://seite2.example/mediathek/n60/", "https://seite2.example/mediathek/n61/"]]);
+$blog = 2;
+$settings[2]["media_network_topics"] = "mit-dem-rad";
+check("Netzwerk: die eigenen nicht doppelt", djs_media_borrowed(), []);
+$blog = 1;
+$settings = [];
+
+/* ---------- Dateien finden ---------- */
+
+check("Titel aus dem Dateinamen", array_map("djs_media_scan_title", ["2023/05/IMBATMAN.wav", "sfx/log-tron_mix-4.mp3", "Schuppe – MIX 2.mp3", "wind.mp3", "über_den_wolken.ogg", "ÄRGER.WAV"]),
+    ["Imbatman", "Log tron mix 4", "Schuppe – MIX 2", "Wind", "Über den wolken", "Ärger"]);
+$upload = ["baseurl" => "https://seite1.example/wp-content/uploads"];
+$relative = static fn(string $url): string => djs_media_scan_relative($url, $upload);
+check("Pfad unter uploads", array_map($relative, [
+    "https://seite1.example/wp-content/uploads/2023/05/A%20b.mp3",
+    "//www.seite1.example/wp-content/uploads/x.mp3",
+    "http://seite1.example/wp-content/uploads/x.mp3?v=2",
+    "/wp-content/uploads/sfx/y.wav",
+    "https://seite1.example/wp-content/uploads/sfx/a&amp;b.mp3",
+]), ["2023/05/A b.mp3", "x.mp3", "x.mp3", "sfx/y.wav", "sfx/a&b.mp3"]);
+check("Pfad unter uploads: fremde Domain, anderer Ordner", array_map($relative, ["https://andere.example/wp-content/uploads/x.mp3", "https://seite1.example/wp-content/uploads-alt/x.mp3", "https://seite1.example/wp-content/x.mp3"]), ["", "", ""]);
+$upload = ["baseurl" => "https://seite1.example/wp-content/uploads/sites/2"];
+check("Pfad unter uploads: Unterseite des Netzwerks", array_map(static fn(string $url): string => djs_media_scan_relative($url, $upload), ["https://seite1.example/wp-content/uploads/sites/2/z.mp3", "https://seite1.example/wp-content/uploads/z.mp3"]), ["z.mp3", ""]);
 
 echo "$passed bestanden, $failed fehlgeschlagen\n";
 exit($failed ? 1 : 0);

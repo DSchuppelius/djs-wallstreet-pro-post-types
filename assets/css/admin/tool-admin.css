@@ -425,3 +425,186 @@
 .column-djs_tool_area_icon {
     width: 36px;
 }
+
+/* ---- Mediathek: Dateien finden (functions/media/scan.php) ------------- */
+.djs-media-scan__again {
+    display: inline;
+}
+
+.djs-media-scan__intro {
+    max-width: 60em;
+}
+
+.djs-media-scan .djs-tool-status__item small {
+    color: #646970;
+}
+
+.djs-media-scan__table td,
+.djs-media-scan__table th {
+    vertical-align: middle;
+}
+
+.djs-media-scan__table td:nth-child(2) {
+    width: 38%;
+}
+
+.djs-media-scan__table select {
+    max-width: 16em;
+}
+
+.djs-media-scan__file {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.djs-media-scan__file code {
+    padding: 0;
+    background: none;
+    font-size: 12px;
+}
+
+.djs-media-scan__play {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid #2271b1;
+    border-radius: 50%;
+    background: #fff;
+    color: #2271b1;
+    cursor: pointer;
+}
+
+.djs-media-scan__play[aria-pressed="true"],
+.djs-media-scan__play:hover,
+.djs-media-scan__play:focus-visible {
+    background: #2271b1;
+    color: #fff;
+}
+
+.djs-media-scan__play .dashicons {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    line-height: 1.5;
+}
+
+.djs-media-scan__wave {
+    flex: none;
+    width: 120px;
+    height: 28px;
+    fill: #2271b1;
+    opacity: 0.75;
+}
+
+.djs-media-scan__wave:empty {
+    background: linear-gradient(#dcdcde, #dcdcde) center / 100% 2px no-repeat;
+}
+
+.djs-media-scan__folder,
+.djs-media-scan__length .djs-media-scan__folder {
+    color: #646970;
+    font-size: 12px;
+}
+
+.djs-media-scan__length {
+    white-space: nowrap;
+}
+
+.djs-media-scan .is-used td {
+    color: #646970;
+}
+
+.djs-media-scan .is-used .djs-media-scan__wave {
+    fill: #8c8f94;
+}
+
+.djs-media-scan__dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: #8c8f94;
+    vertical-align: 1px;
+}
+
+.djs-media-scan__dot.is-new {
+    background: #00a32a;
+}
+
+.djs-media-scan__only {
+    margin-left: 12px;
+    line-height: 30px;
+}
+
+/* Ausgeblendet bleibt ausgeblendet, auch als Raster */
+.djs-media-scan__table tr[hidden] {
+    display: none;
+}
+
+/* Schmal: je Datei ein Raster - Haken links, darunter Titel, Thema und Stand in voller Breite */
+@media (max-width: 782px) {
+    .djs-media-scan__wave {
+        display: none;
+    }
+
+    .djs-media-scan__table tr {
+        display: grid;
+        grid-template-columns: 3.4em minmax(0, 1fr) auto;
+        align-items: center;
+        padding: 6px 0;
+    }
+
+    .djs-media-scan__table thead tr > :not(.check-column) {
+        display: none;
+    }
+
+    .djs-media-scan .djs-media-scan__table td,
+    .djs-media-scan .djs-media-scan__table th {
+        display: block;
+        width: auto;
+        padding: 4px 10px 4px 0;
+    }
+
+    .djs-media-scan .djs-media-scan__table .check-column {
+        grid-row: span 4;
+        align-self: start;
+        padding: 10px 0 0 8px;
+    }
+
+    .djs-media-scan__table td:nth-child(n + 4) {
+        grid-column: 2 / -1;
+    }
+
+    .djs-media-scan__table select {
+        width: 100%;
+        max-width: none;
+    }
+
+    .djs-media-scan__file {
+        overflow-wrap: break-word;
+    }
+
+    /* WordPress blendet Aktionen ueber Tabellen schmal aus; hier sind sie Teil der Auswahl */
+    .djs-media-scan .tablenav.top .actions:not([hidden]) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        float: none;
+        margin-bottom: 8px;
+    }
+
+    .djs-media-scan .tablenav.top .actions select {
+        flex: 1 1 12em;
+        max-width: none;
+    }
+
+    .djs-media-scan__only {
+        margin-left: 0;
+    }
+}

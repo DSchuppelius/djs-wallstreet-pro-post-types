@@ -43,11 +43,13 @@ function djs_media_settings_fields(): array {
                 "media_provider_text" => ["checkbox", __("Show the short text of the provider", DJS_POSTTYPE_PLUGIN), __("For videos without a text of your own: the first sentences with which ZDF, ARTE, ARD or YouTube describe the video.", DJS_POSTTYPE_PLUGIN)],
             ],
         ],
-        "sounds" => [
-            "title" => __("Page with the recordings", DJS_POSTTYPE_PLUGIN),
+    ] + djs_media_section_settings() + [
+        "kinds" => [
+            "title" => __("Recognising the kinds", DJS_POSTTYPE_PLUGIN),
             "fields" => [
-                "media_sounds_title" => ["text", __("Title", DJS_POSTTYPE_PLUGIN), ""],
-                "media_sounds_intro" => ["textarea", __("Introduction", DJS_POSTTYPE_PLUGIN), __("Shown above the recordings.", DJS_POSTTYPE_PLUGIN)],
+                "media_own_channels" => ["textarea", __("My channels", DJS_POSTTYPE_PLUGIN), __("Names of your own channels at YouTube and other providers, one per line, as the provider writes them. Their videos appear under the own videos.", DJS_POSTTYPE_PLUGIN)],
+                "media_music_tags" => ["text", __("Music by tag", DJS_POSTTYPE_PLUGIN), __("Slugs of tags separated by commas. Entries with one of them appear under music, like every playlist of a music service. Empty: musik.", DJS_POSTTYPE_PLUGIN)],
+                "media_network_topics" => ["text", __("Also from the network", DJS_POSTTYPE_PLUGIN), __("Slugs of topics of other sites of the network separated by commas, e.g. mit-dem-rad. Their entries appear here as well and keep their address.", DJS_POSTTYPE_PLUGIN)],
             ],
         ],
         "single" => [
@@ -61,10 +63,32 @@ function djs_media_settings_fields(): array {
             "fields" => [
                 "media_slug" => ["slug", __("Overview and entries", DJS_POSTTYPE_PLUGIN), __("Changing an address changes the links of all entries of this site.", DJS_POSTTYPE_PLUGIN)],
                 "media_topic_slug" => ["slug", __("Topics", DJS_POSTTYPE_PLUGIN), ""],
-                "media_sounds_slug" => ["slug", __("Page with the recordings (below the overview)", DJS_POSTTYPE_PLUGIN), ""],
+                "media_films_slug" => ["slug", __("Film tips (below the overview)", DJS_POSTTYPE_PLUGIN), ""],
+                "media_own_slug" => ["slug", __("Own videos (below the overview)", DJS_POSTTYPE_PLUGIN), ""],
+                "media_music_slug" => ["slug", __("Music (below the overview)", DJS_POSTTYPE_PLUGIN), ""],
+                "media_sounds_slug" => ["slug", __("Sounds (below the overview)", DJS_POSTTYPE_PLUGIN), ""],
             ],
         ],
     ] + DJS_Entry_Settings::hub_section("media_hub", __("Breadcrumbs of an entry lead to", DJS_POSTTYPE_PLUGIN));
+}
+
+// Je Art mit eigener Seite: Titel und Einleitung. Die Felder der Geraeusche heissen wie vor den Arten.
+function djs_media_section_settings(): array {
+    $out = [];
+    foreach (djs_media_sections() as $section => $info) {
+        if ($info["slug"] === null) {
+            continue;
+        }
+        $out["section_" . $section] = [
+            /* translators: %s: kind of media, e.g. "Music" */
+            "title" => sprintf(__("Page: %s", DJS_POSTTYPE_PLUGIN), $info["label"]),
+            "fields" => [
+                "media_" . $section . "_title" => ["text", __("Title", DJS_POSTTYPE_PLUGIN), ""],
+                "media_" . $section . "_intro" => ["textarea", __("Introduction", DJS_POSTTYPE_PLUGIN), ""],
+            ],
+        ];
+    }
+    return $out;
 }
 
 // Themen, die nicht ins Abendprogramm kommen: [Kurzname, ...]

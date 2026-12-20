@@ -35,7 +35,7 @@ function djs_media_takeover(): DJS_Entry_Takeover {
         "row" => "djs_media_migration_row",
         "head" => static fn(): array => [__("Recognised", DJS_POSTTYPE_PLUGIN)],
         "cells" => static function (array $row, string $name): void {
-            echo "<td>" . esc_html(djs_media_facts_line($row["facts"])) . "</td>";
+            echo "<td>" . esc_html($row["section"] . " · " . djs_media_facts_line($row["facts"])) . "</td>";
         },
         "convert" => static fn(int $post_id, array $row) => djs_media_migrate_post($post_id, sanitize_text_field($row["area"] ?? "")),
         "revert" => "djs_media_revert_post",
@@ -64,13 +64,13 @@ function djs_media_migration_texts(): array {
  *  Vorschlaege
  * ---------------------------------------------------------------------- */
 
-// Beitraege mit Format "Video" oder "Audio" - und solche ohne Format, die fast nur aus einem Video bestehen. Nicht
-// dabei: Wiedergabelisten anderer Dienste und Tonaufnahmen, die als Ausschnitt fremder Werke gekennzeichnet sind.
+// Beitraege mit Format "Video" oder "Audio" - und solche ohne Format, die fast nur aus einem Video, einer Aufnahme
+// oder einer Playlist bestehen. Zitate aus Film und Fernsehen gehoeren dazu: Sie landen in Themen der Art "Zitate".
 function djs_media_migration_suggestions(): array {
     global $wpdb;
     $contains = static fn(array $words): string => "(" . implode(" OR ", array_map(static fn(string $word): string => DJS_Entry_Takeover::contains("post_content", $word), $words)) . ")";
     $videos = $contains(["youtube.com", "youtu.be", "zdf.de", "[zdf", "3sat.de", "[3sat", "arte.tv", "[arte", "ardmediathek.de", "[ard", "vimeo.com", "dailymotion.com", "facebook.com", "<video", "[video "]);
-    $sounds = $contains(["<audio", "[audio "]);
+    $sounds = $contains(["<audio", "[audio ", "open.spotify.com/"]);
     $terms = static fn(string $taxonomy, array $slugs): string => $wpdb->prepare(
         "ID IN (SELECT r.object_id FROM {$wpdb->term_relationships} r INNER JOIN {$wpdb->term_taxonomy} x ON x.term_taxonomy_id = r.term_taxonomy_id"
         . " INNER JOIN {$wpdb->terms} t ON t.term_id = x.term_id WHERE x.taxonomy = %s AND t.slug IN (" . implode(", ", array_fill(0, count($slugs), "%s")) . "))",
@@ -79,7 +79,7 @@ function djs_media_migration_suggestions(): array {
     $short = "CHAR_LENGTH(post_content) < " . 2 * DJS_MEDIA_MIGRATION_TEXT;
     return DJS_Entry_Takeover::find([
         "((" . $videos . " AND (" . $terms("post_format", ["post-format-video"]) . " OR " . $short . "))"
-        . " OR (" . $sounds . " AND NOT " . $terms("post_tag", ["wav"]) . " AND (" . $terms("post_format", ["post-format-audio"]) . " OR " . $short . ")))",
+        . " OR (" . $sounds . " AND (" . $terms("post_format", ["post-format-audio"]) . " OR " . $short . ")))",
     ]);
 }
 
@@ -129,7 +129,8 @@ function djs_media_migration_row(WP_Post $post): array {
     } elseif ($text > DJS_MEDIA_MIGRATION_TEXT && get_post_format($post) !== "video") {
         $notes[] = __("Much text of its own - this may be an article with a video.", DJS_POSTTYPE_PLUGIN);
     }
-    return ["facts" => $facts, "notes" => $notes, "ready" => $found && djs_media_suggest_topic($post) !== ""];
+    $section = djs_media_sections()[djs_media_section($post, $facts)]["label"];
+    return ["facts" => $facts, "section" => $section, "notes" => $notes, "ready" => $found && djs_media_suggest_topic($post) !== ""];
 }
 
 // "Terra X (ZDF), 44 min, abrufbar bis 12. Maerz 2027"

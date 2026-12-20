@@ -1,5 +1,30 @@
 ### Versionhistory
 
+#### Version 1.31.0:
+
+    1. Media library, five kinds with a page each: shows (the overview as before), film tips, own
+       videos, music and sounds, at /mediathek/filmtipps/, /eigene-videos/, /musik/ and /geraeusche/.
+       The kind comes from a new field "Kind", from the kind of the topic (Media Library > Topics,
+       inherited by subtopics; "filme" is film tips, "tv", "sfx" and "ausschnitt" are quotes), from a
+       playlist or the tag "musik" of a taken-over post (music), a recording (sounds), an own video file or a video of an
+       own channel (setting "My channels"). Pages are rendered by DJS-Wallstreet-Pro 3.70.0 or newer
+    2. Playlists of Spotify are recognised (embed or link) and become entries of the kind music;
+       "Take over posts" suggests them as well and files them under "Mit dem Rad > ..." by category.
+       Recordings tagged "wav" are no longer left out
+    3. Quotes from film and television: sounds in a topic of that kind. The film or series goes into
+       "Channel or series"; "Missing" names it when it is empty
+    4. Entries without video, recording or playlist (such as links to a website) leave the overview;
+       "Missing" names "Video or recording". They can be taken back under "Already taken over"
+    5. Setting "Also from the network": entries of other sites of the network in the given topics
+       appear here as well and keep their address (e.g. the bike playlists on my-velo.net)
+    6. New field "Place" for own videos and recordings; the date of an own file comes from the file
+    7. Media Library > Find files: sound files in uploads that are no entry yet, also those WordPress
+       never registered. Listen, waveform, length, title from the file, topic per file or for all
+       selected; the selected ones are taken into the media where they are and become drafts
+    8. A recording in a folder with a space in its name knows its running time again
+    9. Tests for the kinds, playlists, the network and finding files; manual (German):
+       docs/MEDIATHEK.md
+
 #### Version 1.30.1:
 
     1. Guides, sheet to print: every step shows its whole text. So far it ended after 420 characters,

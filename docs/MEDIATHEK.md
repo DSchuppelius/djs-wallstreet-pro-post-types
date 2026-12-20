@@ -1,10 +1,10 @@
 # Mediathek
 
-Die Mediathek sammelt Videos und Tonaufnahmen, die auf der Website vorgestellt werden. Geschrieben wird ein Eintrag wie
-ein Beitrag: die Adresse des Videos in eine eigene Zeile, darunter auf Wunsch ein paar Sätze. Laufzeit, Sender und den Tag, bis
-zu dem es das Video gibt, holt die Website selbst – und sie merkt, wenn ein Video verschwindet.
+Die Mediathek sammelt Videos, Tonaufnahmen und Playlists, die auf der Website vorgestellt werden. Geschrieben wird ein
+Eintrag wie ein Beitrag: die Adresse des Videos in eine eigene Zeile, darunter auf Wunsch ein paar Sätze. Laufzeit, Sender
+und den Tag, bis zu dem es das Video gibt, holt die Website selbst – und sie merkt, wenn ein Video verschwindet.
 
-Voraussetzung: DJS-Wallstreet-Pro ab 3.66.0 (gestaltet Übersicht und Einträge) und DJS-Wallstreet-Pro Extensions ab
+Voraussetzung: DJS-Wallstreet-Pro ab 3.70.0 (gestaltet Übersicht, Arten und Einträge) und DJS-Wallstreet-Pro Extensions ab
 1.28.0 (Laufzeit, Sender, Frist, Prüfung). Für weitere Sprachen DJS-Wallstreet-Pro Multilingual ab 0.13.0.
 
 ## Einrichten
@@ -12,14 +12,62 @@ Voraussetzung: DJS-Wallstreet-Pro ab 3.66.0 (gestaltet Übersicht und Einträge)
 1. Plugins und Theme zusammen einspielen.
 2. **Werkzeuge > Videos prüfen** auf jeder Website einmal durchlaufen lassen. Danach kennt jeder Beitrag Laufzeit, Sender
    und Frist seines Videos. Später geschieht das im Hintergrund, zweimal am Tag für einen Teil der Videos.
-3. **Mediathek > Einstellungen:** Titel, Einleitung, Ansicht, Seite mit den Aufnahmen.
+3. **Mediathek > Einstellungen:** Titel, Einleitung, Ansicht; je Art eine Seite mit eigenem Titel und eigener Einleitung;
+   unter „Arten erkennen“ die eigenen Kanäle (siehe unten).
 4. Auf der Hauptseite des Netzwerks „Die Einträge aller Websites des Netzwerks“ wählen, wenn sie alles zeigen soll. Danach
    führen die Brotkrümel der anderen Websites dorthin, bis man es dort abschaltet.
 5. **Mediathek > Beiträge übernehmen** (siehe unten).
-6. Themen unter **Mediathek > Themen** ein Symbol geben.
-7. Die Übersicht (`/mediathek/`) ins Menü aufnehmen. Ohne einen einzigen Eintrag antwortet sie mit 404.
+6. Themen unter **Mediathek > Themen** ein Symbol geben und, wo nötig, eine Art (siehe unten).
+7. Tondateien, die noch in keinem Beitrag stehen: **Mediathek > Dateien finden** (siehe unten).
+8. Die Übersicht (`/mediathek/`) ins Menü aufnehmen, auf Wunsch auch die Seiten der Arten. Ohne einen einzigen Eintrag
+   antwortet sie mit 404.
 
-## Ansichten
+## Arten
+
+Jeder Eintrag gehört zu einer von fünf Arten. Jede Art hat ihre eigene Seite unter der Übersicht; oben auf jeder Seite steht
+die Leiste mit den Arten. Eine Art ohne Einträge fehlt in der Leiste, ihre Seite antwortet mit 404.
+
+| Art | Adresse | Was dort steht |
+| --- | --- | --- |
+| Sendungen | `/mediathek/` | Dokus, Wissen, Satire – mit Regal, Abendprogramm und Katalog |
+| Filmtipps | `/mediathek/filmtipps/` | eine Wand aus Plakaten, nach Thema getrennt; Antippen zeigt Text und Trailer |
+| Eigene Videos | `/mediathek/eigene-videos/` | ein Filmstreifen mit Ort und Datum; eigene Dateien laufen ohne Einwilligung |
+| Musik | `/mediathek/musik/` | Kisten je Thema, darin die Playlists als Rücken; die gewählte liegt oben auf |
+| Geräusche | `/mediathek/geraeusche/` | Kacheln zum Anhören, Zitate aus Film und Fernsehen als eigenes Brett |
+
+Die Kurznamen der Adressen stehen in den Einstellungen unter „Adressen“.
+
+Woran die Website die Art erkennt, in dieser Reihenfolge:
+
+1. Feld **Art** am Eintrag (Kasten „Video oder Aufnahme“). Leer heißt automatisch.
+2. **Art des Themas** (Mediathek > Themen > bearbeiten). Sie gilt auch für alle Unterthemen. Ohne Angabe gelten für die
+   Kurznamen `filme` → Filmtipps und `tv`, `sfx`, `ausschnitt` → Zitate; „Automatisch“ hebt das für ein Thema auf.
+3. **Playlist** eines Musikdienstes (Spotify) oder Schlagwort `musik` → Musik. Andere Schlagwörter: Einstellung „Musik
+   erkennen an“. Schlagwörter haben nur übernommene Beiträge – sie behalten die ihres Beitrags; einem neuen Eintrag gibt
+   das Feld „Art“ die Musik.
+4. **Tonaufnahme** → Geräusche.
+5. **Eigene Videodatei** oder Video eines Kanals aus der Einstellung „Meine Kanäle“ → Eigene Videos.
+6. Alles andere → Sendungen.
+
+### Zitate aus Film und Fernsehen
+
+Zitate sind Geräusche in einem Thema der Art „Zitate aus Film und Fernsehen“. Sie stehen auf der Seite der Geräusche als
+eigenes Brett, jedes mit seinem Film oder seiner Serie. Die gehört ins Feld „Sender oder Reihe“; fehlt sie, meldet die
+Spalte „Fehlt noch“ „Film oder Serie“. Wie alle Geräusche gibt es Zitate nur zum Anhören, nicht zum Herunterladen.
+
+### Einträge ohne Video
+
+Ein Eintrag ohne Video, Aufnahme und Playlist (etwa ein Verweis auf eine Website) steht in keiner Übersicht. „Fehlt noch“
+nennt „Video oder Aufnahme“. Solche Einträge stammen meist aus „Beiträge übernehmen“ und lassen sich dort im Reiter „Schon
+übernommen“ zurückstellen.
+
+### Andere Websites des Netzwerks
+
+Unter „Arten erkennen > Aus dem Netzwerk“ stehen Kurznamen von Themen anderer Websites, z. B. `mit-dem-rad`. Ihre Einträge
+erscheinen dann auch hier – mit der Adresse ihrer Website und einem Hinweis, woher sie kommen. Gepflegt werden sie nur dort.
+Beispiel: Die Fahrrad-Playlists bleiben auf daniel-schuppelius.de; my-velo.net trägt `mit-dem-rad` ein und zeigt sie unter Musik.
+
+## Ansichten der Sendungen
 
 | Ansicht | Was sie zeigt |
 | --- | --- |
@@ -43,18 +91,22 @@ sie gleich.
 | --- | --- |
 | Adresse eines Videos in einer eigenen Zeile oder als Block | Player, der erst nach der Einwilligung lädt |
 | eigene Datei (Block „Video“ oder „Audio“) | Player ohne Einwilligung; eine Aufnahme erscheint auf der Seite der Geräusche |
+| Playlist von Spotify (Einbettung oder Link) | Player, der erst nach der Einwilligung lädt; erscheint unter Musik |
 | Textauszug | Kurztext in Hülle und Katalog; ohne ihn gilt der Anfang des Textes, sonst der Kurztext des Anbieters |
 
 Felder im Kasten „Video oder Aufnahme“ – nur nötig, wenn eine Angabe fehlt oder nicht stimmt:
 
 | Feld | Was hineingehört |
 | --- | --- |
+| Art | nur, wenn die erkannte nicht stimmt (siehe „Arten“) |
 | Laufzeit in Minuten | z. B. für Videos von Facebook, die keine Laufzeit nennen |
-| Sender oder Reihe | gibt dem Video seine Farbe |
+| Sender oder Reihe | gibt dem Video seine Farbe; bei einem Zitat der Film oder die Serie |
 | Abrufbar bis | letzter Tag; danach gilt das Video als verschwunden |
+| Ort | wo gefilmt oder aufgenommen; steht bei eigenen Videos und Aufnahmen |
 | Suchbegriffe | weitere Wörter, stehen nicht auf der Seite |
 
-Die Liste der Einträge zeigt in der Spalte „Fehlt noch“, wo eine Adresse, eine Laufzeit oder ein Thema fehlt.
+Die Liste der Einträge zeigt in der Spalte „Fehlt noch“, wo ein Video, eine Adresse, eine Laufzeit, ein Thema oder bei
+einem Zitat der Film fehlt. Die Spalte davor nennt die Art.
 
 ## Wenn ein Video verschwindet
 
@@ -77,12 +129,29 @@ kommt aus der Kategorie, bei Beiträgen direkt unter „Wissen“ aus den Schlag
 
 Übernommene Beiträge erscheinen nicht mehr im Blog und in ihren Kategorien.
 
-Nicht vorgeschlagen werden Tonaufnahmen mit dem Schlagwort `wav` und Wiedergabelisten anderer Dienste.
+Vorgeschlagen werden auch Playlists von Spotify; ihre Themen kommen aus den Kategorien (z. B. „Mit dem Rad > Lounge 4
+Biking“).
 
 ### Tonaufnahmen
 
 Ihre Seite liegt unter `/mediathek/geraeusche/`. Die Wellenform berechnet der Browser, sobald man in der Verwaltung die
 Liste der Einträge oder „Beiträge übernehmen“ öffnet – einmal je Datei. Bis dahin sind die Balken gleich hoch.
+
+## Dateien finden
+
+**Mediathek > Dateien finden** sucht im Ordner `uploads` dieser Website nach Tondateien (mp3, m4a, ogg, wav, flac), auch
+nach solchen, die WordPress nie erfasst hat – etwa per FTP hochgeladene. Die Ordner der anderen Websites des Netzwerks und
+Zwischenspeicher bleiben außen vor.
+
+- Beim ersten Öffnen sucht die Seite selbst, danach mit „Neu suchen“. Das Ergebnis bleibt bis zur nächsten Suche.
+- Oben stehen die Dateien ohne Eintrag, 100 je Seite. Dateien, die schon in einem Beitrag oder Eintrag stehen, sind
+  ausgeblendet; Dateien in gewöhnlichen Beiträgen gehören zu „Beiträge übernehmen“.
+- Jede Datei lässt sich anhören; Wellenform und Länge berechnet der Browser, sobald die Zeile zu sehen ist.
+- Der Titel ist aus den Angaben in der Datei oder aus dem Dateinamen vorgeschlagen. Thema je Datei oder für alle gewählten
+  auf einmal.
+- „Gewählte Dateien als Entwurf anlegen“: Die Datei kommt in die Medien – an ihrem Ort, nichts wird kopiert oder
+  verschoben – und wird ein Eintrag als Entwurf mit dem Block „Audio“. Veröffentlicht wird nichts von selbst.
+- Bei Zitaten danach am Eintrag den Film oder die Serie eintragen.
 
 ### Websites mit weiteren Sprachen
 
