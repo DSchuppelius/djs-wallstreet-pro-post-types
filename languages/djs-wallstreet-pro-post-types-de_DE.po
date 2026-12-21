@@ -3304,3 +3304,24 @@ msgstr "Film oder Serie"
 #: functions/meta-box/media-meta.php:74
 msgid "Quote"
 msgstr "Zitat"
+
+#. translators: 1: number of recordings done, 2: number of all recordings
+#: functions/media/waves.php:111
+msgid "Your browser is reading the sound files. Leave this page open; what is done stays saved."
+msgstr "Dein Browser liest die Tondateien. Lass diese Seite offen; was fertig ist, bleibt gespeichert."
+
+#. translators: 1: number of recordings done, 2: number of all recordings
+#: functions/media/waves.php:112
+msgid "Done. All recordings have their waveform."
+msgstr "Fertig. Alle Aufnahmen haben ihre Wellenform."
+
+#. translators: %s: file names
+#: functions/media/waves.php:114
+#, php-format
+msgid "Missing or not readable, these keep bars of equal height: %s"
+msgstr "Fehlen oder sind nicht lesbar, hier bleiben die Balken gleich hoch: %s"
+
+#. translators: %s: file names
+#: functions/media/waves.php:115
+msgid "Not everything could be saved. Reload the page to continue."
+msgstr "Nicht alles ließ sich speichern. Lade die Seite neu, dann geht es weiter."

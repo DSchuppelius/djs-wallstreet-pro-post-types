@@ -134,8 +134,12 @@ Biking“).
 
 ### Tonaufnahmen
 
-Ihre Seite liegt unter `/mediathek/geraeusche/`. Die Wellenform berechnet der Browser, sobald man in der Verwaltung die
-Liste der Einträge oder „Beiträge übernehmen“ öffnet – einmal je Datei. Bis dahin sind die Balken gleich hoch.
+Ihre Seite liegt unter `/mediathek/geraeusche/`. Die Wellenform berechnet der Browser, einmal je Datei:
+
+- „Dateien finden“ gibt sie dem neuen Eintrag gleich mit.
+- Was noch fehlt, holt ein Besuch der Liste der Einträge (oder von „Beiträge übernehmen“) nach. Oben zählt ein Hinweis
+  mit; die Seite so lange offen lassen. Wer sie vorher verlässt, macht beim nächsten Mal dort weiter.
+- Dateien, die fehlen oder die der Browser nicht lesen kann, nennt der Hinweis. Ihre Balken bleiben gleich hoch.
 
 ## Dateien finden
 
@@ -146,7 +150,8 @@ Zwischenspeicher bleiben außen vor.
 - Beim ersten Öffnen sucht die Seite selbst, danach mit „Neu suchen“. Das Ergebnis bleibt bis zur nächsten Suche.
 - Oben stehen die Dateien ohne Eintrag, 100 je Seite. Dateien, die schon in einem Beitrag oder Eintrag stehen, sind
   ausgeblendet; Dateien in gewöhnlichen Beiträgen gehören zu „Beiträge übernehmen“.
-- Jede Datei lässt sich anhören; Wellenform und Länge berechnet der Browser, sobald die Zeile zu sehen ist.
+- Jede Datei lässt sich anhören; Wellenform und Länge berechnet der Browser, sobald die Zeile zu sehen ist. Beim Anlegen
+  geht die Wellenform mit.
 - Der Titel ist aus den Angaben in der Datei oder aus dem Dateinamen vorgeschlagen. Thema je Datei oder für alle gewählten
   auf einmal.
 - „Gewählte Dateien als Entwurf anlegen“: Die Datei kommt in die Medien – an ihrem Ort, nichts wird kopiert oder

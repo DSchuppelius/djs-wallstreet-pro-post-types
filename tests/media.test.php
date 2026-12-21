@@ -14,6 +14,7 @@
  *   - Passt dazu, Strukturierte Daten
  *   - Thema aus Kategorie und Schlagwort, Uebernehmen und Zurueckstellen
  *   - Arten (Sendungen, Filmtipps, Eigene Videos, Musik, Geraeusche), Zitate, Playlists, Eintraege aus dem Netzwerk
+ *   - Wellenformen: was der Browser schickt, wird geprueft und nur zur eigenen Datei gespeichert
  *   - Dateien finden: Titelvorschlag, Pfad unter uploads
  * Wie ein Video im Inhalt erkannt wird und was der Anbieter darueber sagt, prueft DJS-Wallstreet-Pro Extensions
  * (tests/video-facts.test.php); hier stehen dafuer zwei Nachbildungen.
@@ -30,6 +31,9 @@ $formats = [];
 $attachments = [];      // [Adresse => Laenge]
 $wpdb = new Takeover_Wpdb(["20"]);
 
+function wp_json_encode($data): string {
+    return (string) json_encode($data);
+}
 function wp_date(string $format): string {
     return TODAY;
 }
@@ -341,6 +345,21 @@ $settings[2]["media_network_topics"] = "mit-dem-rad";
 check("Netzwerk: die eigenen nicht doppelt", djs_media_borrowed(), []);
 $blog = 1;
 $settings = [];
+
+/* ---------- Wellenformen speichern ---------- */
+
+$bars = array_fill(0, DJS_MEDIA_WAVE_BARS, 50);
+check("Wellenform geprueft: Hoehen und Laenge in ihren Grenzen", djs_media_wave_clean(["seconds" => "-3", "wave" => [140, -5, "7.9"] + $bars]), ["seconds" => 0, "wave" => [100, 0, 7] + $bars]);
+check("Wellenform geprueft: was keine ist", array_map("djs_media_wave_clean", [null, "x", ["wave" => "x"], ["wave" => [1, 2]], ["wave" => ["x"] + $bars], ["wave" => [[1]] + $bars]]), array_fill(0, 6, null));
+$sound = "https://seite1.example/wp-content/uploads/neu.wav";
+$posts_before = $posts[$blog] ?? [];
+$posts[$blog][] = $media(77, "Neu", "<!-- wp:audio --><figure class=\"wp-block-audio\"><audio controls src=\"$sound\"></audio></figure><!-- /wp:audio -->");
+$posts[$blog][] = new WP_Post(["ID" => 78, "post_type" => "post", "post_title" => "Beitrag", "post_name" => "b", "post_content" => "<audio src=\"$sound\"></audio>"]);
+$data = ["seconds" => 4, "wave" => $bars];
+check("Wellenform: andere Datei, keine Wellenform, fremder Inhaltstyp, kein Eintrag", [djs_media_wave_save(77, $data, "https://seite1.example/alt.wav"), djs_media_wave_save(77, null), djs_media_wave_save(78, $data), djs_media_wave_save(79, $data), $meta[77] ?? null], [false, false, false, false, null]);
+check("Wellenform: gespeichert steht sie am Eintrag", [djs_media_wave_save(77, $data, $sound), djs_media_wave(77, $sound)], [true, ["wave" => $bars, "seconds" => 4]]);
+check("Wellenform: ohne Angabe der Datei gilt die im Eintrag (Dateien finden)", [djs_media_wave_save(77, ["seconds" => 5] + $data), djs_media_wave(77, $sound)["seconds"]], [true, 5]);
+$posts[$blog] = $posts_before;
 
 /* ---------- Dateien finden ---------- */
 
