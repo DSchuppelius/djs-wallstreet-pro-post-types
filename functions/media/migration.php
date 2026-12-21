@@ -141,6 +141,10 @@ function djs_media_facts_line(array $facts): string {
         /* translators: 1: minutes, 2: seconds, two digits */
         $parts[] = sprintf(__('%1$d:%2$s min', DJS_POSTTYPE_PLUGIN), intdiv($facts["seconds"], 60), sprintf("%02d", $facts["seconds"] % 60));
     }
+    if (!empty($facts["parts"])) {
+        /* translators: %d: number of videos in one post */
+        $parts[] = sprintf(__("%d videos", DJS_POSTTYPE_PLUGIN), count($facts["parts"]));
+    }
     if ($facts["state"] === "gone") {
         $parts[] = __("no longer available", DJS_POSTTYPE_PLUGIN);
     } elseif ($facts["state"] === "locked") {

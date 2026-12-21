@@ -22,7 +22,7 @@ require_once DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "entries/catalog.php";
 // oder Playlist (state "none") stehen nur im Verzeichnis.
 
 // Aendert sich der Aufbau der Eintraege, baut jede Seite ihren Index beim naechsten Zugriff neu.
-const DJS_MEDIA_INDEX_VERSION = 3;
+const DJS_MEDIA_INDEX_VERSION = 4;
 const DJS_MEDIA_NO_TOPIC = "sonstige";
 
 // Symbol eines Themas ohne eigenes (Name der Schrift Material Icons)
@@ -45,7 +45,7 @@ djs_media_index();
 // die ein Thema oder das Feld vorgibt - der Inhalt wird nicht gelesen.
 function djs_media_public_fields(WP_Post $post): array {
     if (djs_tool_is_protected($post)) {
-        $blank = ["kind" => "video", "state" => "ok", "seconds" => 0, "sender" => "", "source" => "", "until" => "", "link" => "", "play" => "", "file" => "", "made" => 0, "text" => ""];
+        $blank = ["kind" => "video", "state" => "ok", "seconds" => 0, "parts" => [], "sender" => "", "source" => "", "until" => "", "link" => "", "play" => "", "file" => "", "made" => 0, "text" => ""];
         return ["text" => "", "keywords" => "", "place" => ""] + array_diff_key($blank, ["text" => 1, "link" => 1]) + djs_media_section_of($post, $blank) + ["wave" => []];
     }
     $facts = djs_media_facts($post);
@@ -53,7 +53,7 @@ function djs_media_public_fields(WP_Post $post): array {
         "text" => djs_tool_summary($post, DJS_MEDIA_TEXT_LENGTH) ?: djs_media_provider_text($facts),
         "keywords" => djs_media_get($post->ID, "keywords"),
         "place" => djs_media_get($post->ID, "place"),
-    ] + array_intersect_key($facts, ["kind" => 1, "state" => 1, "seconds" => 1, "sender" => 1, "source" => 1, "until" => 1, "play" => 1, "file" => 1, "made" => 1]) + djs_media_section_of($post, $facts);
+    ] + array_intersect_key($facts, ["kind" => 1, "state" => 1, "seconds" => 1, "parts" => 1, "sender" => 1, "source" => 1, "until" => 1, "play" => 1, "file" => 1, "made" => 1]) + djs_media_section_of($post, $facts);
     return $fields + ["wave" => $facts["kind"] === "sound" ? djs_media_wave($post->ID, $facts["file"])["wave"] : []];
 }
 
