@@ -22,7 +22,7 @@ require_once DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "entries/catalog.php";
 // oder Playlist (state "none") stehen nur im Verzeichnis.
 
 // Aendert sich der Aufbau der Eintraege, baut jede Seite ihren Index beim naechsten Zugriff neu.
-const DJS_MEDIA_INDEX_VERSION = 5;
+const DJS_MEDIA_INDEX_VERSION = 6;
 const DJS_MEDIA_NO_TOPIC = "sonstige";
 
 // Symbol eines Themas ohne eigenes (Name der Schrift Material Icons)

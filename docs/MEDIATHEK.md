@@ -118,6 +118,8 @@ einem Zitat der Film fehlt. Die Spalte davor nennt die Art.
   „Läuft bald ab“ die Videos, deren Frist in den nächsten vier Wochen endet.
 - Bei einer Adresse von Facebook erscheint darunter ein Feld für die Laufzeit: Facebook gibt sie nicht weiter, und ohne sie kommt
   ein Video nicht ins Abendprogramm. Ob es ein Video dort noch gibt, prüft das Plugin nicht, automatische Abfragen sind untersagt.
+- „Bei Facebook“ listet alle Videos von dort, auch die schon eingebundenen. Meldet der Player auf der Seite, dass sich ein Video nicht
+  einbetten lässt, dort „Einbetten gesperrt“ ankreuzen: Besucher bekommen dann einen Link zu Facebook statt des leeren Players.
 
 ## Vorhandene Beiträge übernehmen
 
