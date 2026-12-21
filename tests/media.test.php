@@ -111,6 +111,14 @@ foreach ([
     check("Eigene Datei (" . ($n + 1) . ")", djs_media_own_file($content), $expected);
 }
 
+check("Player: je Anbieter seine Adresse, nur mit einer Kennung, die dazu passt", array_map(static fn(array $video): string => djs_media_player_url(["provider" => $video[0], "id" => $video[1]]), [
+    ["youtube", "AlqIma2Ag60"], ["zdf", "und-wie-intelligent-wir-sind-100"], ["3sat", "nano-100"], ["arte", "de/110342-000-A"], ["ard", "Y3JpZDovL2Rhc2Vyc3RlLmRl"],
+    ["youtube", "a\"b"], ["zdf", "x?autoPlay=true"], ["arte", "110342-000-A"], ["vimeo", "123456"], ["", ""],
+]), [
+    "https://www.youtube-nocookie.com/embed/AlqIma2Ag60", "https://ngp.zdf.de/miniplayer/embed/?mediaID=und-wie-intelligent-wir-sind-100", "https://ngp.3sat.de/miniplayer/embed/3sat/?mediaID=nano-100",
+    "https://www.arte.tv/embeds/de/110342-000-A", "https://www.ardmediathek.de/embed/Y3JpZDovL2Rhc2Vyc3RlLmRl", "", "", "", "", "",
+]);
+
 $one = $media(1, "Klima in Not", $video);
 check("Angaben: nie geprueft", array_intersect_key(djs_media_facts($one), array_flip(["kind", "state", "seconds", "source", "link"])), ["kind" => "video", "state" => "unknown", "seconds" => 0, "source" => "ZDF", "link" => "https://www.zdf.de/x"]);
 $video_facts[1] = $facts(["until" => "2026-12-19"]);

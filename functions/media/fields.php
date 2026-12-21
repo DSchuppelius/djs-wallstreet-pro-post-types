@@ -112,11 +112,23 @@ function djs_media_stream(string $content): array {
     return [];
 }
 
-// Adresse, unter der ein Video ohne Umweg ueber seine Seite laeuft (Filmtipps, Musik): YouTube ohne Cookies; leer
-// bei allen anderen Anbietern.
+// Player der Anbieter: [Muster der Kennung, Adresse davor]. YouTube ohne Cookies, solange nichts spielt.
+function djs_media_players(): array {
+    return [
+        "youtube" => ['~^[A-Za-z0-9_-]{6,20}$~', "https://www.youtube-nocookie.com/embed/"],
+        "zdf" => ['~^[A-Za-z0-9_-]{3,200}$~', "https://ngp.zdf.de/miniplayer/embed/?mediaID="],
+        "3sat" => ['~^[A-Za-z0-9_-]{3,200}$~', "https://ngp.3sat.de/miniplayer/embed/3sat/?mediaID="],
+        "arte" => ['~^[a-z]{2}/\d{6}-\d{3}-[A-Z]$~', "https://www.arte.tv/embeds/"],
+        "ard" => ['~^[A-Za-z0-9_-]{20,400}$~', "https://www.ardmediathek.de/embed/"],
+    ];
+}
+
+// Adresse, unter der ein Video ohne Umweg ueber seine Seite laeuft (Abendprogramm, Filmtipps, Musik); leer bei
+// Anbietern ohne Player zum Einbinden.
 function djs_media_player_url(array $video): string {
     $id = (string) ($video["id"] ?? "");
-    return ($video["provider"] ?? "") === "youtube" && preg_match('~^[A-Za-z0-9_-]{6,20}$~', $id) ? "https://www.youtube-nocookie.com/embed/" . $id : "";
+    [$pattern, $base] = djs_media_players()[$video["provider"] ?? ""] ?? ["", ""];
+    return $pattern !== "" && preg_match($pattern, $id) ? $base . $id : "";
 }
 
 /**

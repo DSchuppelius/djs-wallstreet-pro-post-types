@@ -1,5 +1,13 @@
 ### Versionhistory
 
+#### Version 1.33.0:
+
+    1. Media library: videos of ZDF, 3sat, ARTE and ARD can be played outside their own page as well,
+       until now only those of YouTube. DJS-Wallstreet-Pro 3.75.0 uses this for the evening programme;
+       film tips of these broadcasters show their player on the poster wall
+    2. The index of the media library rebuilds itself once
+    3. Tests: addresses of the players (tests/media.test.php)
+
 #### Version 1.32.0:
 
     1. Waveforms of the recordings: "Find files" hands the waveform the browser has already drawn for
