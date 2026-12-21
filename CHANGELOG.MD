@@ -1,5 +1,15 @@
 ### Versionhistory
 
+#### Version 1.35.1:
+
+    1. Fixed: a video that its provider does not allow to be embedded no longer has a player in the index
+       of the media library. The poster wall links to its page instead. Until now this only worked for
+       posts with several videos
+    2. Fixed: the short text of an entry ended after a date or an abbreviation ("On 6.", "Prof.")
+    3. The index of the media library rebuilds itself once
+    4. User guide: videos at Facebook that may not be embedded (needs Extensions 1.32.0)
+    5. Tests: locked video (tests/media.test.php), short text (tests/solutions.test.php)
+
 #### Version 1.35.0:
 
     1. Media library: videos at Facebook have a player for the evening programme and the poster wall.

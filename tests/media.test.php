@@ -148,6 +148,8 @@ $show($part("a-100", 45, ["until" => "2026-12-01"]), $part("b-100", 44, ["until"
 check("Mehrteiler: alle Fristen vorbei", djs_media_facts($one)["state"], "gone");
 $show($part("a-100", 45), $part("b-100", 7 * 60), $part("c-100", 44, ["state" => "locked"]));
 check("Mehrteiler: Uebertragung ohne Laufzeit, gesperrter Teil ohne Player", [djs_media_facts($one)["seconds"], array_column(djs_media_facts($one)["parts"], "play")[2]], [89 * 60, ""]);
+$video_facts[1] = $part("a-100", 45, ["state" => "locked"]);
+check("Gesperrtes Video: Laufzeit ja, Player nein", array_intersect_key(djs_media_facts($one), array_flip(["state", "seconds", "play"])), ["state" => "locked", "seconds" => 2700, "play" => ""]);
 $show($part("a-100", 45), $part("b-100", 44, ["state" => "gone"]));
 check("Nur noch ein Teil: wie ein einzelnes Video", [djs_media_facts($one)["parts"], djs_media_facts($one)["seconds"]], [[], 2700]);
 $show($part("a-100", 2), $part("b-100", 13));

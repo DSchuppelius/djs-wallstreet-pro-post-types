@@ -195,6 +195,7 @@ check("Uebersetzung: Passwort - nur Titel und Adresse", array_keys($built[1]["i1
 $filters["djs_tools_language"] = static fn(): string => "en";
 $english = djs_solutions_catalog("own");
 check("Uebersetzung: Felder der Sprache", [$english[0]["title"], $english[0]["fix"], $english[0]["lang"]], ["Printer", "Set the value.", "en"]);
+check("Kurztext: ein Datum beendet keinen Satz", djs_tool_summary(new WP_Post(["ID" => 901, "post_modified_gmt" => "", "post_content" => "<p>Der Fehler tritt seit dem 6. August auf jedem Server auf. Er verschwindet nach Dr. Muster nie von selbst.</p>"]), 70), "Der Fehler tritt seit dem 6. August auf jedem Server auf.");
 check("Uebersetzung: Kurztext ohne kurze Loesung, ohne Fassung der Sprache", djs_solution_summary($posts[1][2], 155), "Ein ganzer Satz mit genug Text, damit daraus ein Kurztext wird.");
 $site_options[$index->key(1)]["entries"][2]["i18n"] = ["en" => ["title" => "Other", "text" => "A whole sentence."]];
 check("Uebersetzung: Kurztext aus der Fassung der Sprache", djs_solution_summary($posts[1][2], 155), "A whole sentence.");

@@ -143,7 +143,8 @@ function djs_media_player_url(array $video): string {
  *   source    Kanal oder Reihe, sonst der Anbieter
  *   until     letzter Tag, Y-m-d, bei mehreren Videos der des ersten, das verschwindet; leer ohne Frist
  *   link      Seite des Videos (der Playlist) beim Anbieter
- *   play      Adresse des Players fuer die Uebersicht (djs_media_player_url, Playlist); leer, wenn es keinen gibt
+ *   play      Adresse des Players fuer die Uebersicht (djs_media_player_url, Playlist); leer, wenn es keinen gibt oder der
+ *             Anbieter das Video nicht einbetten laesst
  *   file      Adresse der eigenen Datei
  *   made      Aufnahmezeit der eigenen Datei (Unix-Zeit), 0 ohne Angabe
  *   text      Kurztext des Anbieters
@@ -176,7 +177,7 @@ function djs_media_facts(WP_Post $post): array {
         "source" => $own["source"] ?: (string) ($known["source"] ?? "") ?: $sender,
         "until" => $until,
         "link" => $stream ? $stream["url"] : (string) ($video["link"] ?? ""),
-        "play" => $stream ? $stream["play"] : djs_media_player_url($video),
+        "play" => $stream ? $stream["play"] : (($video["state"] ?? "") === "locked" ? "" : djs_media_player_url($video)),
         "file" => (string) ($file["url"] ?? ""),
         "made" => $stored["made"],
         "text" => (string) ($known["text"] ?? ""),

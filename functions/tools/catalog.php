@@ -257,8 +257,9 @@ function djs_tool_summary(WP_Post $post, int $max = 160): string {
     if ($text === "") {
         return $cache[$key] = "";
     }
-    // Satzende: Punkt, Ausrufe- oder Fragezeichen, danach ein Grossbuchstabe, eine Ziffer oder ein Anfuehrungszeichen
-    $sentences = preg_split('/(?<=[.!?…])\s+(?=[\p{Lu}\d„"»(])/u', $text) ?: [$text];
+    // Satzende: Punkt, Ausrufe- oder Fragezeichen, danach ein Grossbuchstabe, eine Ziffer oder ein Anfuehrungszeichen -
+    // aber nicht nach einer Tageszahl ("am 6. August"), einem Anfangsbuchstaben oder einer Abkuerzung vor einem Namen
+    $sentences = preg_split('/(?<=[.!?…])(?<!\b\d\.|\b\d\d\.|\b\p{L}\.|\b(?i:Dr|Nr|St|vs|ca|Mr)\.|\b(?i:bzw|Mrs|ehem|Prof)\.)\s+(?=[\p{Lu}\d„"»(])/u', $text) ?: [$text];
     $summary = "";
     foreach ($sentences as $sentence) {
         $next = $summary === "" ? $sentence : $summary . " " . $sentence;
