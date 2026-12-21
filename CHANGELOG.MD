@@ -1,5 +1,11 @@
 ### Versionhistory
 
+#### Version 1.35.2:
+
+    1. .htaccess: Git data, tests and command line scripts are no longer delivered by Apache (404).
+       Before, .git/config could be read where the plugin is a Git working copy, and the tests
+       could be run by visitors
+
 #### Version 1.35.1:
 
     1. Fixed: a video that its provider does not allow to be embedded no longer has a player in the index
