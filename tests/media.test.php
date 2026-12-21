@@ -114,9 +114,11 @@ foreach ([
 check("Player: je Anbieter seine Adresse, nur mit einer Kennung, die dazu passt", array_map(static fn(array $video): string => djs_media_player_url(["provider" => $video[0], "id" => $video[1]]), [
     ["youtube", "AlqIma2Ag60"], ["zdf", "und-wie-intelligent-wir-sind-100"], ["3sat", "nano-100"], ["arte", "de/110342-000-A"], ["ard", "Y3JpZDovL2Rhc2Vyc3RlLmRl"],
     ["youtube", "a\"b"], ["zdf", "x?autoPlay=true"], ["arte", "110342-000-A"], ["vimeo", "123456"], ["", ""],
+    ["facebook", "3475300659370298"], ["facebook", "eine.seite/videos/1"],
 ]), [
     "https://www.youtube-nocookie.com/embed/AlqIma2Ag60", "https://ngp.zdf.de/miniplayer/embed/?mediaID=und-wie-intelligent-wir-sind-100", "https://ngp.3sat.de/miniplayer/embed/3sat/?mediaID=nano-100",
     "https://www.arte.tv/embeds/de/110342-000-A", "https://www.ardmediathek.de/embed/Y3JpZDovL2Rhc2Vyc3RlLmRl", "", "", "", "", "",
+    "https://www.facebook.com/plugins/video.php?show_text=false&href=https%3A%2F%2Fwww.facebook.com%2Fwatch%2F%3Fv%3D3475300659370298", "",
 ]);
 
 $one = $media(1, "Klima in Not", $video);

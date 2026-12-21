@@ -6,7 +6,7 @@
 ## Developing
 
 -   **Contributors:** DSchuppelius
--   **Version:** 1.34.0
+-   **Version:** 1.35.0
 -   **Requires at least:** 5.3
 -   **Tested up to:** 6.0
 -   **Requires PHP:** 5.6
@@ -113,7 +113,7 @@ the tool within the step, a paragraph "Notieren: ..." becomes fields to fill in.
 
 ## Media library
 
-The content type `wallstreet_media` presents a video (ZDF, 3sat, ARTE, ARD, YouTube or a file of your own), a
+The content type `wallstreet_media` presents a video (ZDF, 3sat, ARTE, ARD, YouTube, Facebook or a file of your own), a
 recording or a playlist (Spotify). It is written like a post; running time, channel, deadline and whether the video still exists come from
 DJS-Wallstreet-Pro Extensions 1.28.0 or newer (`djs_video_post_facts()`), four fields correct them. Entries are sorted by
 topic (`wallstreet_media_topic`, with an icon). The theme renders overview, recordings and entry if it announces
