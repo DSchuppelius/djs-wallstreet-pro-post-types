@@ -113,8 +113,11 @@ einem Zitat der Film fehlt. Die Spalte davor nennt die Art.
 - Die Übersicht zeigt es nicht mehr. Im Regal bleibt eine Lücke mit der Zahl der verschwundenen Videos, der Katalog nennt sie auf
   Wunsch.
 - Seine Seite bleibt erreichbar, sagt, dass es das Video nicht mehr gibt, und schlägt ähnliche vor.
-- **Werkzeuge > Videos prüfen** listet alle verschwundenen Videos mit fertiger Suche beim Sender und bei YouTube. Gefunden?
-  Neue Adresse einfügen, speichern, fertig. Oben stehen die, deren Frist in den nächsten vier Wochen endet.
+- **Werkzeuge > Videos prüfen** listet alle verschwundenen Videos mit fertiger Suche beim Sender, bei YouTube und bei Facebook.
+  Gefunden? Neue Adresse einfügen, speichern, fertig. „Neue Adresse gefunden“ zeigt, was der Hintergrund selbst gefunden hat,
+  „Läuft bald ab“ die Videos, deren Frist in den nächsten vier Wochen endet.
+- Bei einer Adresse von Facebook erscheint darunter ein Feld für die Laufzeit: Facebook gibt sie nicht weiter, und ohne sie kommt
+  ein Video nicht ins Abendprogramm. Ob es ein Video dort noch gibt, prüft das Plugin nicht, automatische Abfragen sind untersagt.
 
 ## Vorhandene Beiträge übernehmen
 

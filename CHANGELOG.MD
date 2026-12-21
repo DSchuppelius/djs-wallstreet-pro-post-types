@@ -1,5 +1,13 @@
 ### Versionhistory
 
+#### Version 1.35.0:
+
+    1. Media library: videos at Facebook have a player for the evening programme and the poster wall.
+       Needs Extensions 1.31.0. The running time comes from the shortcode or from the field "Running time
+       in minutes" of the entry, Facebook does not tell it
+    2. The index of the media library rebuilds itself once
+    3. Tests: address of the player (tests/media.test.php)
+
 #### Version 1.34.0:
 
     1. Media library: the running time of a post with several videos is that of all its parts together,

@@ -11,7 +11,7 @@ defined('ABSPATH') or die('Hm, Are you ok?');
 
 require_once DJS_POSTTYPE_PLUGIN_FUNCTIONS_PATH . "entries/class-entry-type.php";
 
-// "Mediathek" als eigener Inhaltstyp: vorgestellte Videos (ZDF, 3sat, ARTE, ARD, YouTube oder eigene) und
+// "Mediathek" als eigener Inhaltstyp: vorgestellte Videos (ZDF, 3sat, ARTE, ARD, YouTube, Facebook oder eigene) und
 // Tonaufnahmen. Jede Seite des Netzwerks pflegt ihre eigenen; den gemeinsamen Katalog baut
 // functions/media/catalog.php, was ein Eintrag traegt, liest functions/media/fields.php aus seinem Inhalt. Laufzeit,
 // Sender und Frist eines Videos kennt DJS-Wallstreet-Pro Extensions (ab 1.28.0).

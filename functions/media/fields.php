@@ -120,6 +120,7 @@ function djs_media_players(): array {
         "3sat" => ['~^[A-Za-z0-9_-]{3,200}$~', "https://ngp.3sat.de/miniplayer/embed/3sat/?mediaID="],
         "arte" => ['~^[a-z]{2}/\d{6}-\d{3}-[A-Z]$~', "https://www.arte.tv/embeds/"],
         "ard" => ['~^[A-Za-z0-9_-]{20,400}$~', "https://www.ardmediathek.de/embed/"],
+        "facebook" => ['~^\d{6,25}$~', "https://www.facebook.com/plugins/video.php?show_text=false&href=https%3A%2F%2Fwww.facebook.com%2Fwatch%2F%3Fv%3D"],
     ];
 }
 
