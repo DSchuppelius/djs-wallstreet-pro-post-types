@@ -3325,3 +3325,9 @@ msgstr "Fehlen oder sind nicht lesbar, hier bleiben die Balken gleich hoch: %s"
 #: functions/media/waves.php:115
 msgid "Not everything could be saved. Reload the page to continue."
 msgstr "Nicht alles ließ sich speichern. Lade die Seite neu, dann geht es weiter."
+
+#. translators: %d: number of videos in one post
+#: functions/media/migration.php:146
+#, php-format
+msgid "%d videos"
+msgstr "%d Videos"

@@ -122,7 +122,7 @@ check("Player: je Anbieter seine Adresse, nur mit einer Kennung, die dazu passt"
 $one = $media(1, "Klima in Not", $video);
 check("Angaben: nie geprueft", array_intersect_key(djs_media_facts($one), array_flip(["kind", "state", "seconds", "source", "link"])), ["kind" => "video", "state" => "unknown", "seconds" => 0, "source" => "ZDF", "link" => "https://www.zdf.de/x"]);
 $video_facts[1] = $facts(["until" => "2026-12-19"]);
-check("Angaben: des Anbieters", array_diff_key(djs_media_facts($one), ["link" => 1]), ["kind" => "video", "state" => "ok", "seconds" => 2640, "sender" => "ZDF", "source" => "Terra X", "until" => "2026-12-19", "play" => "", "file" => "", "made" => 0, "text" => "Text des ZDF."]);
+check("Angaben: des Anbieters", array_diff_key(djs_media_facts($one), ["link" => 1]), ["kind" => "video", "state" => "ok", "seconds" => 2640, "parts" => [], "sender" => "ZDF", "source" => "Terra X", "until" => "2026-12-19", "play" => "", "file" => "", "made" => 0, "text" => "Text des ZDF."]);
 $video_facts[1]["until"] = "2026-12-18";
 check("Frist: am Tag danach gibt es das Video nicht mehr", djs_media_facts($one)["state"], "gone");
 $video_facts[1]["state"] = "gone";
@@ -133,6 +133,27 @@ check("Angaben: eine Frist holt kein geloeschtes Video zurueck", djs_media_facts
 $meta[1] = [];
 $video_facts[1] = $facts(["seconds" => 7 * 3600]);
 check("Laufzeit: eine Uebertragung zaehlt nicht", djs_media_facts($one)["seconds"], 0);
+// Mehrteiler: Die Laufzeit ist die aller Teile, die es noch gibt
+$part = static fn(string $id, int $minutes, array $more = []): array => $facts($more + ["id" => $id, "title" => "Teil " . $id, "seconds" => $minutes * 60]);
+$show = static function (array ...$parts) use (&$video_facts): void { $video_facts[1] = $parts[0] + ["parts" => $parts]; };
+$show($part("a-100", 45), $part("b-100", 44, ["until" => "2027-01-31"]), $part("c-100", 43, ["until" => "2027-02-28"]), $part("d-100", 40, ["state" => "gone"]));
+check("Mehrteiler: Laufzeit und naechste Frist", array_intersect_key(djs_media_facts($one), array_flip(["seconds", "until", "state", "play"])), ["state" => "ok", "seconds" => 132 * 60, "until" => "2027-01-31", "play" => "https://ngp.zdf.de/miniplayer/embed/?mediaID=a-100"]);
+check("Mehrteiler: jeder Teil mit Player und Laufzeit", array_map(static fn(array $one): array => [$one["title"], $one["play"], $one["seconds"]], djs_media_facts($one)["parts"]), [
+    ["Teil a-100", "https://ngp.zdf.de/miniplayer/embed/?mediaID=a-100", 2700], ["Teil b-100", "https://ngp.zdf.de/miniplayer/embed/?mediaID=b-100", 2640], ["Teil c-100", "https://ngp.zdf.de/miniplayer/embed/?mediaID=c-100", 2580]]);
+$show($part("a-100", 45, ["until" => "2026-12-01"]), $part("b-100", 44, ["until" => "2027-01-31"]));
+check("Mehrteiler: weg ist er erst mit dem letzten Teil", djs_media_facts($one)["state"], "ok");
+$show($part("a-100", 45, ["until" => "2026-12-01"]), $part("b-100", 44, ["until" => "2026-12-02"]));
+check("Mehrteiler: alle Fristen vorbei", djs_media_facts($one)["state"], "gone");
+$show($part("a-100", 45), $part("b-100", 7 * 60), $part("c-100", 44, ["state" => "locked"]));
+check("Mehrteiler: Uebertragung ohne Laufzeit, gesperrter Teil ohne Player", [djs_media_facts($one)["seconds"], array_column(djs_media_facts($one)["parts"], "play")[2]], [89 * 60, ""]);
+$show($part("a-100", 45), $part("b-100", 44, ["state" => "gone"]));
+check("Nur noch ein Teil: wie ein einzelnes Video", [djs_media_facts($one)["parts"], djs_media_facts($one)["seconds"]], [[], 2700]);
+$show($part("a-100", 2), $part("b-100", 13));
+$meta[1] = ["media_minutes" => "90"];
+check("Mehrteiler: eingetragene Minuten gehen vor", djs_media_facts($one)["seconds"], 5400);
+$meta[1] = ["media_section" => "films"];
+check("Filmtipp: Es zaehlt der Trailer", [djs_media_facts($one)["parts"], djs_media_facts($one)["seconds"]], [[], 120]);
+$meta[1] = [];
 $video_facts[1] = $facts([]);
 
 $file = "https://seite1.example/wind.mp3";
@@ -246,6 +267,7 @@ $formats[21] = "video";
 check("Probelauf: mit Format Video nicht", djs_media_migration_row($long)["notes"], []);
 check("Probelauf: ohne Video", [djs_media_migration_row(new WP_Post(["ID" => 22, "post_content" => "<p>Text</p>"]))["ready"], count(djs_media_migration_row(new WP_Post(["ID" => 22, "post_content" => "<p>Text</p>"]))["notes"])], [false, 1]);
 check("Zeile: Reihe, Sender, Laufzeit, Frist", djs_media_facts_line(["source" => "Terra X", "sender" => "ZDF", "kind" => "video", "file" => "", "link" => "x", "seconds" => 2645, "state" => "ok", "until" => "2027-03-12"]), "Terra X (ZDF), 44:05 min, available until 2027-03-12");
+check("Zeile: mehrere Videos", djs_media_facts_line(["source" => "ZDF", "sender" => "ZDF", "kind" => "video", "file" => "", "link" => "x", "seconds" => 7920, "parts" => [1, 2, 3], "state" => "ok", "until" => ""]), "ZDF, 132:00 min, 3 videos");
 check("Zeile: verschwunden geht der Frist vor", djs_media_facts_line(["source" => "ZDF", "sender" => "ZDF", "kind" => "video", "file" => "", "link" => "x", "seconds" => 0, "state" => "gone", "until" => "2026-01-01"]), "ZDF, no longer available");
 
 $migrated = [];

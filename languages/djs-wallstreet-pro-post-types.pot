@@ -3307,3 +3307,9 @@ msgstr ""
 #: functions/media/waves.php:115
 msgid "Not everything could be saved. Reload the page to continue."
 msgstr ""
+
+#. translators: %d: number of videos in one post
+#: functions/media/migration.php:146
+#, php-format
+msgid "%d videos"
+msgstr ""

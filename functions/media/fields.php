@@ -136,10 +136,11 @@ function djs_media_player_url(array $video): string {
  *   kind      "video", "sound" oder "stream" (Playlist bei einem Musikdienst)
  *   state     "ok", "gone" (gibt es nicht mehr), "locked" (nur beim Anbieter), "unknown" (nie geprueft), "none"
  *             (weder Video noch Aufnahme noch Playlist im Inhalt)
- *   seconds   Laufzeit, 0 ohne Angabe
+ *   seconds   Laufzeit, 0 ohne Angabe; bei mehreren Videos die aller zusammen
+ *   parts     die Videos eines Mehrteilers, die es noch gibt: [["title", "play", "seconds", "until"], ...]; leer bei einem
  *   sender    Anbieter, z. B. "ZDF"; leer bei einer eigenen Datei
  *   source    Kanal oder Reihe, sonst der Anbieter
- *   until     letzter Tag, Y-m-d; leer ohne Frist
+ *   until     letzter Tag, Y-m-d, bei mehreren Videos der des ersten, das verschwindet; leer ohne Frist
  *   link      Seite des Videos (der Playlist) beim Anbieter
  *   play      Adresse des Players fuer die Uebersicht (djs_media_player_url, Playlist); leer, wenn es keinen gibt
  *   file      Adresse der eigenen Datei
@@ -156,16 +157,20 @@ function djs_media_facts(WP_Post $post): array {
     $own = djs_media_meta()->values($post->ID);
     $stored = $file ? djs_media_file_meta($file["url"]) : ["seconds" => 0, "made" => 0];
 
-    $seconds = (int) $own["minutes"] * 60 ?: (int) ($known["seconds"] ?? 0);
+    $parts = $file ? [] : djs_media_parts_of($known, $own["until"]);
+
+    $seconds = (int) $own["minutes"] * 60 ?: ($parts ? array_sum(array_column($parts, "seconds")) : djs_media_real_seconds((int) ($known["seconds"] ?? 0)));
     if (!$seconds && $file) {
         $seconds = $stored["seconds"] ?: djs_media_wave($post->ID, $file["url"])["seconds"];
     }
-    $until = $own["until"] ?: (string) ($known["until"] ?? "");
+    $ends = array_filter(array_column($parts, "until")) ?: array_filter([(string) ($known["until"] ?? "")]);
+    $until = $own["until"] ?: ($ends ? min($ends) : "");
     $sender = $stream ? $stream["service"] : (string) ($video["name"] ?? "");
     $facts = [
         "kind" => $file["kind"] ?? ($stream ? "stream" : "video"),
         "state" => $file || $stream ? "ok" : ($videos ? (string) ($known["state"] ?? "unknown") : "none"),
-        "seconds" => $seconds <= DJS_MEDIA_MAX_SECONDS ? $seconds : 0,
+        "seconds" => $seconds,
+        "parts" => $parts,
         "sender" => $sender,
         "source" => $own["source"] ?: (string) ($known["source"] ?? "") ?: $sender,
         "until" => $until,
@@ -179,13 +184,40 @@ function djs_media_facts(WP_Post $post): array {
     if ($own["until"] !== "" && $facts["state"] === "gone" && ($known["until"] ?? "") !== "" && $known["until"] < $own["until"]) {
         $facts["state"] = "ok";
     }
+    // Ein Filmtipp ist kein Mehrteiler: Es zaehlt der Trailer, was danach kommt, ist Beiwerk
+    if ($parts && djs_media_section_of($post, $facts)["section"] === "films") {
+        $facts = ["seconds" => (int) $own["minutes"] * 60 ?: $parts[0]["seconds"], "parts" => []] + $facts;
+    }
     return djs_media_today($facts);
 }
 
-// Am Tag nach seiner Frist gibt es ein Video nicht mehr. Gilt fuer die Angaben eines Beitrags wie fuer Eintraege des
-// Verzeichnisses, die schon laenger gespeichert sind.
+// Laufzeit eines Videos; eine Uebertragung, die ueber Stunden lief, zaehlt nicht.
+function djs_media_real_seconds(int $seconds): int {
+    return $seconds <= DJS_MEDIA_MAX_SECONDS ? $seconds : 0;
+}
+
+// Die Videos eines Mehrteilers, die es noch gibt, aus den Angaben der Extensions (djs_video_post_facts); leer, wenn es
+// hoechstens eines ist. $until: eingetragene Frist, sie gilt fuer alle.
+function djs_media_parts_of(array $known, string $until = ""): array {
+    $parts = [];
+    foreach ($known["parts"] ?? [] as $video) {
+        if (($video["state"] ?? "") !== "gone") {
+            $parts[] = [
+                "title" => (string) ($video["title"] ?? ""),
+                "play" => ($video["state"] ?? "") === "locked" ? "" : djs_media_player_url($video),
+                "seconds" => djs_media_real_seconds((int) ($video["seconds"] ?? 0)),
+                "until" => $until ?: (string) ($video["until"] ?? ""),
+            ];
+        }
+    }
+    return count($parts) > 1 ? $parts : [];
+}
+
+// Am Tag nach seiner Frist gibt es ein Video nicht mehr, einen Mehrteiler erst mit seinem letzten Teil. Gilt fuer die
+// Angaben eines Beitrags wie fuer Eintraege des Verzeichnisses, die schon laenger gespeichert sind.
 function djs_media_today(array $facts): array {
-    if (($facts["until"] ?? "") !== "" && $facts["until"] < (string) wp_date("Y-m-d")) {
+    $ends = !empty($facts["parts"]) ? array_column($facts["parts"], "until") : [(string) ($facts["until"] ?? "")];
+    if (!in_array("", $ends, true) && max($ends) < (string) wp_date("Y-m-d")) {
         $facts["state"] = "gone";
     }
     return $facts;

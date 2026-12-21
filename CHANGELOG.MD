@@ -1,5 +1,17 @@
 ### Versionhistory
 
+#### Version 1.34.0:
+
+    1. Media library: the running time of a post with several videos is that of all its parts together,
+       until now it was only that of the first. DJS-Wallstreet-Pro 3.76.0 shows the number of parts next
+       to it and plays them one after the other in the evening programme. Needs Extensions 1.30.0, which
+       reads the facts of every video
+    2. "Available until" names the day on which the first part disappears; the entry only counts as gone
+       after its last one. A part that no longer exists does not count
+    3. Film tips still take the running time of their trailer, whatever else is in the post
+    4. The index of the media library rebuilds itself once
+    5. Tests: running time, deadline and missing parts (tests/media.test.php)
+
 #### Version 1.33.0:
 
     1. Media library: videos of ZDF, 3sat, ARTE and ARD can be played outside their own page as well,
