@@ -6,7 +6,7 @@
 ## Developing
 
 -   **Contributors:** DSchuppelius
--   **Version:** 1.31.0
+-   **Version:** 1.32.0
 -   **Requires at least:** 5.3
 -   **Tested up to:** 6.0
 -   **Requires PHP:** 5.6

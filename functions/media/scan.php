@@ -241,6 +241,7 @@ add_action("admin_post_" . DJS_MEDIA_SCAN_PAGE, function (): void {
     $picked = array_map("sanitize_key", (array) wp_unslash($_POST["pick"] ?? []));
     $titles = (array) wp_unslash($_POST["title"] ?? []);
     $topics = (array) wp_unslash($_POST["topic"] ?? []);
+    $waves = (array) wp_unslash($_POST["wave"] ?? []);
     $made = 0;
     $failed = [];
     foreach (array_slice($picked, 0, DJS_MEDIA_SCAN_ROWS) as $key) {
@@ -251,6 +252,8 @@ add_action("admin_post_" . DJS_MEDIA_SCAN_PAGE, function (): void {
         $done = djs_media_scan_create($file, sanitize_text_field((string) ($titles[$key] ?? "")), absint($topics[$key] ?? 0));
         if (is_array($done)) {
             $made++;
+            // Wellenform, die der Browser fuer die Zeile schon berechnet hat; fehlt sie, holt media-waves.js sie nach
+            djs_media_wave_save($done["post"], json_decode(is_string($waves[$key] ?? null) ? $waves[$key] : "", true));
             $result["files"][$key]["used"] = ["id" => $done["post"], "title" => get_the_title($done["post"]), "entry" => true];
             $result["files"][$key]["attachment"] = $done["attachment"];
         } else {
@@ -280,8 +283,7 @@ add_action("admin_enqueue_scripts", function (string $hook): void {
         return;
     }
     // Die Stile stehen in tool-admin.css (djs_tool_is_admin_screen laedt sie hier mit)
-    $js = "js/admin/media-scan.js";
-    wp_enqueue_script("djs-media-scan", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . $js, [], (string) @filemtime(DJS_POSTTYPE_PLUGIN_ASSETS_PATH . $js), true);
+    djs_media_wave_script("djs-media-scan", "js/admin/media-scan.js");
     wp_localize_script("djs-media-scan", "djsMediaScan", [
         "bars" => DJS_MEDIA_WAVE_BARS,
         /* translators: %d: number of selected files */
@@ -415,7 +417,7 @@ function djs_media_scan_page(): void {
                             <td class="djs-media-scan__length"><span data-djs-scan-length>–</span><br><span class="djs-media-scan__folder"><?php echo esc_html(size_format((int) $file["size"], 0)); ?></span></td>
                             <td><?php if ($used === null) { ?><input type="text" class="widefat" name="title[<?php echo esc_attr($key); ?>]" value="<?php echo esc_attr((string) $file["title"]); ?>" maxlength="200" aria-label="<?php
                                 /* translators: %s: file name */
-                                echo esc_attr(sprintf(__("Title for %s", DJS_POSTTYPE_PLUGIN), $label)); ?>"><?php } else {
+                                echo esc_attr(sprintf(__("Title for %s", DJS_POSTTYPE_PLUGIN), $label)); ?>"><input type="hidden" name="wave[<?php echo esc_attr($key); ?>]" value=""><?php } else {
                                 echo esc_html((string) $used["title"]);
                             } ?></td>
                             <td><?php if ($used === null) { ?><select name="topic[<?php echo esc_attr($key); ?>]" aria-label="<?php

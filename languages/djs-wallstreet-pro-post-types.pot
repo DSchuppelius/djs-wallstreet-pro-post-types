@@ -3286,3 +3286,24 @@ msgstr ""
 #: functions/meta-box/media-meta.php:74
 msgid "Quote"
 msgstr ""
+
+#. translators: 1: number of recordings done, 2: number of all recordings
+#: functions/media/waves.php:111
+msgid "Your browser is reading the sound files. Leave this page open; what is done stays saved."
+msgstr ""
+
+#. translators: 1: number of recordings done, 2: number of all recordings
+#: functions/media/waves.php:112
+msgid "Done. All recordings have their waveform."
+msgstr ""
+
+#. translators: %s: file names
+#: functions/media/waves.php:114
+#, php-format
+msgid "Missing or not readable, these keep bars of equal height: %s"
+msgstr ""
+
+#. translators: %s: file names
+#: functions/media/waves.php:115
+msgid "Not everything could be saved. Reload the page to continue."
+msgstr ""

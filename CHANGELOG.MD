@@ -1,5 +1,19 @@
 ### Versionhistory
 
+#### Version 1.32.0:
+
+    1. Waveforms of the recordings: "Find files" hands the waveform the browser has already drawn for
+       a file over to the new entry. Until now it was thrown away, and the entry showed bars of equal
+       height until somebody opened the list of entries often enough
+    2. One visit to the list of entries (or "Take over posts") now draws all missing waveforms, two
+       files at a time, instead of 40 per visit. A notice counts along; leaving the page loses nothing
+    3. They are saved in packs of 25. Before, every single one made the server rebuild the index of the
+       media library and empty the page cache
+    4. Fixed: files the browser cannot read stayed at the head of the list and could keep the others
+       from ever getting their turn. They are named once and skipped from then on
+    5. Tests: reading, packs, unreadable files (tests/media-wave.test.js), checks before saving
+       (tests/media.test.php)
+
 #### Version 1.31.0:
 
     1. Media library, five kinds with a page each: shows (the overview as before), film tips, own

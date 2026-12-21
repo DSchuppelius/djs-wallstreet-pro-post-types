@@ -7,8 +7,8 @@
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  */
 
-// Mediathek > Dateien finden (functions/media/scan.php): Anhoeren, Wellenform und Laenge je Zeile, Thema fuer alle
-// gewaehlten, Filter "nur ohne Eintrag". Beim Abschicken gehen nur die gewaehlten Zeilen mit.
+// Mediathek > Dateien finden (functions/media/scan.php): Anhoeren, Wellenform (media-wave.js) und Laenge je Zeile, Thema
+// fuer alle gewaehlten, Filter "nur ohne Eintrag". Beim Abschicken gehen nur die gewaehlten Zeilen mit.
 (function () {
     "use strict";
     const config = window.djsMediaScan;
@@ -74,7 +74,7 @@
         rows.forEach((row) => {
             const box = row.querySelector('input[name="pick[]"]');
             if (box && !box.checked) {
-                row.querySelectorAll('input[name^="title["], select[name^="topic["]').forEach((field) => (field.disabled = true));
+                row.querySelectorAll('input[name^="title["], input[name^="wave["], select[name^="topic["]').forEach((field) => (field.disabled = true));
             }
         });
     });
@@ -115,30 +115,6 @@
     });
 
     // ---- Wellenform und Laenge ----------------------------------------------
-    // Wie media-waves.js: einmal einlesen mit 8 kHz, je Abschnitt der lauteste Wert, Wurzelkurve
-    const Context = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    const decoder = () => {
-        try {
-            return new Context(1, 1, 8000);
-        } catch {
-            return new Context(1, 1, 44100);
-        }
-    };
-    const measure = (buffer) => {
-        const channels = Array.from({ length: buffer.numberOfChannels }, (_, n) => buffer.getChannelData(n));
-        const size = Math.max(1, Math.floor(buffer.length / config.bars));
-        const peaks = Array.from({ length: config.bars }, (_, bar) => {
-            let peak = 0;
-            for (let i = bar * size; i < Math.min(buffer.length, (bar + 1) * size); i++) {
-                for (const data of channels) {
-                    peak = Math.max(peak, Math.abs(data[i]));
-                }
-            }
-            return peak;
-        });
-        const top = Math.max(...peaks) || 1;
-        return peaks.map((peak) => Math.max(6, Math.round(100 * Math.pow(peak / top, 0.7))));
-    };
     const draw = (svg, bars) => {
         svg.replaceChildren(
             ...bars.map((height, n) => {
@@ -169,9 +145,6 @@
             probe.addEventListener("error", () => resolve(NaN), { once: true });
             probe.src = url;
         });
-    // Groesser als das liest der Browser nicht fuer die Wellenform ein (ein Mitschnitt von Stunden)
-    const largest = 80 * 1024 * 1024;
-
     const queue = [];
     let running = 0;
     const next = () => {
@@ -188,17 +161,14 @@
         const url = row.querySelector("[data-djs-scan-play]").dataset.djsScanPlay;
         const out = row.querySelector("[data-djs-scan-length]");
         try {
-            const response = await fetch(url);
-            if (!response.ok) {
-                throw new Error(String(response.status));
+            const { seconds, wave } = await window.djsMediaWave.read(url, config.bars);
+            draw(row.querySelector("[data-djs-scan-wave]"), wave);
+            out.textContent = clock(seconds);
+            // Geht beim Anlegen mit, dann hat der Eintrag seine Wellenform gleich
+            const field = row.querySelector('input[name^="wave["]');
+            if (field) {
+                field.value = JSON.stringify({ seconds: Math.round(seconds), wave });
             }
-            if (!Context || Number(response.headers.get("Content-Length")) > largest) {
-                response.body?.cancel();
-                throw new Error("large");
-            }
-            const buffer = await decoder().decodeAudioData(await response.arrayBuffer());
-            draw(row.querySelector("[data-djs-scan-wave]"), measure(buffer));
-            out.textContent = clock(buffer.duration);
         } catch {
             const seconds = await length(url);
             out.textContent = Number.isFinite(seconds) ? clock(seconds) : "–";
