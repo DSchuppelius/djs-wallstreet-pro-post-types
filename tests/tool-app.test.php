@@ -156,5 +156,100 @@ check("CSP zwei Richtlinien: beide muessen erlauben", DJS_Tool_App::csp_allows("
 check("CSP Direktive gross geschrieben", DJS_Tool_App::csp_allows("WORKER-SRC 'SELF'", "worker", $sw_url, $self), true);
 check("CSP unbekannte Art: nichts eingeschraenkt", DJS_Tool_App::csp_allows("default-src 'none'", "unbekannt", $sw_url, $self), true);
 
+// ---------- Symbole aus den Einstellungen ----------
+
+// Kleinstes PNG, das getimagesizefromstring liest: Kennung und Kopf (IHDR) mit Pruefsumme - ohne GD
+$png = static function (int $width, int $height, int $padding = 0): string {
+    $chunk = static fn(string $type, string $data): string => pack("N", strlen($data)) . $type . $data . pack("N", crc32($type . $data));
+    return "\x89PNG\r\n\x1a\n" . $chunk("IHDR", pack("NNCCCCC", $width, $height, 8, 6, 0, 0, 0)) . $chunk("IDAT", str_repeat("\0", $padding)) . $chunk("IEND", "");
+};
+check("icon_png: passendes PNG", DJS_Tool_App::icon_png($png(192, 192), 192), $png(192, 192));
+check("icon_png: andere Kantenlaenge", DJS_Tool_App::icon_png($png(191, 191), 192), null);
+check("icon_png: nicht quadratisch", DJS_Tool_App::icon_png($png(192, 180), 192), null);
+check("icon_png: leer", DJS_Tool_App::icon_png("", 192), null);
+check("icon_png: GIF mit Endung PNG", DJS_Tool_App::icon_png("GIF89a" . pack("vv", 192, 192) . str_repeat("\0", 20), 192), null);
+check("icon_png: Kennung fehlt", DJS_Tool_App::icon_png(substr($png(192, 192), 8), 192), null);
+check("icon_png: data:-Adresse statt Datei", DJS_Tool_App::icon_png("data:image/png;base64," . base64_encode($png(192, 192)), 192), null);
+check("icon_png: groesser als erlaubt", DJS_Tool_App::icon_png($png(512, 512, DJS_Tool_App::ICON_BYTES), 512), null);
+check("icon_png: knapp unter der Grenze", DJS_Tool_App::icon_png($png(512, 512, DJS_Tool_App::ICON_BYTES - 100), 512) !== null, true);
+check("icon_png: Kante 0", DJS_Tool_App::icon_png($png(0, 0), 0), null);
+
+$posted = [];
+foreach (DJS_Tool_App::ICONS as $name => $edge) {
+    $posted[$name] = $png($edge, $edge);
+}
+$set = DJS_Tool_App::icon_set($posted + ["fremd" => "x"]);
+check("icon_set: alle vier, Fremdes faellt weg", array_keys((array) $set), array_keys(DJS_Tool_App::ICONS));
+check("icon_set: als PNG", $set["apple-180"] ?? null, $png(180, 180));
+check("icon_set: eines fehlt", DJS_Tool_App::icon_set(array_slice($posted, 1, null, true)), null);
+check("icon_set: eines falsch gross", DJS_Tool_App::icon_set(["maskable-512" => $png(192, 192)] + $posted), null);
+check("icon_set: Liste statt Text", DJS_Tool_App::icon_set(["any-192" => [$posted["any-192"]]] + $posted), null);
+check("icon_set: leer", DJS_Tool_App::icon_set([]), null);
+check("icon_set: Symbole fuer Computer, Android, iPhone", array_values(DJS_Tool_App::ICONS), [192, 512, 512, 180]);
+check("icon_version: 12 Zeichen hex", preg_match('/^[0-9a-f]{12}$/', DJS_Tool_App::icon_version($set)), 1);
+check("icon_version: gleich bei gleichem Satz", DJS_Tool_App::icon_version($set), DJS_Tool_App::icon_version(DJS_Tool_App::icon_set($posted)));
+$other = $set;
+$other["apple-180"] = $png(180, 180, 3);
+check("icon_version: neu bei anderem Symbol", DJS_Tool_App::icon_version($set) === DJS_Tool_App::icon_version($other), false);
+
+$signature = "1|4|https://example.org/wp-content/uploads/2026/12/b%C3%A4r.svg|#20364b|60%";
+check("icon_signature: Adresse mit %xx und Prozent bleiben", DJS_Tool_App::icon_signature($signature), $signature);
+check("icon_signature: Umlaut bleibt", DJS_Tool_App::icon_signature("1|4|https://example.org/bär.svg|#fff|auto"), "1|4|https://example.org/bär.svg|#fff|auto");
+check("icon_signature: ohne Steuerzeichen", DJS_Tool_App::icon_signature("1|4\n|\x00x\x7F|auto\r"), "1|4|x|auto");
+check("icon_signature: hoechstens 500 Zeichen", mb_strlen(DJS_Tool_App::icon_signature(str_repeat("ä", 600))), 500);
+check("icon_signature: kein UTF-8", DJS_Tool_App::icon_signature("1|\xC3|auto"), "");
+check("icon_signature: leer", DJS_Tool_App::icon_signature(""), "");
+
+// Hochgeladene Symbole, wie PHP sie in $_FILES ablegt (ein Feld djs_app_icon[Name] je Symbol)
+$files = ["name" => [], "type" => [], "tmp_name" => [], "error" => [], "size" => []];
+foreach ($posted as $name => $bytes) {
+    $files["name"][$name] = $name . ".png";
+    $files["type"][$name] = "image/png";
+    $files["tmp_name"][$name] = "/tmp/php-" . $name;
+    $files["error"][$name] = UPLOAD_ERR_OK;
+    $files["size"][$name] = strlen($bytes);
+}
+$disk = [];
+foreach ($posted as $name => $bytes) {
+    $disk["/tmp/php-" . $name] = $bytes;
+}
+$read = static fn(string $tmp): ?string => $disk[$tmp] ?? null;
+check("icon_uploads: kein Feld", DJS_Tool_App::icon_uploads(null, $read), null);
+check("icon_uploads: kein Array", DJS_Tool_App::icon_uploads("x", $read), null);
+check("icon_uploads: ohne Dateien", DJS_Tool_App::icon_uploads(["tmp_name" => []], $read), null);
+check("icon_uploads: einzelne Datei statt Feld mit Namen", DJS_Tool_App::icon_uploads(["tmp_name" => "/tmp/php-x", "error" => 0, "size" => 1], $read), null);
+$uploads = DJS_Tool_App::icon_uploads($files, $read);
+check("icon_uploads: alle vier gelesen", $uploads, $posted);
+check("icon_uploads: ergibt einen Satz", DJS_Tool_App::icon_set((array) $uploads) !== null, true);
+$broken = $files;
+$broken["error"]["apple-180"] = UPLOAD_ERR_INI_SIZE;
+$broken["tmp_name"]["fremd"] = "/tmp/php-any-192";
+$broken["size"]["fremd"] = 1;
+$broken["error"]["fremd"] = UPLOAD_ERR_OK;
+check("icon_uploads: Fehler und fremde Namen fallen weg", array_keys((array) DJS_Tool_App::icon_uploads($broken, $read)), ["any-192", "any-512", "maskable-512"]);
+$broken = $files;
+$broken["size"]["any-512"] = DJS_Tool_App::ICON_BYTES + 1;
+$opened = [];
+$counting = static function (string $tmp) use (&$opened, $disk): ?string {
+    $opened[] = basename($tmp);
+    return $disk[$tmp] ?? null;
+};
+check("icon_uploads: zu gross faellt weg", array_keys((array) DJS_Tool_App::icon_uploads($broken, $counting)), ["any-192", "maskable-512", "apple-180"]);
+check("icon_uploads: zu gross wird gar nicht erst gelesen", $opened, ["php-any-192", "php-maskable-512", "php-apple-180"]);
+check("icon_uploads: nicht hochgeladene Datei", DJS_Tool_App::icon_uploads($files, static fn(string $tmp): ?string => null), []);
+$broken = $files;
+unset($broken["error"]["any-192"]);
+check("icon_uploads: ohne Fehlerangabe nicht", array_keys((array) DJS_Tool_App::icon_uploads($broken, $read)), ["any-512", "maskable-512", "apple-180"]);
+
+// Website-Icon: Groessen, wie WordPress sie liefert; ein SVG hat keine
+check("site_icons: PNG je Groesse", DJS_Tool_App::site_icons([192 => "https://example.org/i-192x192.png", 512 => "https://example.org/i.png"]), [
+    ["https://example.org/i-192x192.png", "192x192", "image/png", "any"],
+    ["https://example.org/i.png", "512x512", "image/png", "any"],
+]);
+check("site_icons: SVG einmal mit any", DJS_Tool_App::site_icons([192 => "https://example.org/logo.svg", 512 => "https://example.org/logo.svg"]), [["https://example.org/logo.svg", "any", "image/svg+xml", "any"]]);
+check("site_icons: ohne Adresse", DJS_Tool_App::site_icons([192 => "", 512 => false]), []);
+$m = DJS_Tool_App::manifest(["icons" => DJS_Tool_App::site_icons([192 => "https://example.org/logo.svg"])] + $site);
+check("Manifest: SVG mit sizes any", $m["icons"], [["src" => "https://example.org/logo.svg", "sizes" => "any", "type" => "image/svg+xml"]]);
+
 echo "\n$passed bestanden, $failed fehlgeschlagen\n";
 exit($failed ? 1 : 0);

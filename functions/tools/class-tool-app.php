@@ -20,6 +20,14 @@ final class DJS_Tool_App {
     const HEADER = "X-DJS-App-Cache";
     /** Laenge, die ein Startbildschirm unter dem Symbol sicher zeigt */
     const SHORT_NAME = 12;
+    /**
+     * Symbole, die die Einstellungsseite aus dem gewaehlten Bild baut (assets/js/admin/app-icon.js):
+     * Name => Kantenlaenge. "any" ohne Hintergrund (Computer), "maskable" mit Rand fuer die Formen von
+     * Android, "apple" ohne durchsichtige Stellen (iPhone und iPad zeigen sie schwarz).
+     */
+    const ICONS = ["any-192" => 192, "any-512" => 512, "maskable-512" => 512, "apple-180" => 180];
+    /** Groesste angenommene Datei je Symbol (Bytes) */
+    const ICON_BYTES = 1048576;
 
     /**
      * Manifest aus den Angaben der Seite. $site:
@@ -155,6 +163,93 @@ final class DJS_Tool_App {
             $color = "#" . $color;
         }
         return preg_match('~^#(?:[0-9a-f]{3}|[0-9a-f]{6})$~i', $color) ? strtolower($color) : "";
+    }
+
+    /**
+     * PNG eines Symbols, wie die Einstellungsseite es hochlaedt. Nur ein PNG bis ICON_BYTES mit genau der
+     * erwarteten Kantenlaenge, sonst null.
+     */
+    public static function icon_png(string $png, int $size): ?string {
+        if ($size < 1 || strlen($png) > self::ICON_BYTES || strncmp($png, "\x89PNG\r\n\x1a\n", 8) !== 0) {
+            return null;
+        }
+        $info = @getimagesizefromstring($png);
+        return is_array($info) && $info[0] === $size && $info[1] === $size && $info[2] === IMAGETYPE_PNG ? $png : null;
+    }
+
+    /** Alle Symbole aus den hochgeladenen (Name => PNG) - nur vollstaendig und gueltig, sonst null. */
+    public static function icon_set(array $posted): ?array {
+        $set = [];
+        foreach (self::ICONS as $name => $size) {
+            $png = self::icon_png(is_string($posted[$name] ?? null) ? $posted[$name] : "", $size);
+            if ($png === null) {
+                return null;
+            }
+            $set[$name] = $png;
+        }
+        return $set;
+    }
+
+    /**
+     * Hochgeladene Symbole aus dem Upload-Feld djs_app_icon[Name], so wie PHP es in $_FILES ablegt
+     * (name, tmp_name, error, size je Name): Name => Inhalt. Nur bekannte Namen, ohne Fehler, bis ICON_BYTES.
+     * $read liest eine hochgeladene Datei (is_uploaded_file) oder gibt null. null, wenn das Feld fehlt -
+     * ein leeres Array, wenn es kam, aber keine Datei durchging (das ist ein Fehler, kein "nichts geschickt").
+     */
+    public static function icon_uploads($files, callable $read): ?array {
+        if (!is_array($files) || !is_array($files["tmp_name"] ?? null) || !$files["tmp_name"]) {
+            return null;
+        }
+        $uploads = [];
+        foreach ($files["tmp_name"] as $name => $tmp) {
+            if (!is_string($name) || !isset(self::ICONS[$name]) || !is_string($tmp) || $tmp === "") {
+                continue;
+            }
+            if ((int) ($files["error"][$name] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || (int) ($files["size"][$name] ?? 0) > self::ICON_BYTES) {
+                continue;
+            }
+            $content = $read($tmp);
+            if (is_string($content)) {
+                $uploads[$name] = $content;
+            }
+        }
+        return $uploads;
+    }
+
+    /** Kennung eines Satzes Symbole, Teil ihrer Adresse: Neue Symbole haben eine neue Adresse, alte bleiben im Cache. */
+    public static function icon_version(array $set): string {
+        return substr(md5(implode("\n", $set)), 0, 12);
+    }
+
+    /**
+     * Signatur eines Satzes, wie die Einstellungsseite sie schickt (Verfahren|Bild|Adresse|Hintergrund|Groesse):
+     * ohne Steuerzeichen, hoechstens 500 Zeichen, sonst unveraendert - sie muss beim naechsten Speichern wieder
+     * gleichen. sanitize_text_field taugt nicht: Es entfernt %xx aus Adressen (Umlaute im Dateinamen).
+     * Ausgegeben wird sie nur als JSON. Kein gueltiges UTF-8: leer, dann baut das naechste Speichern neu.
+     */
+    public static function icon_signature(string $signature): string {
+        $clean = preg_replace('/[\x00-\x1F\x7F]+/u', "", $signature);
+        return is_string($clean) ? mb_substr($clean, 0, 500, "UTF-8") : "";
+    }
+
+    /**
+     * Eintraege des Manifests fuer ein Website-Icon: [[src, sizes, type, purpose], ...]. $urls: Kantenlaenge =>
+     * Adresse, wie WordPress sie liefert. Ein SVG hat keine Groessen - WordPress gibt fuer jede dieselbe Datei:
+     * ein Eintrag mit "any" statt Groessen, die nicht stimmen.
+     */
+    public static function site_icons(array $urls): array {
+        $icons = [];
+        foreach ($urls as $size => $src) {
+            $src = (string) $src;
+            if ($src === "") {
+                continue;
+            }
+            if (self::image_type($src) === "image/svg+xml") {
+                return [[$src, "any", "image/svg+xml", "any"]];
+            }
+            $icons[] = [$src, $size . "x" . $size, self::image_type($src), "any"];
+        }
+        return $icons;
     }
 
     /** Bildtyp nach der Endung der Adresse. */

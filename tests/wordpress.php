@@ -260,6 +260,17 @@ function sanitize_text_field(string $text): string {
 function wp_kses_post(string $text): string {
     return (string) preg_replace("~<script\b.*?</script>~is", "", $text);
 }
+// Wie in WordPress: leer bleibt leer, ein gueltiger Wert kommt unveraendert zurueck, sonst nichts (null)
+function sanitize_hex_color($color) {
+    if ($color === "") {
+        return "";
+    }
+    return preg_match('|^#([A-Fa-f0-9]{3}){1,2}$|', $color) ? $color : null;
+}
+// Typ eines Anhangs: $GLOBALS["mime_types"] = [ID => Typ]
+function get_post_mime_type($post = null) {
+    return $GLOBALS["mime_types"][(int) $post] ?? false;
+}
 
 // Nur was djs_entry_search_sql() braucht
 class Fake_Wpdb {

@@ -60,9 +60,31 @@ function djs_app_start(): string {
 
 /**
  * Angaben, aus denen das Manifest entsteht (DJS_Tool_App::manifest). Das Theme setzt die Farben
- * ueber den Filter djs_app_site (theme_color, background_color).
+ * ueber den Filter djs_app_site (theme_color, background_color); eigene Farben aus Toolbox >
+ * Einstellungen > Web-App gehen vor.
  */
 function djs_app_site(): array {
+    static $site = null;
+    if ($site !== null) {
+        return $site;
+    }
+    $site = djs_app_site_defaults();
+    foreach (djs_app_color_settings() as $key => $setting) {
+        $color = DJS_Tool_App::color((string) djs_tool_setting($setting, ""));
+        if ($color !== "") {
+            $site[$key] = $color;
+        }
+    }
+    return $site;
+}
+
+/** Farben, die die Einstellungen der Web-App ersetzen koennen: Angabe im Manifest => Einstellung */
+function djs_app_color_settings(): array {
+    return ["theme_color" => "tool_app_theme_color", "background_color" => "tool_app_background_color"];
+}
+
+/** Angaben ohne die eigenen Farben der Einstellungen - mit dem, was Plugin und Theme vorgeben. */
+function djs_app_site_defaults(): array {
     static $site = null;
     if ($site !== null) {
         return $site;
@@ -85,16 +107,21 @@ function djs_app_site(): array {
     return $site;
 }
 
-/** Symbole der App: das Website-Icon (Customizer > Website-Informationen), sonst die des Plugins. */
+/**
+ * Symbole der App: die aus dem Bild der Einstellungen gebauten (Toolbox > Einstellungen > Web-App),
+ * sonst das Website-Icon (Customizer > Website-Informationen), sonst die des Plugins.
+ */
 function djs_app_icons(): array {
     $icons = [];
-    if (has_site_icon()) {
-        foreach ([192, 512] as $size) {
-            $src = (string) get_site_icon_url($size);
-            if ($src !== "") {
-                $icons[] = [$src, $size . "x" . $size, DJS_Tool_App::image_type($src), "any"];
+    $set = djs_app_icon_set();
+    if ($set) {
+        foreach (DJS_Tool_App::ICONS as $name => $size) {
+            if (strpos($name, "apple-") !== 0) {
+                $icons[] = [djs_app_icon_url($name, $set["version"]), $size . "x" . $size, "image/png", strpos($name, "maskable-") === 0 ? "maskable" : "any"];
             }
         }
+    } elseif (has_site_icon()) {
+        $icons = DJS_Tool_App::site_icons([192 => get_site_icon_url(192), 512 => get_site_icon_url(512)]);
     }
     if (!$icons) {
         $base = DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "images/app/";
@@ -105,6 +132,88 @@ function djs_app_icons(): array {
         ];
     }
     return (array) apply_filters("djs_app_icons", $icons);
+}
+
+// ---------- Symbol aus den Einstellungen ----------
+
+// Die Symbole baut die Einstellungsseite im Browser aus dem gewaehlten Bild (assets/js/admin/app-icon.js):
+// Der kann jedes Bild der Mediathek zeichnen, auch ein SVG, das auf dem Server nicht jede Bildbibliothek kann.
+// Gespeichert werden sie in einer eigenen Option (nicht geladen, solange niemand sie braucht) und ueber
+// ?djs_app=icon ausgeliefert - nicht als Datei in uploads, wo ein Plugin fuer WebP sie sonst umwandeln koennte.
+const DJS_APP_ICON_OPTION = "djs_app_icons";
+
+/**
+ * Der gespeicherte Satz Symbole, solange in den Einstellungen ein Bild gewaehlt ist:
+ * ["version" => Kennung, "source" => ID des Bilds, "files" => [Name => PNG als base64]], sonst null.
+ */
+function djs_app_icon_set(): ?array {
+    static $set = false;
+    if ($set !== false) {
+        return $set;
+    }
+    $set = null;
+    if ((int) djs_tool_setting("tool_app_icon", 0) <= 0) {
+        return $set;
+    }
+    $stored = get_option(DJS_APP_ICON_OPTION, []);
+    if (!is_array($stored) || !is_string($stored["version"] ?? null) || !is_array($stored["files"] ?? null)) {
+        return $set;
+    }
+    foreach (array_keys(DJS_Tool_App::ICONS) as $name) {
+        if (!is_string($stored["files"][$name] ?? null) || $stored["files"][$name] === "") {
+            return $set;
+        }
+    }
+    $set = $stored;
+    return $set;
+}
+
+/** Adresse eines Symbols aus dem Satz, an der Wurzel der Website (gilt fuer alle Sprachen). */
+function djs_app_icon_url(string $name, string $version): string {
+    return djs_app_root() . "?" . DJS_Tool_App::QUERY . "=icon&icon=" . rawurlencode($name) . "&v=" . rawurlencode($version);
+}
+
+/**
+ * Symbole, die das Formular der Einstellungen als Dateien hochgeladen hat (assets/js/admin/app-icon.js):
+ * Name => PNG, null wenn keine kamen. Dateien statt Text im Formular: kleiner, und eine Web Application
+ * Firewall begrenzt Formulartext oft auf 128 KB, Dateien nicht (wie beim Hochladen in die Mediathek).
+ */
+function djs_app_icon_uploads(): ?array {
+    return DJS_Tool_App::icon_uploads($_FILES["djs_app_icon"] ?? null, static function (string $tmp): ?string {
+        if (!is_uploaded_file($tmp)) {
+            return null;
+        }
+        $content = file_get_contents($tmp);
+        return $content === false ? null : $content;
+    });
+}
+
+/**
+ * Speichert die Symbole, die die Einstellungsseite gebaut hat. $source: gewaehltes Bild (0 = keins, dann
+ * faellt der Satz weg), $posted: Name => PNG (djs_app_icon_uploads, null = nichts hochgeladen), $signature:
+ * woraus sie entstanden sind (Bild, Farbe, Groesse - bleibt er gleich, baut die Seite beim naechsten Speichern
+ * nichts neu). Ergebnis: true gespeichert, false unbrauchbar gesendet (der bisherige Satz bleibt), null nichts
+ * gesendet.
+ */
+function djs_app_icon_save(int $source, $posted, string $signature = ""): ?bool {
+    if ($source <= 0) {
+        delete_option(DJS_APP_ICON_OPTION);
+        return null;
+    }
+    if (!is_array($posted)) {
+        return null;
+    }
+    $set = DJS_Tool_App::icon_set($posted);
+    if ($set === null) {
+        return false;
+    }
+    update_option(DJS_APP_ICON_OPTION, [
+        "version" => DJS_Tool_App::icon_version($set),
+        "source" => $source,
+        "signature" => DJS_Tool_App::icon_signature($signature),
+        "files" => array_map("base64_encode", $set),
+    ], false);
+    return true;
 }
 
 function djs_app_manifest(): array {
@@ -166,7 +275,7 @@ add_action("wp_loaded", function (): void {
         return;
     }
     $what = sanitize_key(wp_unslash((string) $_GET[DJS_Tool_App::QUERY]));
-    if (!in_array($what, ["manifest", "sw", "offline"], true)) {
+    if (!in_array($what, ["manifest", "sw", "offline", "icon"], true)) {
         return;
     }
     // Nur an der Startadresse - unter jeder anderen Adresse bleibt der Parameter ohne Wirkung
@@ -198,6 +307,24 @@ add_action("wp_loaded", function (): void {
         header("Content-Type: application/manifest+json; charset=utf-8");
         header("Cache-Control: public, max-age=86400");
         echo wp_json_encode(djs_app_manifest(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        exit;
+    }
+    if ($what === "icon") {
+        $set = djs_app_icon_set();
+        $name = isset($_GET["icon"]) && is_string($_GET["icon"]) ? sanitize_key(wp_unslash($_GET["icon"])) : "";
+        $png = $set && isset(DJS_Tool_App::ICONS[$name]) ? base64_decode((string) $set["files"][$name], true) : false;
+        if (!is_string($png) || $png === "") {
+            status_header(404);
+            header("Content-Type: text/plain; charset=utf-8");
+            echo "Not found";
+            exit;
+        }
+        $current = isset($_GET["v"]) && is_string($_GET["v"]) && $_GET["v"] === $set["version"];
+        header("Content-Type: image/png");
+        // Die Adresse traegt die Kennung des Satzes: Neue Symbole kommen unter neuer Adresse
+        header("Cache-Control: " . ($current ? "public, max-age=31536000, immutable" : "public, max-age=300"));
+        header("Content-Length: " . strlen($png));
+        echo $png;
         exit;
     }
     header("Content-Type: text/html; charset=utf-8");
@@ -341,11 +468,24 @@ add_action("wp_head", function (): void {
     // Safari vor 16.4 liest das Manifest nicht
     echo '<meta name="apple-mobile-web-app-capable" content="yes">' . "\n";
     echo '<meta name="apple-mobile-web-app-title" content="' . esc_attr(DJS_Tool_App::short_name((string) $site["short_name"])) . '">' . "\n";
-    if (!has_site_icon()) {
+    $set = djs_app_icon_set();
+    if ($set) {
+        // Das von WordPress (Website-Icon) faellt dafuer weg, siehe site_icon_meta_tags
+        echo '<link rel="apple-touch-icon" sizes="180x180" href="' . esc_url(djs_app_icon_url("apple-180", $set["version"])) . '">' . "\n";
+    } elseif (!has_site_icon()) {
         // Mit Website-Icon gibt WordPress selbst eines aus
         echo '<link rel="apple-touch-icon" href="' . esc_url(DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "images/app/icon-180.png") . '">' . "\n";
     }
 }, 2);
+
+// Mit eigenem Symbol der App gilt fuer iPhone und iPad nur dieses: Zwei apple-touch-icon nimmt Safari
+// nicht verlaesslich in der gewuenschten Reihenfolge.
+add_filter("site_icon_meta_tags", function ($tags) {
+    if (!is_array($tags) || is_admin() || !djs_app_enabled() || !djs_app_icon_set()) {
+        return $tags;
+    }
+    return array_values(array_filter($tags, static fn($tag): bool => !is_string($tag) || stripos($tag, "apple-touch-icon") === false));
+});
 
 // Seiten, die der Service Worker nicht speichern darf, sagen es im Header. Gilt auch hinter einem
 // Seiten-Cache: Der liefert nur Seiten fuer Besucher ohne Anmeldung aus, und die duerfen gespeichert werden.

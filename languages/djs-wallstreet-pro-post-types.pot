@@ -1979,7 +1979,7 @@ msgid "Do not offer the website as an app"
 msgstr ""
 
 #: functions/tools/settings.php
-msgid "By default visitors can install the website like an app: it opens without the browser bar, straight into the toolbox. They can also save pages for use without a network - the start page of the toolbox, their remembered tools and every page they open afterwards. Nothing is stored on a device before a visitor installs the app or switches on \"Save offline\". The symbol of the app is the site icon (Customizer > Site Identity); without one the plugin brings its own. Switching off here also deletes the saved pages on the devices the next time they open the website (at the latest an hour later)."
+msgid "By default visitors can install the website like an app: it opens without the browser bar, straight into the toolbox. They can also save pages for use without a network - the start page of the toolbox, their remembered tools and every page they open afterwards. Nothing is stored on a device before a visitor installs the app or switches on \"Save offline\". Switching off here also deletes the saved pages on the devices the next time they open the website (at the latest an hour later)."
 msgstr ""
 
 #: functions/tools/settings.php
@@ -3320,4 +3320,101 @@ msgstr ""
 
 #: functions/meta-box/post-meta.php:67
 msgid "Fills the image of the card where the featured image is transparent, for example behind a logo. Empty: the card shows through."
+msgstr ""
+
+#: functions/tools/settings.php:135
+msgid "Symbol of the app"
+msgstr ""
+
+#: functions/tools/settings.php:135
+msgid "Shown on the home screen of smartphones and tablets and for the app on computers. Square, at least 512 × 512 pixels; SVG works too. When saving, every size the devices need is built from it. Empty: the site icon (Customizer > Site Identity), without one the symbol of the plugin."
+msgstr ""
+
+#: functions/tools/settings.php:136
+msgid "Background of the symbol"
+msgstr ""
+
+#: functions/tools/settings.php:136
+msgid "Fills the transparent parts of the image on iPhone, iPad and Android - iPhone and iPad would show them black. Computers show the image without background. Empty: the background at start (below), without one white."
+msgstr ""
+
+#: functions/tools/settings.php:138
+msgid "Size of the image in the symbol"
+msgstr ""
+
+#: functions/tools/settings.php:138
+msgid "On iPhone, iPad and Android. Android cuts the symbol into a circle or another shape: \"Automatic\" keeps the image within the part that every shape shows, an image without transparent parts reaches the edge of the symbol."
+msgstr ""
+
+#: functions/tools/settings.php:146
+msgid "Colour of the bar"
+msgstr ""
+
+#: functions/tools/settings.php:146
+msgid "Status bar and title bar of the app."
+msgstr ""
+
+#: functions/tools/settings.php:147
+msgid "Background at start"
+msgstr ""
+
+#: functions/tools/settings.php:147
+msgid "Shown around the symbol while the app starts."
+msgstr ""
+
+#: functions/tools/settings.php:42
+#, php-format
+msgid "Empty: %s, given by the theme."
+msgstr ""
+
+#: functions/tools/settings.php:42
+msgid "Empty: no colour."
+msgstr ""
+
+#: functions/tools/settings.php:226
+msgid "How the symbol looks"
+msgstr ""
+
+#: functions/tools/settings.php:227
+msgid "Android"
+msgstr ""
+
+#: functions/tools/settings.php:228
+msgid "iPhone and iPad"
+msgstr ""
+
+#: functions/tools/settings.php:229
+msgid "Computer"
+msgstr ""
+
+#: functions/tools/settings.php:230
+msgid "Building the symbols …"
+msgstr ""
+
+#: functions/tools/settings.php:231
+msgid "No symbols could be built from this image: it cannot be loaded or read here. Choose another image - PNG, JPEG, WebP, or SVG with width and height."
+msgstr ""
+
+#: functions/tools/settings.php:251
+msgid "The symbol of the app could not be saved, the previous one stays. Please save again."
+msgstr ""
+
+#: functions/tools/settings.php:255
+msgid "The site icon is an SVG. iPhone and iPad cannot show it on the home screen. Choose a symbol for the app below (Web app) - it can be the same SVG, the sizes the devices need are built from it."
+msgstr ""
+
+#: functions/plugin/settings-fields.php:94
+msgid "Choose an image"
+msgstr ""
+
+#: functions/plugin/settings-fields.php:95
+msgid "Use this image"
+msgstr ""
+
+#: functions/plugin/settings-fields.php:139
+msgid "Choose image"
+msgstr ""
+
+#: functions/plugin/settings-fields.php:140
+msgid "Remove image"
 msgstr ""

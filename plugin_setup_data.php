@@ -189,6 +189,11 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "tool_app_off" => false,
             "tool_app_name" => "",
             "tool_app_short_name" => "",
+            "tool_app_icon" => 0,
+            "tool_app_icon_bg" => "",
+            "tool_app_icon_size" => "auto",
+            "tool_app_theme_color" => "",
+            "tool_app_background_color" => "",
 
             // Errors and solutions
             "solution_catalog_scope" => "own",
