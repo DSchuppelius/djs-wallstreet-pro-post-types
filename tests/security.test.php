@@ -115,6 +115,13 @@ function sanitize_key(string $key): string {
 function sanitize_text_field(string $text): string {
     return trim(preg_replace("/[\r\n\t ]+/", " ", strip_tags($text)));
 }
+// Wie in WordPress: leer bleibt leer, ein gueltiger Wert kommt unveraendert zurueck, sonst nichts (null)
+function sanitize_hex_color($color) {
+    if ($color === "") {
+        return "";
+    }
+    return preg_match('|^#([A-Fa-f0-9]{3}){1,2}$|', $color) ? $color : null;
+}
 function register_taxonomy(...$args): void {
 }
 function get_terms(...$args): array {
@@ -280,6 +287,30 @@ wallstreet_meta_save(20);
 check("Metabox: Kaestchen ohne Haken ist aus", $meta[20]["fb_meta_save_chkbx"], "");
 check("Metabox: fehlendes Textfeld bleibt", $meta[20]["designation_meta_save"], "Chef");
 check("Metabox: wp_unslash", $meta[20]["fb_meta_save"], "O'Brien");
+
+// Farbfeld (Bildhintergrund der Services): nur Hex-Farben, "Leeren" und Unsinn heissen keine Farbe
+$post_types[30] = SERVICE_POST_TYPE;
+$meta[30] = ["service_image_bg" => "#123456", "service_readmore_text" => "Mehr"];
+$_POST = ["wallstreet_meta_nonce" => "ok:wallstreet_meta_save_30", "service_image_bg" => " #20364B "];
+wallstreet_meta_save(30);
+check("Metabox: Farbe wird gespeichert", $meta[30]["service_image_bg"], "#20364B");
+check("Metabox: anderes Feld des Services bleibt", $meta[30]["service_readmore_text"], "Mehr");
+$_POST = ["wallstreet_meta_nonce" => "ok:wallstreet_meta_save_30", "service_image_bg" => "#abc"];
+wallstreet_meta_save(30);
+check("Metabox: Kurzform der Farbe", $meta[30]["service_image_bg"], "#abc");
+foreach (["red", "#12345", "#1234567", "#12345g", "url(x)", "#fff;background:url(x)", "#fff\"><b>"] as $bad) {
+    $_POST = ["wallstreet_meta_nonce" => "ok:wallstreet_meta_save_30", "service_image_bg" => $bad];
+    wallstreet_meta_save(30);
+    check("Metabox: keine Farbe aus " . $bad, $meta[30]["service_image_bg"], "");
+}
+$meta[30]["service_image_bg"] = "#123456";
+$_POST = ["wallstreet_meta_nonce" => "ok:wallstreet_meta_save_30", "service_image_bg" => ""];
+wallstreet_meta_save(30);
+check("Metabox: Leeren entfernt die Farbe", $meta[30]["service_image_bg"], "");
+$meta[30]["service_image_bg"] = "#123456";
+$_POST = ["wallstreet_meta_nonce" => "ok:wallstreet_meta_save_30"];
+wallstreet_meta_save(30);
+check("Metabox: fehlendes Farbfeld bleibt", $meta[30]["service_image_bg"], "#123456");
 $_POST = [];
 
 /* ---------- Layout-Manager ---------- */

@@ -52,6 +52,7 @@ function wallstreet_meta_service() {
     $meta_service_target = sanitize_text_field(get_post_meta(get_the_ID(), "meta_service_target", true));
     $service_description_text = sanitize_text_field(get_post_meta(get_the_ID(), "service_description_text", true));
     $service_readmore_text = sanitize_text_field(get_post_meta(get_the_ID(), "service_readmore_text", true));
+    $service_image_bg = (string) sanitize_hex_color((string) get_post_meta(get_the_ID(), "service_image_bg", true));
     ?>
     <p><h4 class="heading">
         <?php esc_html_e("Icon", DJS_POSTTYPE_PLUGIN); echo " " . esc_html__("(Using font awesome icons name) like:", DJS_POSTTYPE_PLUGIN) . " fa-rub."; ?>
@@ -59,6 +60,11 @@ function wallstreet_meta_service() {
     </h4></p>
     <p><input type="checkbox" id="service_icon_target" name="service_icon_target" <?php if ($service_icon_target) { echo "checked"; } ?> ><?php esc_html_e("To enable service icon check mark the checkbox", DJS_POSTTYPE_PLUGIN); ?></p>
     <p><input class="inputwidth" name="service_icon_image" id="service_icon_image" placeholder="<?php esc_attr_e("Icon", DJS_POSTTYPE_PLUGIN); ?>" type="text" value="<?php if (!empty($service_icon_image)) { echo esc_attr($service_icon_image); } ?>"></input></p>
+
+    <?php /* Farbe hinter dem Beitragsbild der Karte: fuer Bilder mit durchsichtigen Stellen, etwa ein Logo */ ?>
+    <p><h4 class="heading"><label for="service_image_bg"><?php esc_html_e("Image background", DJS_POSTTYPE_PLUGIN); ?></label></h4></p>
+    <p><input class="djs-color-field" name="service_image_bg" id="service_image_bg" type="text" value="<?php echo esc_attr($service_image_bg); ?>" aria-describedby="service_image_bg_desc"></p>
+    <p class="description" id="service_image_bg_desc"><?php esc_html_e("Fills the image of the card where the featured image is transparent, for example behind a logo. Empty: the card shows through.", DJS_POSTTYPE_PLUGIN); ?></p>
 
     <p><h4 class="heading"><?php esc_html_e("Link", DJS_POSTTYPE_PLUGIN); ?></h4></p>
     <p><input class="inputwidth" name="meta_service_link" id="meta_service_link" placeholder="<?php esc_attr_e("Link", DJS_POSTTYPE_PLUGIN); ?>" type="text" value="<?php if (!empty($meta_service_link)) { echo esc_attr($meta_service_link); } ?>"></input></p>
@@ -184,10 +190,12 @@ function wallstreet_meta_partner() {
     <p><label><?php esc_html_e("Upload partner image using feature image. Best fit scenario is using 130 X 130 px image.", DJS_POSTTYPE_PLUGIN); ?></label></p>
 <?php }
 
-// Felder der Metaboxen je Inhaltstyp: Meta-Schluessel => [Formularfeld, Kaestchen?]
+// Felder der Metaboxen je Inhaltstyp: Meta-Schluessel => [Formularfeld, Art]. Arten: "text", "box"
+// (Kaestchen), "color" (Hex-Farbe aus dem Farbwaehler, sonst leer).
 function wallstreet_meta_fields(): array {
-    $text = static fn(string $field): array => [$field, false];
-    $box = static fn(string $field): array => [$field, true];
+    $text = static fn(string $field): array => [$field, "text"];
+    $box = static fn(string $field): array => [$field, "box"];
+    $color = static fn(string $field): array => [$field, "color"];
     return [
         SLIDER_POST_TYPE => [
             "slider_title" => $text("slider_title"),
@@ -203,6 +211,7 @@ function wallstreet_meta_fields(): array {
             "meta_service_target" => $box("meta_service_target"),
             "service_description_text" => $text("service_description_text"),
             "service_readmore_text" => $text("service_readmore_text"),
+            "service_image_bg" => $color("service_image_bg"),
         ],
         PORTFOLIO_POST_TYPE => [
             "portfolio_client_project_title" => $text("portfolio_client_project_title"),
@@ -269,13 +278,30 @@ function wallstreet_meta_save($post_id) {
     if ($nonce === "" || !wp_verify_nonce($nonce, "wallstreet_meta_save_" . $post_id) || !current_user_can("edit_post", $post_id)) {
         return;
     }
-    foreach (wallstreet_meta_fields()[get_post_type($post_id)] ?? [] as $meta_key => [$field, $checkbox]) {
+    foreach (wallstreet_meta_fields()[get_post_type($post_id)] ?? [] as $meta_key => [$field, $kind]) {
         $sent = isset($_POST[$field]) && is_string($_POST[$field]);
         // Textfelder schickt das Formular immer mit - fehlt eines, bleibt der Wert stehen. Ein nicht
         // angehaktes Kaestchen schickt der Browser nie: Dann ist es aus.
-        if (!$sent && !$checkbox) {
+        if (!$sent && $kind !== "box") {
             continue;
         }
-        update_post_meta($post_id, $meta_key, $sent ? sanitize_text_field(wp_unslash($_POST[$field])) : "");
+        $value = $sent ? sanitize_text_field(wp_unslash($_POST[$field])) : "";
+        // Farben nur als Hex-Wert ("#rgb", "#rrggbb"); alles andere, auch "Leeren" im Farbwaehler, heisst: keine Farbe
+        if ($kind === "color") {
+            $value = (string) sanitize_hex_color($value);
+        }
+        update_post_meta($post_id, $meta_key, $value);
     }
-} ?>
+}
+
+// Farbfelder der Metaboxen (class "djs-color-field"): der Farbwaehler von WordPress, wie im Customizer
+// des Themes. Nur beim Bearbeiten eines Services, dem einzigen Typ mit Farbfeld.
+add_action("admin_enqueue_scripts", function (string $hook): void {
+    $screen = function_exists("get_current_screen") ? get_current_screen() : null;
+    if (!in_array($hook, ["post.php", "post-new.php"], true) || !$screen || $screen->post_type !== SERVICE_POST_TYPE) {
+        return;
+    }
+    $js = "js/admin/color-fields.js";
+    wp_enqueue_style("wp-color-picker");
+    wp_enqueue_script("djs-color-fields", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . $js, ["wp-color-picker"], (string) @filemtime(DJS_POSTTYPE_PLUGIN_ASSETS_PATH . $js), true);
+}); ?>

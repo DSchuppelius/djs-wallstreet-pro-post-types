@@ -1,5 +1,15 @@
 ### Versionhistory
 
+#### Version 1.36.0:
+
+    1. Services: new field "Image background" with the colour picker of WordPress. It fills the image of the
+       card where the featured image is transparent, for example behind a logo. Empty (the default): the card
+       shows through as before. DJS-Wallstreet-Pro 3.84.0 shows it
+    2. The fields of the meta boxes know a third kind besides text and checkbox: colours. Only a hex colour
+       is saved ("#rgb", "#rrggbb"), anything else means no colour
+    3. Translated into German
+    4. Tests: colour field (tests/security.test.php)
+
 #### Version 1.35.2:
 
     1. .htaccess: Git data, tests and command line scripts are no longer delivered by Apache (404).

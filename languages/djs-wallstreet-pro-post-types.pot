@@ -3313,3 +3313,11 @@ msgstr ""
 #, php-format
 msgid "%d videos"
 msgstr ""
+
+#: functions/meta-box/post-meta.php:65
+msgid "Image background"
+msgstr ""
+
+#: functions/meta-box/post-meta.php:67
+msgid "Fills the image of the card where the featured image is transparent, for example behind a logo. Empty: the card shows through."
+msgstr ""
