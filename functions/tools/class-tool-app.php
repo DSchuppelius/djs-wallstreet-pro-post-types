@@ -14,7 +14,7 @@
 defined('ABSPATH') or die('Hm, Are you ok?');
 
 final class DJS_Tool_App {
-    /** Parameter der drei Adressen: ?djs_app=manifest|sw|offline */
+    /** Parameter der Adressen: ?djs_app=manifest|sw|offline|icon|launch */
     const QUERY = "djs_app";
     /** Antwort-Header fuer Seiten, die der Service Worker nicht speichern darf (Wert "no") */
     const HEADER = "X-DJS-App-Cache";
@@ -28,6 +28,21 @@ final class DJS_Tool_App {
     const ICONS = ["any-192" => 192, "any-512" => 512, "maskable-512" => 512, "apple-180" => 180];
     /** Groesste angenommene Datei je Symbol (Bytes) */
     const ICON_BYTES = 1048576;
+    /**
+     * Ladebildschirm auf iPhone und iPad (apple-touch-startup-image): Safari zeigt ein Startbild nur, wenn es genau
+     * so gross ist wie der Bildschirm - je Geraetegroesse und Ausrichtung eines. Die Groessen stehen in dieser Datei
+     * (CSS-Pixel im Hochformat, Pixeldichte, ob das Geraet auch quer startet, welche Geraete es sind). Die Bilder
+     * setzt der Server bei Abruf aus Hintergrund und Logo zusammen (launch_png); gespeichert wird nur das Logo.
+     */
+    const LAUNCH_FILE = "app-launch-screens.json";
+    /** Laengste Seite des Logos, das die Einstellungsseite hochlaedt (Pixel) */
+    const LAUNCH_EDGE = 1024;
+    /** Groesste angenommene Datei des Logos (Bytes) - unter den 2 MB, die PHP ohne eigene Einstellung annimmt */
+    const LAUNCH_BYTES = 1572864;
+    /** Anteil des Logos an der kuerzeren Seite des Bildschirms, ohne Wahl: etwa so gross, wie Android das Symbol zeigt */
+    const LAUNCH_SHARE = 0.3;
+    /** Fassung des Zusammensetzens: Aendert es sich, kommen die Startbilder unter neuer Adresse */
+    const LAUNCH_METHOD = "1";
 
     /**
      * Manifest aus den Angaben der Seite. $site:
@@ -233,6 +248,140 @@ final class DJS_Tool_App {
     }
 
     /**
+     * Bildschirme aus LAUNCH_FILE (oder $data): [["width", "height", "ratio", "landscape"], ...], Breite und Hoehe in
+     * CSS-Pixeln im Hochformat. Eintraege ohne ganze Zahlen, quer statt hoch oder mit unmoeglicher Dichte fallen heraus.
+     */
+    public static function launch_screens(?array $data = null): array {
+        if ($data === null) {
+            $json = @file_get_contents(__DIR__ . "/" . self::LAUNCH_FILE);
+            $data = is_string($json) ? json_decode($json, true) : null;
+        }
+        $screens = [];
+        foreach (is_array($data) ? $data : [] as $entry) {
+            $width = is_array($entry) ? $entry["width"] ?? null : null;
+            $height = is_array($entry) ? $entry["height"] ?? null : null;
+            $ratio = is_array($entry) ? $entry["ratio"] ?? null : null;
+            if (!is_int($width) || !is_int($height) || !is_int($ratio) || $width < 1 || $height < $width || $ratio < 1 || $ratio > 4) {
+                continue;
+            }
+            $screens[] = ["width" => $width, "height" => $height, "ratio" => $ratio, "landscape" => !empty($entry["landscape"])];
+        }
+        return $screens;
+    }
+
+    /**
+     * Startbilder fuer die Bildschirme: [["size" => "1290x2796", "width", "height" (Pixel), "media"], ...]. media ist die
+     * Abfrage, mit der Safari das Bild waehlt; quer gilt dieselbe mit orientation: landscape - device-width und
+     * device-height bleiben dabei die des Hochformats. Jede Groesse einmal (die erste Abfrage gewinnt).
+     */
+    public static function launch_images(array $screens): array {
+        $images = [];
+        foreach ($screens as $screen) {
+            $media = sprintf("screen and (device-width: %dpx) and (device-height: %dpx) and (-webkit-device-pixel-ratio: %d)", $screen["width"], $screen["height"], $screen["ratio"]);
+            $width = $screen["width"] * $screen["ratio"];
+            $height = $screen["height"] * $screen["ratio"];
+            $variants = [[$width, $height, "portrait"]];
+            if ($screen["landscape"]) {
+                $variants[] = [$height, $width, "landscape"];
+            }
+            foreach ($variants as [$w, $h, $orientation]) {
+                $size = $w . "x" . $h;
+                if (!isset($images[$size])) {
+                    $images[$size] = ["size" => $size, "width" => $w, "height" => $h, "media" => $media . " and (orientation: " . $orientation . ")"];
+                }
+            }
+        }
+        return array_values($images);
+    }
+
+    /** Das Startbild der Groesse $size ("1290x2796") aus $images (launch_images) - oder null, wenn es keins dafuer gibt. */
+    public static function launch_image(string $size, array $images): ?array {
+        foreach ($images as $image) {
+            if ($image["size"] === $size) {
+                return $image;
+            }
+        }
+        return null;
+    }
+
+    /** Anteil des Logos aus der Einstellung ("30%"): 0,1 bis 0,9, sonst LAUNCH_SHARE. */
+    public static function launch_share(string $setting): float {
+        if (!preg_match('~^(\d{1,2})\s*%$~', trim($setting), $match)) {
+            return self::LAUNCH_SHARE;
+        }
+        $share = (int) $match[1] / 100;
+        return $share >= 0.1 && $share <= 0.9 ? $share : self::LAUNCH_SHARE;
+    }
+
+    /** Logo des Ladebildschirms, wie die Einstellungsseite es hochlaedt: PNG bis LAUNCH_BYTES, laengste Seite bis LAUNCH_EDGE, sonst null. */
+    public static function launch_logo(string $png): ?string {
+        if (strlen($png) > self::LAUNCH_BYTES || strncmp($png, "\x89PNG\r\n\x1a\n", 8) !== 0) {
+            return null;
+        }
+        $info = @getimagesizefromstring($png);
+        return is_array($info) && $info[2] === IMAGETYPE_PNG && $info[0] >= 1 && $info[1] >= 1 && max($info[0], $info[1]) <= self::LAUNCH_EDGE ? $png : null;
+    }
+
+    /**
+     * Hochgeladenes Logo aus dem Upload-Feld djs_app_launch, so wie PHP es in $_FILES ablegt. $read liest die Datei
+     * (is_uploaded_file) oder gibt null. null, wenn das Feld fehlt (nichts geschickt) - "", wenn es kam, die Datei
+     * aber nicht durchging (Fehler beim Hochladen, zu gross, nicht lesbar), sonst ihr Inhalt.
+     */
+    public static function launch_upload($file, callable $read): ?string {
+        if (!is_array($file) || !array_key_exists("tmp_name", $file)) {
+            return null;
+        }
+        $tmp = $file["tmp_name"];
+        if (!is_string($tmp) || $tmp === "" || (int) ($file["error"] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || (int) ($file["size"] ?? 0) > self::LAUNCH_BYTES) {
+            return "";
+        }
+        $content = $read($tmp);
+        return is_string($content) ? $content : "";
+    }
+
+    /**
+     * Kennung der Startbilder, Teil ihrer Adresse: Aendern sich Logo ($logo: dessen Kennung, leer ohne Logo),
+     * Hintergrund oder Groesse, kommen sie unter neuer Adresse - Safari holt sie beim naechsten Hinzufuegen neu.
+     */
+    public static function launch_version(string $logo, string $background, float $share): string {
+        return substr(md5(self::LAUNCH_METHOD . "|" . $logo . "|" . self::color($background) . "|" . sprintf("%.2f", $share)), 0, 12);
+    }
+
+    /** Kann der Server Startbilder zusammensetzen? Dafuer braucht er GD mit PNG. */
+    public static function launch_supported(): bool {
+        return function_exists("imagecreatetruecolor") && function_exists("imagecreatefromstring") && function_exists("imagecopyresampled") && function_exists("imagepng");
+    }
+
+    /**
+     * Startbild $width x $height Pixel als PNG: der Hintergrund, darauf das Logo mittig, eingepasst in ein Quadrat
+     * mit dem Anteil $share an der kuerzeren Seite. Ohne Logo - oder wenn es sich nicht lesen laesst - nur der
+     * Hintergrund: Auch das ist besser als der weisse Bildschirm, den iPhone und iPad sonst zeigen. null ohne GD.
+     */
+    public static function launch_png(int $width, int $height, string $background, string $logo, float $share): ?string {
+        if (!self::launch_supported() || $width < 1 || $height < 1) {
+            return null;
+        }
+        $canvas = imagecreatetruecolor($width, $height);
+        if ($canvas === false) {
+            return null;
+        }
+        [$red, $green, $blue] = self::rgb(self::color($background) ?: "#ffffff");
+        imagefilledrectangle($canvas, 0, 0, $width - 1, $height - 1, (int) imagecolorallocate($canvas, $red, $green, $blue));
+        $source = $logo !== "" ? @imagecreatefromstring($logo) : false;
+        if ($source !== false) {
+            $fit = (min($width, $height) * max(0.0, min(1.0, $share))) / max(imagesx($source), imagesy($source));
+            $w = max(1, (int) round(imagesx($source) * $fit));
+            $h = max(1, (int) round(imagesy($source) * $fit));
+            imagealphablending($canvas, true);
+            imagecopyresampled($canvas, $source, intdiv($width - $w, 2), intdiv($height - $h, 2), 0, 0, $w, $h, imagesx($source), imagesy($source));
+        }
+        ob_start();
+        $written = imagepng($canvas, null, 6);
+        $png = (string) ob_get_clean();
+        return $written && $png !== "" ? $png : null;
+    }
+
+    /**
      * Eintraege des Manifests fuer ein Website-Icon: [[src, sizes, type, purpose], ...]. $urls: Kantenlaenge =>
      * Adresse, wie WordPress sie liefert. Ein SVG hat keine Groessen - WordPress gibt fuer jede dieselbe Datei:
      * ein Eintrag mit "any" statt Groessen, die nicht stimmen.
@@ -373,6 +522,15 @@ final class DJS_Tool_App {
             "default_port" => $port === $default,
             "path" => ($parts["path"] ?? "") === "" ? "/" : $parts["path"],
         ];
+    }
+
+    /** Rot, Gruen, Blau einer Farbe "#rrggbb" oder "#rgb" (wie color sie liefert). */
+    private static function rgb(string $hex): array {
+        $hex = ltrim($hex, "#");
+        if (strlen($hex) === 3) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+        return [(int) hexdec(substr($hex, 0, 2)), (int) hexdec(substr($hex, 2, 2)), (int) hexdec(substr($hex, 4, 2))];
     }
 
     /** Einzeiliger Text ohne Tags und HTML-Zeichen. */

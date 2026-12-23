@@ -135,7 +135,7 @@ function djs_tool_settings_fields(): array {
                 "tool_app_icon" => ["image", __("Symbol of the app", DJS_POSTTYPE_PLUGIN), __("Shown on the home screen of smartphones and tablets and for the app on computers. Square, at least 512 × 512 pixels; SVG works too. When saving, every size the devices need is built from it. Empty: the site icon (Customizer > Site Identity), without one the symbol of the plugin.", DJS_POSTTYPE_PLUGIN)],
                 "tool_app_icon_bg" => ["color", __("Background of the symbol", DJS_POSTTYPE_PLUGIN), __("Fills the transparent parts of the image on iPhone, iPad and Android - iPhone and iPad would show them black. Computers show the image without background. Empty: the background at start (below), without one white.", DJS_POSTTYPE_PLUGIN)],
                 // Schluessel mit Prozentzeichen: rein numerische wuerde PHP zu Zahlen machen (siehe tool_home_autoplay)
-                "tool_app_icon_size" => ["select", __("Size of the image in the symbol", DJS_POSTTYPE_PLUGIN), __("On iPhone, iPad and Android. Android cuts the symbol into a circle or another shape: \"Automatic\" keeps the image within the part that every shape shows, an image without transparent parts reaches the edge of the symbol.", DJS_POSTTYPE_PLUGIN), [
+                "tool_app_icon_size" => ["select", __("Size of the image in the symbol", DJS_POSTTYPE_PLUGIN), __("On iPhone, iPad and Android. Android cuts the symbol into a circle or another shape, on its loading screen even into the inner two thirds: \"Automatic\" keeps the image within the part that every shape shows there, an image without transparent parts reaches the edge of the symbol.", DJS_POSTTYPE_PLUGIN), [
                     "auto" => __("Automatic", DJS_POSTTYPE_PLUGIN),
                     "100%" => "100 %",
                     "90%" => "90 %",
@@ -144,7 +144,24 @@ function djs_tool_settings_fields(): array {
                     "60%" => "60 %",
                 ]],
                 "tool_app_theme_color" => ["color", __("Colour of the bar", DJS_POSTTYPE_PLUGIN), __("Status bar and title bar of the app.", DJS_POSTTYPE_PLUGIN) . " " . $app_color("theme_color")],
-                "tool_app_background_color" => ["color", __("Background at start", DJS_POSTTYPE_PLUGIN), __("Shown around the symbol while the app starts.", DJS_POSTTYPE_PLUGIN) . " " . $app_color("background_color")],
+            ],
+        ],
+        // Ladebildschirm: Android baut ihn selbst aus Symbol und Hintergrund, iPhone und iPad zeigen Startbilder
+        // (functions/tools/app.php, Abschnitt Ladebildschirm)
+        "app_launch" => [
+            "title" => __("Loading screen of the app", DJS_POSTTYPE_PLUGIN),
+            "fields" => [
+                "tool_app_background_color" => ["color", __("Background at start", DJS_POSTTYPE_PLUGIN), __("Fills the screen while the app starts, on every device.", DJS_POSTTYPE_PLUGIN) . " " . $app_color("background_color")],
+                "tool_app_launch" => ["image", __("Logo on the loading screen", DJS_POSTTYPE_PLUGIN), __("Shown in the middle of the loading screen on iPhone and iPad - also a wide logo with lettering; SVG works too. When saving, it is prepared for every screen size. Empty: the image of the symbol of the app, without one the site icon. Android builds its loading screen itself from the symbol of the app and the background - it has no place for another logo.", DJS_POSTTYPE_PLUGIN)],
+                "tool_app_launch_size" => ["select", __("Size of the logo", DJS_POSTTYPE_PLUGIN), __("Width of the logo in relation to the shorter side of the screen, on iPhone and iPad. 30 % is about as big as Android shows the symbol.", DJS_POSTTYPE_PLUGIN), [
+                    "20%" => "20 %",
+                    "30%" => "30 %",
+                    "40%" => "40 %",
+                    "50%" => "50 %",
+                    "60%" => "60 %",
+                    "70%" => "70 %",
+                    "80%" => "80 %",
+                ]],
             ],
         ],
         "urls" => [
@@ -189,6 +206,10 @@ add_action("admin_post_" . DJS_TOOL_SETTINGS_PAGE, function (): void {
     $icons = djs_app_icon_uploads();
     $signature = isset($_POST["djs_app_icon_signature"]) && is_string($_POST["djs_app_icon_signature"]) ? wp_unslash($_POST["djs_app_icon_signature"]) : "";
     $icon_saved = djs_app_icon_save((int) ($options["tool_app_icon"] ?? 0), $icons, $signature);
+    // Logo des Ladebildschirms, ebenso gebaut; ohne Bild dafuer faellt es weg
+    $launch_signature = isset($_POST["djs_app_launch_signature"]) && is_string($_POST["djs_app_launch_signature"]) ? wp_unslash($_POST["djs_app_launch_signature"]) : "";
+    $launch_source = djs_app_launch_source((int) ($options["tool_app_launch"] ?? 0), (int) ($options["tool_app_icon"] ?? 0));
+    $launch_saved = djs_app_launch_save($launch_source, djs_app_launch_upload(), $launch_signature);
 
     $order = [];
     $rows = isset($_POST["djs_tool_area_order"]) && is_array($_POST["djs_tool_area_order"]) ? wp_unslash($_POST["djs_tool_area_order"]) : [];
@@ -201,7 +222,7 @@ add_action("admin_post_" . DJS_TOOL_SETTINGS_PAGE, function (): void {
 
     // Adressen koennen sich geaendert haben: Index mit den neuen Links am Ende der Anfrage neu bauen.
     djs_tools_schedule_rebuild();
-    wp_safe_redirect(djs_tool_settings_url(["updated" => 1] + ($icon_saved === false ? ["icon_error" => 1] : [])));
+    wp_safe_redirect(djs_tool_settings_url(["updated" => 1] + ($icon_saved === false ? ["icon_error" => 1] : []) + ($launch_saved === false ? ["launch_error" => 1] : [])));
     exit;
 });
 
@@ -216,19 +237,33 @@ function djs_tool_settings_app_icon_script(): void {
             "bg" => "djs-tool-tool_app_icon_bg",
             "size" => "djs-tool-tool_app_icon_size",
             "background" => "djs-tool-tool_app_background_color",
+            "launch" => "djs-tool-tool_app_launch",
+            "launchSize" => "djs-tool-tool_app_launch_size",
         ],
         "icons" => DJS_Tool_App::ICONS,
         // Hintergrund beim Start ohne eigene Einstellung (Theme); ohne einen Weiss
         "themeBackground" => DJS_Tool_App::color((string) (djs_app_site_defaults()["background_color"] ?? "")),
         // Woraus der gespeicherte Satz entstand: Bleiben Bild, Farbe und Groesse, wird beim Speichern nichts neu gebaut
         "signature" => $set ? (string) ($set["signature"] ?? "") : "",
+        "launch" => [
+            // Website-Icon fuer den Ladebildschirm, wenn weder dafuer noch fuer das Symbol ein Bild gewaehlt ist
+            "siteIcon" => has_site_icon() ? (string) get_site_icon_url(512) : "",
+            "edge" => DJS_Tool_App::LAUNCH_EDGE,
+            "bytes" => DJS_Tool_App::LAUNCH_BYTES,
+            // Kuerzeste Seite des groessten Bildschirms (Pixel): So gross muss das Logo bei 100 % sein
+            "screen" => array_reduce(djs_app_launch_images(), static fn(int $max, array $image): int => max($max, min($image["width"], $image["height"])), 0),
+            "signature" => (string) ((djs_app_launch_logo() ?? [])["signature"] ?? ""),
+        ],
         "labels" => [
             "preview" => __("How the symbol looks", DJS_POSTTYPE_PLUGIN),
             "android" => __("Android", DJS_POSTTYPE_PLUGIN),
             "apple" => __("iPhone and iPad", DJS_POSTTYPE_PLUGIN),
             "computer" => __("Computer", DJS_POSTTYPE_PLUGIN),
+            "launchPreview" => __("How the loading screen looks", DJS_POSTTYPE_PLUGIN),
             "building" => __("Building the symbols …", DJS_POSTTYPE_PLUGIN),
             "error" => __("No symbols could be built from this image: it cannot be loaded or read here. Choose another image - PNG, JPEG, WebP, or SVG with width and height.", DJS_POSTTYPE_PLUGIN),
+            "launchBuilding" => __("Preparing the loading screen …", DJS_POSTTYPE_PLUGIN),
+            "launchError" => __("No loading screen could be prepared from this image: it cannot be loaded or read here. Choose another image - PNG, JPEG, WebP, or SVG with width and height.", DJS_POSTTYPE_PLUGIN),
         ],
     ]);
 }
@@ -249,6 +284,12 @@ function djs_tool_settings_page(): void {
         <?php } ?>
         <?php if (!empty($_GET["icon_error"])) { ?>
             <div class="notice notice-error"><p><?php esc_html_e("The symbol of the app could not be saved, the previous one stays. Please save again.", DJS_POSTTYPE_PLUGIN); ?></p></div>
+        <?php } ?>
+        <?php if (!empty($_GET["launch_error"])) { ?>
+            <div class="notice notice-error"><p><?php esc_html_e("The logo of the loading screen could not be saved, the previous one stays. Please save again.", DJS_POSTTYPE_PLUGIN); ?></p></div>
+        <?php } ?>
+        <?php if (djs_app_enabled() && !DJS_Tool_App::launch_supported()) { ?>
+            <div class="notice notice-warning"><p><?php esc_html_e("The server lacks the image library GD (with PNG). Without it, iPhone and iPad show a white screen instead of the loading screen while the app starts.", DJS_POSTTYPE_PLUGIN); ?></p></div>
         <?php } ?>
         <?php // Ein SVG als Website-Icon nehmen iPhone und iPad nicht fuer den Startbildschirm, Android nur zum Teil
         if (djs_app_enabled() && !djs_app_icon_set() && has_site_icon() && DJS_Tool_App::image_type((string) get_site_icon_url(512)) === "image/svg+xml") { ?>

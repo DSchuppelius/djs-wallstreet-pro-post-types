@@ -11,10 +11,12 @@ defined('ABSPATH') or die('Hm, Are you ok?');
 
 // Web-App der Website (Anleitung: docs/APP.md): Besucher koennen die Website wie eine App
 // installieren - sie startet ohne Browserleiste in der Toolbox - und Seiten fuer unterwegs ohne
-// Netz speichern. Drei Adressen, alle an der Startadresse der Website:
+// Netz speichern. Die Adressen, alle an der Startadresse der Website:
 //   ?djs_app=manifest  Manifest in der Sprache der Adresse (Name, Start, Symbole, Farben)
 //   ?djs_app=sw        Service Worker - immer an der Wurzel, damit er fuer alle Sprachen im Verzeichnis gilt
 //   ?djs_app=offline   Ersatzseite, wenn eine Seite ohne Netz noch nicht gespeichert ist
+//   ?djs_app=icon      Symbol aus den Einstellungen (Toolbox > Einstellungen > Web-App)
+//   ?djs_app=launch    Startbild fuer den Ladebildschirm auf iPhone und iPad
 // Der Service Worker startet erst, wenn jemand die App installiert oder "Offline speichern"
 // einschaltet (assets/js/djs-app.js, die Knoepfe baut das Theme). Vorher legt die Website nichts
 // auf dem Geraet ab. Abschalten: Toolbox > Einstellungen > Web-App.
@@ -138,34 +140,37 @@ function djs_app_icons(): array {
 
 // Die Symbole baut die Einstellungsseite im Browser aus dem gewaehlten Bild (assets/js/admin/app-icon.js):
 // Der kann jedes Bild der Mediathek zeichnen, auch ein SVG, das auf dem Server nicht jede Bildbibliothek kann.
-// Gespeichert werden sie in einer eigenen Option (nicht geladen, solange niemand sie braucht) und ueber
-// ?djs_app=icon ausgeliefert - nicht als Datei in uploads, wo ein Plugin fuer WebP sie sonst umwandeln koennte.
+// Ausgeliefert werden sie ueber ?djs_app=icon - nicht als Datei in uploads, wo ein Plugin fuer WebP sie sonst
+// umwandeln koennte. Gespeichert in zwei Optionen: die Angaben (Fassung, Quelle, Signatur), die jede Seite fuer
+// ihren Kopf braucht, klein und mit den anderen geladen - die Bilder getrennt, geladen nur fuer ?djs_app=icon.
 const DJS_APP_ICON_OPTION = "djs_app_icons";
+const DJS_APP_ICON_FILES_OPTION = "djs_app_icon_files";
 
 /**
  * Der gespeicherte Satz Symbole, solange in den Einstellungen ein Bild gewaehlt ist:
- * ["version" => Kennung, "source" => ID des Bilds, "files" => [Name => PNG als base64]], sonst null.
+ * ["version" => Kennung, "source" => ID des Bilds, "signature" => woraus er entstand], sonst null.
+ * Ohne eigenen Zwischenspeicher: WordPress haelt jede gelesene Option ohnehin fuer die Anfrage fest.
  */
 function djs_app_icon_set(): ?array {
-    static $set = false;
-    if ($set !== false) {
-        return $set;
-    }
-    $set = null;
     if ((int) djs_tool_setting("tool_app_icon", 0) <= 0) {
-        return $set;
+        return null;
     }
     $stored = get_option(DJS_APP_ICON_OPTION, []);
-    if (!is_array($stored) || !is_string($stored["version"] ?? null) || !is_array($stored["files"] ?? null)) {
-        return $set;
+    return is_array($stored) && is_string($stored["version"] ?? null) && $stored["version"] !== "" ? $stored : null;
+}
+
+/**
+ * Ein Symbol des Satzes als PNG, oder null. Die Bilder stehen in eigener Option; 1.37.0 legte sie noch zu den
+ * Angaben ("files") - solche Saetze gelten weiter, bis die Einstellungen das naechste Mal speichern.
+ */
+function djs_app_icon_png(string $name): ?string {
+    $set = djs_app_icon_set();
+    if (!$set || !isset(DJS_Tool_App::ICONS[$name])) {
+        return null;
     }
-    foreach (array_keys(DJS_Tool_App::ICONS) as $name) {
-        if (!is_string($stored["files"][$name] ?? null) || $stored["files"][$name] === "") {
-            return $set;
-        }
-    }
-    $set = $stored;
-    return $set;
+    $files = is_array($set["files"] ?? null) ? $set["files"] : get_option(DJS_APP_ICON_FILES_OPTION, []);
+    $png = is_array($files) && is_string($files[$name] ?? null) ? base64_decode($files[$name], true) : false;
+    return is_string($png) && $png !== "" ? $png : null;
 }
 
 /** Adresse eines Symbols aus dem Satz, an der Wurzel der Website (gilt fuer alle Sprachen). */
@@ -198,6 +203,7 @@ function djs_app_icon_uploads(): ?array {
 function djs_app_icon_save(int $source, $posted, string $signature = ""): ?bool {
     if ($source <= 0) {
         delete_option(DJS_APP_ICON_OPTION);
+        delete_option(DJS_APP_ICON_FILES_OPTION);
         return null;
     }
     if (!is_array($posted)) {
@@ -207,12 +213,118 @@ function djs_app_icon_save(int $source, $posted, string $signature = ""): ?bool 
     if ($set === null) {
         return false;
     }
+    // Zuerst die Bilder: Die Angaben nennen nie eine Fassung, deren Bilder noch fehlen
+    update_option(DJS_APP_ICON_FILES_OPTION, array_map("base64_encode", $set), false);
     update_option(DJS_APP_ICON_OPTION, [
         "version" => DJS_Tool_App::icon_version($set),
         "source" => $source,
         "signature" => DJS_Tool_App::icon_signature($signature),
-        "files" => array_map("base64_encode", $set),
-    ], false);
+    ], true);
+    return true;
+}
+
+// ---------- Ladebildschirm ----------
+
+// Android baut seinen Ladebildschirm selbst: das Symbol der App (maskable) auf dem Hintergrund beim Start, ein
+// eigenes Logo sieht es nicht vor. iPhone und iPad zeigen nur ein Startbild, das genau so gross ist wie der
+// Bildschirm (DJS_Tool_App::launch_images). Das Logo dafuer zeichnet die Einstellungsseite im Browser - auch aus
+// einem SVG - und laedt es hoch (assets/js/admin/app-icon.js). Die Startbilder setzt der Server bei Abruf mit GD
+// zusammen (?djs_app=launch): Gespeichert wird nur das Logo, nicht ein Bild je Bildschirm - wie bei den Symbolen
+// die Angaben fuer den Kopf jeder Seite getrennt vom Bild.
+const DJS_APP_LAUNCH_OPTION = "djs_app_launch";
+const DJS_APP_LAUNCH_FILE_OPTION = "djs_app_launch_file";
+
+/** Startbilder: [["size" => "1290x2796", "width", "height", "media"], ...]. Der Filter djs_app_launch_screens aendert die Bildschirme. */
+function djs_app_launch_images(): array {
+    static $images = null;
+    if ($images === null) {
+        $images = DJS_Tool_App::launch_images(DJS_Tool_App::launch_screens((array) apply_filters("djs_app_launch_screens", DJS_Tool_App::launch_screens())));
+    }
+    return $images;
+}
+
+/**
+ * Bild, aus dem das Logo entsteht (ID der Mediathek, 0 = keins): das eigene des Ladebildschirms, sonst das Symbol
+ * der App, sonst das Website-Icon. $launch und $icon: die Einstellungen, ohne Angabe die gespeicherten.
+ */
+function djs_app_launch_source(?int $launch = null, ?int $icon = null): int {
+    $launch = $launch ?? (int) djs_tool_setting("tool_app_launch", 0);
+    $icon = $icon ?? (int) djs_tool_setting("tool_app_icon", 0);
+    return $launch > 0 ? $launch : ($icon > 0 ? $icon : max(0, (int) get_option("site_icon", 0)));
+}
+
+/** Das gespeicherte Logo, solange es ein Bild dafuer gibt: ["version", "source", "signature"], sonst null. */
+function djs_app_launch_logo(): ?array {
+    $stored = get_option(DJS_APP_LAUNCH_OPTION, []);
+    $valid = is_array($stored) && is_string($stored["version"] ?? null) && $stored["version"] !== "";
+    return $valid && djs_app_launch_source() > 0 ? $stored : null;
+}
+
+/** Das Logo als PNG, leer ohne Logo. */
+function djs_app_launch_png(): string {
+    if (!djs_app_launch_logo()) {
+        return "";
+    }
+    $png = base64_decode((string) get_option(DJS_APP_LAUNCH_FILE_OPTION, ""), true);
+    return is_string($png) ? $png : "";
+}
+
+/** Hintergrund der Startbilder: der Hintergrund beim Start (Einstellung, Theme), sonst Weiss - wie auf Android. */
+function djs_app_launch_background(): string {
+    return DJS_Tool_App::color((string) (djs_app_site()["background_color"] ?? "")) ?: "#ffffff";
+}
+
+/** Anteil des Logos an der kuerzeren Seite des Bildschirms (Toolbox > Einstellungen > Ladebildschirm). */
+function djs_app_launch_share(): float {
+    return DJS_Tool_App::launch_share((string) djs_tool_setting("tool_app_launch_size", ""));
+}
+
+/** Kennung der Startbilder aus Logo, Hintergrund und Groesse. */
+function djs_app_launch_version(): string {
+    $logo = djs_app_launch_logo();
+    return DJS_Tool_App::launch_version($logo ? (string) $logo["version"] : "", djs_app_launch_background(), djs_app_launch_share());
+}
+
+/** Adresse eines Startbilds, an der Wurzel der Website (gilt fuer alle Sprachen). */
+function djs_app_launch_url(string $size, string $version): string {
+    return djs_app_root() . "?" . DJS_Tool_App::QUERY . "=launch&size=" . rawurlencode($size) . "&v=" . rawurlencode($version);
+}
+
+/** Logo, das das Formular der Einstellungen als Datei hochgeladen hat: null nichts gesendet, "" nicht durchgekommen. */
+function djs_app_launch_upload(): ?string {
+    return DJS_Tool_App::launch_upload($_FILES["djs_app_launch"] ?? null, static function (string $tmp): ?string {
+        if (!is_uploaded_file($tmp)) {
+            return null;
+        }
+        $content = file_get_contents($tmp);
+        return $content === false ? null : $content;
+    });
+}
+
+/**
+ * Speichert das Logo, das die Einstellungsseite gebaut hat. $source: Bild, aus dem es entsteht (djs_app_launch_source,
+ * 0 = keins, dann faellt das Logo weg), $posted: PNG (djs_app_launch_upload), $signature: woraus es entstand. Ergebnis
+ * wie djs_app_icon_save: true gespeichert, false unbrauchbar gesendet (das bisherige bleibt), null nichts gesendet.
+ */
+function djs_app_launch_save(int $source, ?string $posted, string $signature = ""): ?bool {
+    if ($source <= 0) {
+        delete_option(DJS_APP_LAUNCH_OPTION);
+        delete_option(DJS_APP_LAUNCH_FILE_OPTION);
+        return null;
+    }
+    if ($posted === null) {
+        return null;
+    }
+    $png = DJS_Tool_App::launch_logo($posted);
+    if ($png === null) {
+        return false;
+    }
+    update_option(DJS_APP_LAUNCH_FILE_OPTION, base64_encode($png), false);
+    update_option(DJS_APP_LAUNCH_OPTION, [
+        "version" => substr(md5($png), 0, 12),
+        "source" => $source,
+        "signature" => DJS_Tool_App::icon_signature($signature),
+    ], true);
     return true;
 }
 
@@ -275,7 +387,7 @@ add_action("wp_loaded", function (): void {
         return;
     }
     $what = sanitize_key(wp_unslash((string) $_GET[DJS_Tool_App::QUERY]));
-    if (!in_array($what, ["manifest", "sw", "offline", "icon"], true)) {
+    if (!in_array($what, ["manifest", "sw", "offline", "icon", "launch"], true)) {
         return;
     }
     // Nur an der Startadresse - unter jeder anderen Adresse bleibt der Parameter ohne Wirkung
@@ -312,8 +424,8 @@ add_action("wp_loaded", function (): void {
     if ($what === "icon") {
         $set = djs_app_icon_set();
         $name = isset($_GET["icon"]) && is_string($_GET["icon"]) ? sanitize_key(wp_unslash($_GET["icon"])) : "";
-        $png = $set && isset(DJS_Tool_App::ICONS[$name]) ? base64_decode((string) $set["files"][$name], true) : false;
-        if (!is_string($png) || $png === "") {
+        $png = djs_app_icon_png($name);
+        if ($set === null || $png === null) {
             status_header(404);
             header("Content-Type: text/plain; charset=utf-8");
             echo "Not found";
@@ -322,6 +434,28 @@ add_action("wp_loaded", function (): void {
         $current = isset($_GET["v"]) && is_string($_GET["v"]) && $_GET["v"] === $set["version"];
         header("Content-Type: image/png");
         // Die Adresse traegt die Kennung des Satzes: Neue Symbole kommen unter neuer Adresse
+        header("Cache-Control: " . ($current ? "public, max-age=31536000, immutable" : "public, max-age=300"));
+        header("Content-Length: " . strlen($png));
+        echo $png;
+        exit;
+    }
+    if ($what === "launch") {
+        $size = isset($_GET["size"]) && is_string($_GET["size"]) ? wp_unslash($_GET["size"]) : "";
+        $image = DJS_Tool_App::launch_image($size, djs_app_launch_images());
+        $png = null;
+        if ($image && DJS_Tool_App::launch_supported()) {
+            // Das groesste Startbild (iPad Pro 13") hat 5,7 Millionen Pixel - Speicher wie beim Bearbeiten eines Bilds
+            wp_raise_memory_limit("image");
+            $png = DJS_Tool_App::launch_png($image["width"], $image["height"], djs_app_launch_background(), djs_app_launch_png(), djs_app_launch_share());
+        }
+        if (!is_string($png)) {
+            status_header(404);
+            header("Content-Type: text/plain; charset=utf-8");
+            echo "Not found";
+            exit;
+        }
+        $current = isset($_GET["v"]) && is_string($_GET["v"]) && $_GET["v"] === djs_app_launch_version();
+        header("Content-Type: image/png");
         header("Cache-Control: " . ($current ? "public, max-age=31536000, immutable" : "public, max-age=300"));
         header("Content-Length: " . strlen($png));
         echo $png;
@@ -475,6 +609,13 @@ add_action("wp_head", function (): void {
     } elseif (!has_site_icon()) {
         // Mit Website-Icon gibt WordPress selbst eines aus
         echo '<link rel="apple-touch-icon" href="' . esc_url(DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . "images/app/icon-180.png") . '">' . "\n";
+    }
+    // Ladebildschirm fuer iPhone und iPad: Safari waehlt das Startbild, dessen Abfrage zum Bildschirm passt
+    if (DJS_Tool_App::launch_supported()) {
+        $version = djs_app_launch_version();
+        foreach (djs_app_launch_images() as $image) {
+            echo '<link rel="apple-touch-startup-image" media="' . esc_attr($image["media"]) . '" href="' . esc_url(djs_app_launch_url($image["size"], $version)) . '">' . "\n";
+        }
     }
 }, 2);
 

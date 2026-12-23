@@ -3343,7 +3343,7 @@ msgid "Size of the image in the symbol"
 msgstr ""
 
 #: functions/tools/settings.php:138
-msgid "On iPhone, iPad and Android. Android cuts the symbol into a circle or another shape: \"Automatic\" keeps the image within the part that every shape shows, an image without transparent parts reaches the edge of the symbol."
+msgid "On iPhone, iPad and Android. Android cuts the symbol into a circle or another shape, on its loading screen even into the inner two thirds: \"Automatic\" keeps the image within the part that every shape shows there, an image without transparent parts reaches the edge of the symbol."
 msgstr ""
 
 #: functions/tools/settings.php:146
@@ -3359,7 +3359,7 @@ msgid "Background at start"
 msgstr ""
 
 #: functions/tools/settings.php:147
-msgid "Shown around the symbol while the app starts."
+msgid "Fills the screen while the app starts, on every device."
 msgstr ""
 
 #: functions/tools/settings.php:42
@@ -3417,4 +3417,44 @@ msgstr ""
 
 #: functions/plugin/settings-fields.php:140
 msgid "Remove image"
+msgstr ""
+
+#: functions/tools/settings.php:152
+msgid "Loading screen of the app"
+msgstr ""
+
+#: functions/tools/settings.php:155
+msgid "Logo on the loading screen"
+msgstr ""
+
+#: functions/tools/settings.php:155
+msgid "Shown in the middle of the loading screen on iPhone and iPad - also a wide logo with lettering; SVG works too. When saving, it is prepared for every screen size. Empty: the image of the symbol of the app, without one the site icon. Android builds its loading screen itself from the symbol of the app and the background - it has no place for another logo."
+msgstr ""
+
+#: functions/tools/settings.php:156
+msgid "Size of the logo"
+msgstr ""
+
+#: functions/tools/settings.php:156
+msgid "Width of the logo in relation to the shorter side of the screen, on iPhone and iPad. 30 % is about as big as Android shows the symbol."
+msgstr ""
+
+#: functions/tools/settings.php:262
+msgid "How the loading screen looks"
+msgstr ""
+
+#: functions/tools/settings.php:265
+msgid "Preparing the loading screen …"
+msgstr ""
+
+#: functions/tools/settings.php:266
+msgid "No loading screen could be prepared from this image: it cannot be loaded or read here. Choose another image - PNG, JPEG, WebP, or SVG with width and height."
+msgstr ""
+
+#: functions/tools/settings.php:289
+msgid "The logo of the loading screen could not be saved, the previous one stays. Please save again."
+msgstr ""
+
+#: functions/tools/settings.php:292
+msgid "The server lacks the image library GD (with PNG). Without it, iPhone and iPad show a white screen instead of the loading screen while the app starts."
 msgstr ""
