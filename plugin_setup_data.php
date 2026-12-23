@@ -194,6 +194,8 @@ class PostTypes_Plugin_Setup extends Plugin_Setup {
             "tool_app_icon_size" => "auto",
             "tool_app_theme_color" => "",
             "tool_app_background_color" => "",
+            "tool_app_launch" => 0,
+            "tool_app_launch_size" => "30%",
 
             // Errors and solutions
             "solution_catalog_scope" => "own",

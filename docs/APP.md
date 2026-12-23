@@ -30,17 +30,19 @@ Cookie-Hinweis (§ 25 Abs. 2 Nr. 2 TDDDG: unbedingt erforderlich für einen ausd
 | Datei | Aufgabe |
 | --- | --- |
 | `functions/tools/app.php` | Adressen, Kopf der Seiten, Einstellungen des Service Workers, Ersatzseite |
-| `functions/tools/class-tool-app.php` | Manifest bauen, Service Worker zusammensetzen – ohne WordPress, getestet |
+| `functions/tools/class-tool-app.php` | Manifest bauen, Service Worker und Startbilder zusammensetzen – ohne WordPress, getestet |
+| `functions/tools/app-launch-screens.json` | Bildschirme von iPhone und iPad für die Startbilder |
 | `assets/js/djs-app-sw.js` | der Service Worker |
 | `assets/js/djs-app.js` | startet den Service Worker, installiert, Schnittstelle `window.djsApp` für das Theme |
-| `assets/js/admin/app-icon.js` | Einstellungen: Vorschau des Symbols, baut beim Speichern die Größen |
+| `assets/js/admin/app-icon.js` | Einstellungen: Vorschau von Symbol und Ladebildschirm, baut beim Speichern die Größen und das Logo |
 
-Vier Adressen, alle an der Startadresse der Website (unter jeder anderen bleibt der Parameter ohne Wirkung):
+Fünf Adressen, alle an der Startadresse der Website (unter jeder anderen bleibt der Parameter ohne Wirkung):
 
 - `?djs_app=manifest` – Manifest in der Sprache der Adresse
 - `?djs_app=sw` – Service Worker, immer an der Wurzel der Website
 - `?djs_app=offline` – Ersatzseite für Seiten, die ohne Netz noch nicht gespeichert sind; sie listet, was gespeichert ist
 - `?djs_app=icon&icon=<Name>&v=<Fassung>` – ein Symbol der App als PNG (siehe unten)
+- `?djs_app=launch&size=<Breite>x<Höhe>&v=<Fassung>` – ein Startbild für den Ladebildschirm von iPhone und iPad
 
 Keine Umschreiberegeln, keine Dateien an der Wurzel: Die Adressen gehen durch jeden Webserver und
 jeden Seiten-Cache (der Parameter schließt das Zwischenspeichern aus, zusätzlich `DONOTCACHEPAGE`).
@@ -53,20 +55,31 @@ daraus die Größen, die die Geräte brauchen (`DJS_Tool_App::ICONS`), und schic
 | Name | Kante | für | Inhalt |
 | --- | --- | --- | --- |
 | `any-192`, `any-512` | 192, 512 | Computer, Liste der Apps | das Bild eingepasst, ohne Hintergrund |
-| `maskable-512` | 512 | Android (Kreis, Tropfen, Quadrat …) | auf dem Hintergrund des Symbols |
+| `maskable-512` | 512 | Android (Kreis, Tropfen, Quadrat …), auch der Ladebildschirm | auf dem Hintergrund des Symbols |
 | `apple-180` | 180 | iPhone, iPad (`apple-touch-icon`) | wie `maskable`; durchsichtige Stellen zeigten sie schwarz |
 
 - *Hintergrund des Symbols:* eigene Farbe, sonst der Hintergrund beim Start, sonst Weiß.
 - *Größe im Symbol:* „Automatisch“ misst das Bild. Ohne durchsichtige Stelle reicht es bis an den Rand
-  (ein Querformat mit dem Hintergrund oben und unten), sonst bis an den sicheren Bereich von Android – einen
-  Kreis mit 80 % der Kante: Ein rundes Logo füllt dann 80 %, ein eckiges bis in die Ecken entsprechend weniger.
-  Fest wählbar sind 100 % bis 60 %.
+  (ein Querformat mit dem Hintergrund oben und unten), sonst bis an einen sicheren Kreis: Ein rundes Logo
+  füllt dessen Durchmesser, ein eckiges bis in die Ecken entsprechend weniger. Für Android (`maskable`) misst
+  der Kreis 60 % der Kante, für iPhone und iPad (`apple`) 80 %. Fest wählbar sind 100 % bis 60 %, für beide.
+
+Warum Android 60 %: So baut Chromium die installierte App (WebAPK). Auf dem Startbildschirm steckt das
+`maskable`-Bild mit Rand im adaptiven Symbol (83 von 108 dp), dessen Form die inneren 72 dp zeigt – rund 87 %
+des Bilds. Der Ladebildschirm (ab Android 12) nimmt dasselbe Bild ohne Rand und zeigt nur die inneren zwei
+Drittel, bei manchen Formen nur einen Kreis von 61 % (66 von 108 dp). Die 80 % des Manifests würden dort
+abgeschnitten. Ein eigenes Bild nur für den Ladebildschirm lässt sich nicht unterschieben: Startbildschirm und
+Ladebildschirm suchen beide unter den `maskable`-Bildern nach der Größe, und deren Bereiche überschneiden
+sich je nach Pixeldichte des Geräts.
 
 Gebaut wird im Browser, weil er jedes Bild der Mediathek zeichnen kann, auch SVG (PHP bräuchte dafür
 Imagick mit SVG-Unterstützung). Der Server prüft jedes PNG (Signatur, Typ und Kante über
 `getimagesizefromstring`, höchstens 1 MiB) und nimmt nur einen vollständigen Satz; sonst bleibt der alte,
-und die Seite meldet es. Gespeichert wird der Satz in der Option `djs_app_icons` (nicht automatisch geladen):
-Fassung, Quelle, Signatur und die Bilder als Base64. Keine Dateien im Upload-Verzeichnis – dort würden
+und die Seite meldet es. Gespeichert wird der Satz in zwei Optionen: `djs_app_icons` mit Fassung, Quelle und
+Signatur – klein und automatisch geladen, jede Seite braucht die Fassung für ihren Kopf – und
+`djs_app_icon_files` mit den Bildern als Base64, nicht automatisch geladen, gelesen nur von `?djs_app=icon`.
+(1.37.0 legte die Bilder noch zu den Angaben; solche Sätze gelten weiter, bis die Einstellungen das nächste
+Mal speichern.) Keine Dateien im Upload-Verzeichnis – dort würden
 Bildoptimierer (WebP Express) sie umwandeln oder ersetzen. Die Adresse trägt die Fassung; passt sie,
 darf der Browser das Bild ein Jahr behalten (`immutable`), sonst fünf Minuten.
 
@@ -81,6 +94,36 @@ es aber nicht – die Einstellungsseite weist darauf hin. Mit eigenem Symbol ers
 
 **Farben:** *Farbe der Leiste* (`theme_color`) und *Hintergrund beim Start* (`background_color`) gelten vor
 den Werten des Themes aus `djs_app_site`; leer bleibt es bei denen des Themes.
+
+## Ladebildschirm
+
+Toolbox > Einstellungen > *Ladebildschirm der App*: *Hintergrund beim Start*, *Logo auf dem Ladebildschirm*,
+*Größe des Logos*. Die Vorschau zeigt beide Geräte.
+
+**Android** baut den Ladebildschirm selbst: das Symbol (`maskable-512`, ohne es das Website-Icon eingerückt)
+in einem Kreis auf dem Hintergrund beim Start. Ein anderes Logo sieht es nicht vor.
+
+**iPhone und iPad** zeigen nur ein Startbild (`apple-touch-startup-image`), das genau so groß ist wie der
+Bildschirm – je Gerätegröße und Ausrichtung eines, sonst einen weißen Bildschirm. Die Größen stehen in
+`functions/tools/app-launch-screens.json`: CSS-Pixel im Hochformat, Pixeldichte, ob das Gerät auch quer startet
+(iPads; iPhones starten Apps im Hochformat) und welche Geräte es sind. Neue Geräte kommen dort dazu, der Filter
+`djs_app_launch_screens` ändert die Liste zur Laufzeit. Jede Seite nennt alle Startbilder im Kopf; Safari
+wählt beim Hinzufügen zum Home-Bildschirm das passende.
+
+- *Logo:* ein beliebiges Bild der Mediathek, auch ein breites mit Schriftzug oder ein SVG. Leer: das Bild des
+  Symbols, ohne eines das Website-Icon. Beim Speichern zeichnet der Browser es ohne Hintergrund so groß, wie
+  das größte Startbild es braucht (kürzeste Seite des größten Bildschirms mal Anteil, höchstens 1024 px), und
+  lädt es als PNG-Datei hoch (`djs_app_launch`, höchstens 1,5 MiB – ein größeres baut er kleiner). Der Server
+  prüft es (PNG, längste Seite) und legt es wie die Symbole getrennt ab: `djs_app_launch` mit Fassung, Quelle und
+  Signatur (Verfahren, Bildadresse, Größe – gegen unnötige Neubauten), `djs_app_launch_file` mit dem Bild.
+- *Größe:* Breite des Logos im Verhältnis zur kürzeren Seite des Bildschirms, 20 % bis 80 %; Vorgabe 30 % –
+  etwa so groß, wie Android das Symbol zeigt.
+- *Startbilder:* `?djs_app=launch&size=1290x2796&v=…` setzt der Server bei Abruf mit GD zusammen
+  (`DJS_Tool_App::launch_png`): Hintergrund, darauf das Logo mittig. Gespeichert wird nur das Logo, nicht ein
+  Bild je Bildschirm – zusammen wären das rund 5 MB je Website. Das größte (iPad Pro 13", 2064 × 2752) braucht
+  etwa 0,2 s und hat um 100 KB. Die Fassung in der Adresse ändert sich mit Logo, Hintergrund und Größe.
+  Ohne Logo zeigt das Startbild nur den Hintergrund – besser als Weiß. Fehlt GD, gibt es keine Startbilder,
+  und die Einstellungsseite weist darauf hin.
 
 ## Was der Service Worker speichert
 
@@ -158,7 +201,7 @@ DJS-Wallstreet-Pro (ab 3.41.0) baut daraus den Knopf „App & offline“, das Fe
 den Hinweis ohne Netz; ab 3.60.1 steht der Knopf mit `djs-app-capable` vom ersten Bild an da.
 
 Filter: `djs_app_enabled`, `djs_app_site` (Farben: `theme_color`, `background_color`; die Einstellungen gehen vor), `djs_app_manifest`,
-`djs_app_icons`, `djs_app_start`, `djs_app_root`, `djs_app_language_base`, `djs_app_data`,
+`djs_app_icons`, `djs_app_launch_screens`, `djs_app_start`, `djs_app_root`, `djs_app_language_base`, `djs_app_data`,
 `djs_app_worker` (Grenzen, Wartezeit), `djs_app_private`.
 
 ## Abschalten und entfernen
@@ -182,5 +225,7 @@ den Verweis auf das Manifest noch den Knopf.
 ## Tests
 
 `node --test "tests/*.test.js"` (Service Worker mit nachgebautem Speicher und Netz, das Skript der Seite
-mit nachgebautem Browser, das Symbol mit nachgebauter Leinwand: Größe, Hintergrund, Speichern) und
-`php tests/tool-app.test.php` (Manifest, Zusammensetzen, Content-Security-Policy, Prüfung der Symbole).
+mit nachgebautem Browser, Symbol und Ladebildschirm mit nachgebauter Leinwand: Größe, Hintergrund, Vorschau,
+Speichern) und `php tests/tool-app.test.php` (Manifest, Zusammensetzen, Content-Security-Policy, Prüfung der
+Symbole, Liste der Bildschirme, Startbilder mit GD), `php tests/app-store.test.php` (Ablage von Symbolen und
+Logo mit nachgebildeten Optionen: Angaben automatisch geladen, Bilder nicht, Sätze von 1.37.0, Kopf der Seiten).

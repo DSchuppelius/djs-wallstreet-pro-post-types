@@ -1,5 +1,29 @@
 ### Versionhistory
 
+#### Version 1.38.0:
+
+    1. Web app: loading screen on iPhone and iPad (Toolbox > Settings > Loading screen of the app). Own logo -
+       also a wide one with lettering, SVG too -, its size (20 to 80 % of the shorter side, default 30 %) and the
+       background at start. Without an own logo the image of the symbol, without one the site icon. Safari only
+       shows a startup image of exactly the size of the screen: every page names one per screen size
+       (functions/tools/app-launch-screens.json, iPads also landscape), the server composes them on request with
+       GD at ?djs_app=launch. Only the logo is stored (options "djs_app_launch" and "djs_app_launch_file"), built
+       by the browser when saving and uploaded as a PNG file. Without GD the settings page points it out
+    2. Android builds its loading screen itself from the symbol and the background, it has no place for another
+       logo. It shows only the inner two thirds of the maskable symbol there: "Automatic" now keeps a transparent
+       image within 60 % instead of 80 %, so the loading screen shows it completely (iPhone and iPad stay at 80 %).
+       Saving the settings once rebuilds the symbols
+    3. Preview of the loading screen on Android and iPhone; the preview of the symbol on Android shows the part
+       the home screen really shows
+    4. Symbols and logo: the small details every page needs for its head (version, source, signature) are stored
+       apart from the images and autoloaded ("djs_app_icons", "djs_app_launch") - before, every page loaded the
+       option with all symbols (about 170 KB). The images ("djs_app_icon_files", "djs_app_launch_file") are only
+       read by ?djs_app=icon and ?djs_app=launch. Sets saved by 1.37.0 keep working until the next save
+    5. Translated into German, docs/APP.md
+    6. Tests: list of screens, startup images with GD, logo upload (tests/tool-app.test.php), storage of symbols
+       and logo, also sets of 1.37.0, and the head of the pages (tests/app-store.test.php), preview and logo
+       (tests/app-icon.test.js)
+
 #### Version 1.37.0:
 
     1. Web app: own symbol for the home screen of smartphones and tablets and for the app on computers

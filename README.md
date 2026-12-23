@@ -6,7 +6,7 @@
 ## Developing
 
 -   **Contributors:** DSchuppelius
--   **Version:** 1.37.0
+-   **Version:** 1.38.0
 -   **Requires at least:** 5.3
 -   **Tested up to:** 6.0
 -   **Requires PHP:** 5.6
@@ -29,7 +29,8 @@ page writes them. Tools use it wherever they keep working with a number they hav
 Visitors can install the website like an app (it opens in the toolbox) and save pages for use
 without a network. Nothing is stored on a device before a visitor asks for it. The theme builds the
 buttons from `window.djsApp`. Settings: Toolbox > Settings > Web app - name, symbol (any image of the media
-library, SVG too; every size the devices need is built from it), colours. A Content-Security-Policy has to allow
+library, SVG too; every size the devices need is built from it), colours, and the loading screen on iPhone and
+iPad (own logo, composed with GD for every screen size). A Content-Security-Policy has to allow
 `worker-src 'self'` and `manifest-src 'self'` - Tools > Site Health checks it. Guide (German): [docs/APP.md](docs/APP.md).
 
 ## Icons of tools and areas

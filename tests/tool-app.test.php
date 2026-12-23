@@ -251,5 +251,133 @@ check("site_icons: ohne Adresse", DJS_Tool_App::site_icons([192 => "", 512 => fa
 $m = DJS_Tool_App::manifest(["icons" => DJS_Tool_App::site_icons([192 => "https://example.org/logo.svg"])] + $site);
 check("Manifest: SVG mit sizes any", $m["icons"], [["src" => "https://example.org/logo.svg", "sizes" => "any", "type" => "image/svg+xml"]]);
 
+// ---------- Ladebildschirm auf iPhone und iPad ----------
+
+// Die Liste der Bildschirme: jeder Eintrag gueltig (ein Tippfehler fiele sonst still heraus), Breite unter Hoehe
+$raw = json_decode((string) file_get_contents(dirname(__DIR__) . "/functions/tools/" . DJS_Tool_App::LAUNCH_FILE), true);
+$screens = DJS_Tool_App::launch_screens();
+check("launch_screens: Datei ist eine Liste", is_array($raw) && array_keys($raw) === range(0, count($raw) - 1), true);
+check("launch_screens: jeder Eintrag gueltig", count($screens), count((array) $raw));
+check("launch_screens: jeder Eintrag nennt seine Geraete", count(array_filter((array) $raw, static fn($entry): bool => is_string($entry["devices"] ?? null) && $entry["devices"] !== "")), count((array) $raw));
+check("launch_screens: iPhone 16 Pro Max dabei", in_array(["width" => 440, "height" => 956, "ratio" => 3, "landscape" => false], $screens, true), true);
+check("launch_screens: iPad Pro 13\" quer und hoch", in_array(["width" => 1032, "height" => 1376, "ratio" => 2, "landscape" => true], $screens, true), true);
+check("launch_screens: Unbrauchbares faellt heraus", DJS_Tool_App::launch_screens([
+    ["width" => 390, "height" => 844, "ratio" => 3],
+    ["width" => "390", "height" => 844, "ratio" => 3],
+    ["width" => 844, "height" => 390, "ratio" => 3],
+    ["width" => 390, "height" => 844, "ratio" => 5],
+    ["width" => 390, "height" => 844],
+    "390x844",
+    null,
+]), [["width" => 390, "height" => 844, "ratio" => 3, "landscape" => false]]);
+check("launch_screens: keine Liste", DJS_Tool_App::launch_screens(["width" => 390]), []);
+
+$images = DJS_Tool_App::launch_images($screens);
+$landscape = count(array_filter($screens, static fn(array $screen): bool => $screen["landscape"]));
+check("launch_images: hoch je Bildschirm, quer wo das Geraet quer startet", count($images), count($screens) + $landscape);
+check("launch_images: jede Groesse einmal", count(array_unique(array_column($images, "size"))), count($images));
+check("launch_images: iPhone 16 Pro Max", DJS_Tool_App::launch_image("1320x2868", $images), [
+    "size" => "1320x2868",
+    "width" => 1320,
+    "height" => 2868,
+    "media" => "screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)",
+]);
+check("launch_images: quer mit den Massen des Hochformats in der Abfrage", DJS_Tool_App::launch_image("2752x2064", $images), [
+    "size" => "2752x2064",
+    "width" => 2752,
+    "height" => 2064,
+    "media" => "screen and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)",
+]);
+check("launch_images: iPhone nicht quer", DJS_Tool_App::launch_image("2868x1320", $images), null);
+check("launch_images: gleiche Pixel, erste Abfrage gewinnt", DJS_Tool_App::launch_images([
+    ["width" => 400, "height" => 800, "ratio" => 2, "landscape" => false],
+    ["width" => 200, "height" => 400, "ratio" => 4, "landscape" => false],
+]), [["size" => "800x1600", "width" => 800, "height" => 1600, "media" => "screen and (device-width: 400px) and (device-height: 800px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"]]);
+check("launch_image: unbekannte Groesse", DJS_Tool_App::launch_image("1000x1000", $images), null);
+check("launch_image: Groesse mit Anhang", DJS_Tool_App::launch_image("1320x2868\n", $images), null);
+check("launch_image: leer", DJS_Tool_App::launch_image("", $images), null);
+
+check("launch_share: 30 %", DJS_Tool_App::launch_share("30%"), 0.3);
+check("launch_share: mit Leerzeichen", DJS_Tool_App::launch_share(" 80 %"), 0.8);
+check("launch_share: zu klein", DJS_Tool_App::launch_share("5%"), DJS_Tool_App::LAUNCH_SHARE);
+check("launch_share: 100 % ist keine Wahl", DJS_Tool_App::launch_share("100%"), DJS_Tool_App::LAUNCH_SHARE);
+check("launch_share: ohne Prozent", DJS_Tool_App::launch_share("30"), DJS_Tool_App::LAUNCH_SHARE);
+check("launch_share: leer", DJS_Tool_App::launch_share(""), DJS_Tool_App::LAUNCH_SHARE);
+
+check("launch_logo: PNG bis zur laengsten erlaubten Seite", DJS_Tool_App::launch_logo($png(DJS_Tool_App::LAUNCH_EDGE, 300)), $png(DJS_Tool_App::LAUNCH_EDGE, 300));
+check("launch_logo: hochkant", DJS_Tool_App::launch_logo($png(200, 900)) !== null, true);
+check("launch_logo: eine Seite zu lang", DJS_Tool_App::launch_logo($png(300, DJS_Tool_App::LAUNCH_EDGE + 1)), null);
+check("launch_logo: Seite 0", DJS_Tool_App::launch_logo($png(0, 100)), null);
+check("launch_logo: zu gross", DJS_Tool_App::launch_logo($png(500, 500, DJS_Tool_App::LAUNCH_BYTES)), null);
+check("launch_logo: GIF", DJS_Tool_App::launch_logo("GIF89a" . pack("vv", 100, 100) . str_repeat("\0", 20)), null);
+check("launch_logo: leer", DJS_Tool_App::launch_logo(""), null);
+
+$opened = [];
+$reader = static function (string $tmp) use (&$opened): ?string {
+    $opened[] = $tmp;
+    return "inhalt:" . $tmp;
+};
+check("launch_upload: kein Feld", DJS_Tool_App::launch_upload(null, $reader), null);
+check("launch_upload: Feld ohne Datei-Angaben", DJS_Tool_App::launch_upload(["name" => "x"], $reader), null);
+check("launch_upload: gelesen", DJS_Tool_App::launch_upload(["tmp_name" => "/tmp/php-l", "error" => UPLOAD_ERR_OK, "size" => 1000], $reader), "inhalt:/tmp/php-l");
+check("launch_upload: Fehler beim Hochladen", DJS_Tool_App::launch_upload(["tmp_name" => "", "error" => UPLOAD_ERR_INI_SIZE, "size" => 0], $reader), "");
+check("launch_upload: ohne Fehlerangabe nicht", DJS_Tool_App::launch_upload(["tmp_name" => "/tmp/php-a", "size" => 10], $reader), "");
+check("launch_upload: mehrere Dateien statt einer", DJS_Tool_App::launch_upload(["tmp_name" => ["/tmp/php-b"], "error" => [0], "size" => [10]], $reader), "");
+check("launch_upload: zu gross", DJS_Tool_App::launch_upload(["tmp_name" => "/tmp/php-c", "error" => UPLOAD_ERR_OK, "size" => DJS_Tool_App::LAUNCH_BYTES + 1], $reader), "");
+check("launch_upload: nur die gueltige Datei gelesen", $opened, ["/tmp/php-l"]);
+check("launch_upload: nicht hochgeladen", DJS_Tool_App::launch_upload(["tmp_name" => "/tmp/php-d", "error" => UPLOAD_ERR_OK, "size" => 10], static fn(string $tmp): ?string => null), "");
+
+$version = DJS_Tool_App::launch_version("abc", "#24262d", 0.3);
+check("launch_version: 12 Zeichen", strlen($version), 12);
+check("launch_version: gleich bei gleichen Angaben", DJS_Tool_App::launch_version("abc", "#24262D", 0.3), $version);
+check("launch_version: anderes Logo", DJS_Tool_App::launch_version("abd", "#24262d", 0.3) !== $version, true);
+check("launch_version: ohne Logo", DJS_Tool_App::launch_version("", "#24262d", 0.3) !== $version, true);
+check("launch_version: anderer Hintergrund", DJS_Tool_App::launch_version("abc", "#ffffff", 0.3) !== $version, true);
+check("launch_version: andere Groesse", DJS_Tool_App::launch_version("abc", "#24262d", 0.4) !== $version, true);
+
+// Startbilder mit GD: Masse, Hintergrund, Logo mittig im Quadrat aus dem Anteil an der kuerzeren Seite
+if (DJS_Tool_App::launch_supported()) {
+    $image = static function (int $width, int $height, callable $paint): string {
+        $canvas = imagecreatetruecolor($width, $height);
+        imagealphablending($canvas, false);
+        imagesavealpha($canvas, true);
+        imagefilledrectangle($canvas, 0, 0, $width - 1, $height - 1, imagecolorallocatealpha($canvas, 0, 0, 0, 127));
+        $paint($canvas);
+        ob_start();
+        imagepng($canvas);
+        return (string) ob_get_clean();
+    };
+    $rgb = static function (string $png, int $x, int $y): string {
+        $canvas = imagecreatefromstring($png);
+        $color = imagecolorsforindex($canvas, imagecolorat($canvas, $x, $y));
+        return sprintf("#%02x%02x%02x", $color["red"], $color["green"], $color["blue"]);
+    };
+    // Rotes Querformat 100 x 50, ganz deckend
+    $wide = $image(100, 50, static fn($canvas) => imagefilledrectangle($canvas, 0, 0, 99, 49, imagecolorallocate($canvas, 255, 0, 0)));
+    $screen = DJS_Tool_App::launch_png(1000, 2000, "#24262d", $wide, 0.3);
+    $info = getimagesizefromstring((string) $screen);
+    check("launch_png: Groesse", [$info[0], $info[1], $info[2]], [1000, 2000, IMAGETYPE_PNG]);
+    check("launch_png: Hintergrund in der Ecke", $rgb((string) $screen, 0, 0), "#24262d");
+    check("launch_png: Hintergrund am Rand unten rechts", $rgb((string) $screen, 999, 1999), "#24262d");
+    // 30 % von 1000 = 300 px breit, 150 hoch, mittig: x 350-649, y 925-1074
+    check("launch_png: Logo in der Mitte", $rgb((string) $screen, 500, 1000), "#ff0000");
+    check("launch_png: Logo reicht nach links bis 350", [$rgb((string) $screen, 345, 1000), $rgb((string) $screen, 355, 1000)], ["#24262d", "#ff0000"]);
+    check("launch_png: Logo reicht nach rechts bis 650", [$rgb((string) $screen, 645, 1000), $rgb((string) $screen, 655, 1000)], ["#ff0000", "#24262d"]);
+    check("launch_png: Logo oben und unten", [$rgb((string) $screen, 500, 920), $rgb((string) $screen, 500, 930), $rgb((string) $screen, 500, 1070), $rgb((string) $screen, 500, 1080)], ["#24262d", "#ff0000", "#ff0000", "#24262d"]);
+    // Quer: der Anteil gilt fuer die kuerzere Seite (Hoehe 1000)
+    $across = (string) DJS_Tool_App::launch_png(2000, 1000, "#24262d", $wide, 0.3);
+    check("launch_png: quer an der Hoehe gemessen", [$rgb($across, 845, 500), $rgb($across, 855, 500), $rgb($across, 1145, 500), $rgb($across, 1155, 500)], ["#24262d", "#ff0000", "#ff0000", "#24262d"]);
+    // Durchsichtige Stellen zeigen den Hintergrund
+    $half = $image(100, 100, static fn($canvas) => imagefilledrectangle($canvas, 50, 0, 99, 99, imagecolorallocate($canvas, 0, 0, 255)));
+    $screen = (string) DJS_Tool_App::launch_png(1000, 1000, "#fff", $half, 0.5);
+    check("launch_png: durchsichtig zeigt den Hintergrund", [$rgb($screen, 400, 500), $rgb($screen, 600, 500)], ["#ffffff", "#0000ff"]);
+    check("launch_png: ohne Logo nur der Hintergrund", [$rgb((string) DJS_Tool_App::launch_png(300, 600, "#112233", "", 0.3), 150, 300)], ["#112233"]);
+    check("launch_png: kaputtes Logo, nur der Hintergrund", $rgb((string) DJS_Tool_App::launch_png(300, 600, "#112233", "kein Bild", 0.3), 150, 300), "#112233");
+    check("launch_png: ungueltige Farbe wird Weiss", $rgb((string) DJS_Tool_App::launch_png(10, 20, "rot", "", 0.3), 5, 10), "#ffffff");
+    check("launch_png: keine Flaeche", DJS_Tool_App::launch_png(0, 100, "#fff", "", 0.3), null);
+} else {
+    echo "Hinweis: GD fehlt - launch_png nicht geprueft\n";
+}
+
 echo "\n$passed bestanden, $failed fehlgeschlagen\n";
 exit($failed ? 1 : 0);

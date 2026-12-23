@@ -667,6 +667,12 @@
     margin: 0 auto 8px;
 }
 
+/* Ladebildschirm: ein Telefon im Hochformat */
+.djs-app-icon__tile--phone canvas {
+    width: 120px;
+    height: 260px;
+}
+
 .djs-app-icon__tile figcaption {
     color: #f0f0f1;
     font-size: 12px;

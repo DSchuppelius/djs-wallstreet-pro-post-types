@@ -3361,8 +3361,8 @@ msgid "Size of the image in the symbol"
 msgstr "Größe des Bilds im Symbol"
 
 #: functions/tools/settings.php:138
-msgid "On iPhone, iPad and Android. Android cuts the symbol into a circle or another shape: \"Automatic\" keeps the image within the part that every shape shows, an image without transparent parts reaches the edge of the symbol."
-msgstr "Auf iPhone, iPad und Android. Android schneidet das Symbol zu einem Kreis oder einer anderen Form zu: „Automatisch“ hält das Bild in dem Teil, den jede Form zeigt; ein Bild ohne durchsichtige Stelle reicht bis an den Rand des Symbols."
+msgid "On iPhone, iPad and Android. Android cuts the symbol into a circle or another shape, on its loading screen even into the inner two thirds: \"Automatic\" keeps the image within the part that every shape shows there, an image without transparent parts reaches the edge of the symbol."
+msgstr "Auf iPhone, iPad und Android. Android schneidet das Symbol zu einem Kreis oder einer anderen Form zu, auf seinem Ladebildschirm sogar auf die inneren zwei Drittel: „Automatisch“ hält das Bild in dem Teil, den dort jede Form zeigt; ein Bild ohne durchsichtige Stelle reicht bis an den Rand des Symbols."
 
 #: functions/tools/settings.php:146
 msgid "Colour of the bar"
@@ -3377,8 +3377,8 @@ msgid "Background at start"
 msgstr "Hintergrund beim Start"
 
 #: functions/tools/settings.php:147
-msgid "Shown around the symbol while the app starts."
-msgstr "Erscheint um das Symbol, während die App startet."
+msgid "Fills the screen while the app starts, on every device."
+msgstr "Füllt den Bildschirm, während die App startet, auf jedem Gerät."
 
 #: functions/tools/settings.php:42
 #, php-format
@@ -3436,3 +3436,43 @@ msgstr "Bild auswählen"
 #: functions/plugin/settings-fields.php:140
 msgid "Remove image"
 msgstr "Bild entfernen"
+
+#: functions/tools/settings.php:152
+msgid "Loading screen of the app"
+msgstr "Ladebildschirm der App"
+
+#: functions/tools/settings.php:155
+msgid "Logo on the loading screen"
+msgstr "Logo auf dem Ladebildschirm"
+
+#: functions/tools/settings.php:155
+msgid "Shown in the middle of the loading screen on iPhone and iPad - also a wide logo with lettering; SVG works too. When saving, it is prepared for every screen size. Empty: the image of the symbol of the app, without one the site icon. Android builds its loading screen itself from the symbol of the app and the background - it has no place for another logo."
+msgstr "Erscheint in der Mitte des Ladebildschirms auf iPhone und iPad – auch ein breites Logo mit Schriftzug; ein SVG geht auch. Beim Speichern wird es für jede Bildschirmgröße vorbereitet. Leer: das Bild des Symbols der App, ohne eines das Website-Icon. Android baut seinen Ladebildschirm selbst aus dem Symbol der App und dem Hintergrund – ein anderes Logo sieht es nicht vor."
+
+#: functions/tools/settings.php:156
+msgid "Size of the logo"
+msgstr "Größe des Logos"
+
+#: functions/tools/settings.php:156
+msgid "Width of the logo in relation to the shorter side of the screen, on iPhone and iPad. 30 % is about as big as Android shows the symbol."
+msgstr "Breite des Logos im Verhältnis zur kürzeren Seite des Bildschirms, auf iPhone und iPad. 30 % ist etwa so groß, wie Android das Symbol zeigt."
+
+#: functions/tools/settings.php:262
+msgid "How the loading screen looks"
+msgstr "So sieht der Ladebildschirm aus"
+
+#: functions/tools/settings.php:265
+msgid "Preparing the loading screen …"
+msgstr "Der Ladebildschirm entsteht …"
+
+#: functions/tools/settings.php:266
+msgid "No loading screen could be prepared from this image: it cannot be loaded or read here. Choose another image - PNG, JPEG, WebP, or SVG with width and height."
+msgstr "Aus diesem Bild ließ sich kein Ladebildschirm vorbereiten: Es lässt sich hier nicht laden oder lesen. Bitte ein anderes Bild auswählen – PNG, JPEG, WebP oder ein SVG mit Breite und Höhe."
+
+#: functions/tools/settings.php:289
+msgid "The logo of the loading screen could not be saved, the previous one stays. Please save again."
+msgstr "Das Logo des Ladebildschirms ließ sich nicht speichern, das bisherige bleibt. Bitte noch einmal speichern."
+
+#: functions/tools/settings.php:292
+msgid "The server lacks the image library GD (with PNG). Without it, iPhone and iPad show a white screen instead of the loading screen while the app starts."
+msgstr "Dem Server fehlt die Bildbibliothek GD (mit PNG). Ohne sie zeigen iPhone und iPad beim Start der App einen weißen Bildschirm statt des Ladebildschirms."
