@@ -257,5 +257,16 @@ check("Einstellungen: eigener Text und leerer Titel bleiben", [djs_settings_appl
 check("Einstellungen: Unbekanntes faellt auf die erste Wahl, leere Adresse aendert nichts", djs_settings_apply($sections, ["view" => "window", "slug" => " "], ["slug" => "loesungen"]),
     ["slug" => "loesungen", "view" => "search", "open" => false, "count" => 1, "intro" => "", "title" => ""]);
 
+// Bild (ID eines Bilds der Mediathek, auch SVG) und Farbe (Hex)
+$GLOBALS["mime_types"] = [7 => "image/png", 8 => "image/svg+xml", 9 => "application/pdf"];
+$media = [["title" => "", "fields" => ["bild" => ["image", "", ""], "farbe" => ["color", "", ""]]]];
+$apply = static fn(array $posted): array => djs_settings_apply($media, $posted, []);
+check("Einstellungen: Bild der Mediathek", $apply(["bild" => "7", "farbe" => "#20364B"]), ["bild" => 7, "farbe" => "#20364B"]);
+check("Einstellungen: SVG zaehlt als Bild", $apply(["bild" => "8"])["bild"], 8);
+check("Einstellungen: kein Bild (PDF, unbekannt, negativ, leer)", array_map(static fn($id): int => $apply(["bild" => $id])["bild"], ["9", "99", "-7", "", "abc"]), [0, 0, 7, 0, 0]);
+check("Einstellungen: Liste statt Wert", $apply(["bild" => ["7"], "farbe" => ["#fff"]]), ["bild" => 0, "farbe" => ""]);
+check("Einstellungen: Farbe mit Leerzeichen, Kurzform", [$apply(["farbe" => " #abc "])["farbe"], $apply(["farbe" => "#ABCDEF"])["farbe"]], ["#abc", "#ABCDEF"]);
+check("Einstellungen: keine Farbe aus Unsinn", array_map(static fn(string $value): string => $apply(["farbe" => $value])["farbe"], ["red", "#12345", "#fff;x", "", "url(x)"]), ["", "", "", "", ""]);
+
 echo "$passed bestanden, $failed fehlgeschlagen\n";
 exit($failed ? 1 : 0);

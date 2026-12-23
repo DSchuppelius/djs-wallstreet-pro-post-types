@@ -294,14 +294,12 @@ function wallstreet_meta_save($post_id) {
     }
 }
 
-// Farbfelder der Metaboxen (class "djs-color-field"): der Farbwaehler von WordPress, wie im Customizer
-// des Themes. Nur beim Bearbeiten eines Services, dem einzigen Typ mit Farbfeld.
+// Farbfelder der Metaboxen (class "djs-color-field", functions/plugin/settings-fields.php): nur beim
+// Bearbeiten eines Services, dem einzigen Typ mit Farbfeld.
 add_action("admin_enqueue_scripts", function (string $hook): void {
     $screen = function_exists("get_current_screen") ? get_current_screen() : null;
     if (!in_array($hook, ["post.php", "post-new.php"], true) || !$screen || $screen->post_type !== SERVICE_POST_TYPE) {
         return;
     }
-    $js = "js/admin/color-fields.js";
-    wp_enqueue_style("wp-color-picker");
-    wp_enqueue_script("djs-color-fields", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . $js, ["wp-color-picker"], (string) @filemtime(DJS_POSTTYPE_PLUGIN_ASSETS_PATH . $js), true);
+    djs_admin_color_fields();
 }); ?>

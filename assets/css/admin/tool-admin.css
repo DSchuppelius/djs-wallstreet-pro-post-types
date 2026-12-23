@@ -608,3 +608,74 @@
         margin-left: 0;
     }
 }
+
+/* ---- Bildfeld der Einstellungen (functions/plugin/settings-fields.php) ---- */
+.djs-image-field__preview {
+    display: block;
+    max-width: 160px;
+    max-height: 160px;
+    margin-bottom: 8px;
+    border: 1px solid #c3c4c7;
+    /* Schachbrett: zeigt durchsichtige Stellen */
+    background: repeating-conic-gradient(#f0f0f1 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+}
+
+.djs-image-field__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin: 0;
+}
+
+/* .button setzt display und schluege sonst das Attribut hidden */
+.djs-image-field [hidden],
+.djs-app-icon[hidden],
+.djs-app-icon [hidden] {
+    display: none;
+}
+
+/* ---- Symbol der App: Vorschau (assets/js/admin/app-icon.js) ---- */
+.djs-app-icon {
+    margin-top: 16px;
+}
+
+.djs-app-icon__heading {
+    margin: 0 0 8px;
+    font-weight: 600;
+}
+
+/* Wie auf einem Startbildschirm: die Symbole auf dunklem Grund */
+.djs-app-icon__tiles {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    padding: 18px 24px 12px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #3b4b5f, #1b2430);
+}
+
+.djs-app-icon__tile {
+    margin: 0;
+    text-align: center;
+}
+
+.djs-app-icon__tile canvas {
+    display: block;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 8px;
+}
+
+.djs-app-icon__tile figcaption {
+    color: #f0f0f1;
+    font-size: 12px;
+}
+
+.djs-app-icon__status {
+    max-width: 640px;
+}
+
+.djs-app-icon__status:empty {
+    display: none;
+}

@@ -5,9 +5,8 @@ Toolbox. Außerdem können Besucher Seiten für unterwegs ohne Netz speichern �
 Toolbox, ihre gemerkten Tools und jede Seite, die sie danach öffnen. Die Rechner rechnen im
 Browser, deshalb funktionieren gespeicherte Tools offline vollständig.
 
-Abschalten: **Toolbox > Einstellungen > Web-App**. Dort stehen auch Name und Kurzname der App.
-Das Symbol ist das Website-Icon (Customizer > Website-Informationen); ohne eines nimmt das Plugin
-sein eigenes (`assets/images/app/`, Quelle `icon.svg` / `icon-maskable.svg`).
+Einstellungen unter **Toolbox > Einstellungen > Web-App**: abschalten, Name und Kurzname, Symbol,
+Farben (siehe [Symbol und Farben](#symbol-und-farben)).
 
 ## Was wann auf dem Gerät landet
 
@@ -34,15 +33,54 @@ Cookie-Hinweis (§ 25 Abs. 2 Nr. 2 TDDDG: unbedingt erforderlich für einen ausd
 | `functions/tools/class-tool-app.php` | Manifest bauen, Service Worker zusammensetzen – ohne WordPress, getestet |
 | `assets/js/djs-app-sw.js` | der Service Worker |
 | `assets/js/djs-app.js` | startet den Service Worker, installiert, Schnittstelle `window.djsApp` für das Theme |
+| `assets/js/admin/app-icon.js` | Einstellungen: Vorschau des Symbols, baut beim Speichern die Größen |
 
-Drei Adressen, alle an der Startadresse der Website (unter jeder anderen bleibt der Parameter ohne Wirkung):
+Vier Adressen, alle an der Startadresse der Website (unter jeder anderen bleibt der Parameter ohne Wirkung):
 
 - `?djs_app=manifest` – Manifest in der Sprache der Adresse
 - `?djs_app=sw` – Service Worker, immer an der Wurzel der Website
 - `?djs_app=offline` – Ersatzseite für Seiten, die ohne Netz noch nicht gespeichert sind; sie listet, was gespeichert ist
+- `?djs_app=icon&icon=<Name>&v=<Fassung>` – ein Symbol der App als PNG (siehe unten)
 
 Keine Umschreiberegeln, keine Dateien an der Wurzel: Die Adressen gehen durch jeden Webserver und
 jeden Seiten-Cache (der Parameter schließt das Zwischenspeichern aus, zusätzlich `DONOTCACHEPAGE`).
+
+## Symbol und Farben
+
+**Symbol der App:** ein beliebiges Bild der Mediathek, auch ein SVG. Beim Speichern zeichnet der Browser
+daraus die Größen, die die Geräte brauchen (`DJS_Tool_App::ICONS`), und schickt sie als PNG mit:
+
+| Name | Kante | für | Inhalt |
+| --- | --- | --- | --- |
+| `any-192`, `any-512` | 192, 512 | Computer, Liste der Apps | das Bild eingepasst, ohne Hintergrund |
+| `maskable-512` | 512 | Android (Kreis, Tropfen, Quadrat …) | auf dem Hintergrund des Symbols |
+| `apple-180` | 180 | iPhone, iPad (`apple-touch-icon`) | wie `maskable`; durchsichtige Stellen zeigten sie schwarz |
+
+- *Hintergrund des Symbols:* eigene Farbe, sonst der Hintergrund beim Start, sonst Weiß.
+- *Größe im Symbol:* „Automatisch“ misst das Bild. Ohne durchsichtige Stelle reicht es bis an den Rand
+  (ein Querformat mit dem Hintergrund oben und unten), sonst bis an den sicheren Bereich von Android – einen
+  Kreis mit 80 % der Kante: Ein rundes Logo füllt dann 80 %, ein eckiges bis in die Ecken entsprechend weniger.
+  Fest wählbar sind 100 % bis 60 %.
+
+Gebaut wird im Browser, weil er jedes Bild der Mediathek zeichnen kann, auch SVG (PHP bräuchte dafür
+Imagick mit SVG-Unterstützung). Der Server prüft jedes PNG (Signatur, Typ und Kante über
+`getimagesizefromstring`, höchstens 1 MiB) und nimmt nur einen vollständigen Satz; sonst bleibt der alte,
+und die Seite meldet es. Gespeichert wird der Satz in der Option `djs_app_icons` (nicht automatisch geladen):
+Fassung, Quelle, Signatur und die Bilder als Base64. Keine Dateien im Upload-Verzeichnis – dort würden
+Bildoptimierer (WebP Express) sie umwandeln oder ersetzen. Die Adresse trägt die Fassung; passt sie,
+darf der Browser das Bild ein Jahr behalten (`immutable`), sonst fünf Minuten.
+
+Die Signatur (Verfahren, Bild, Adresse, Hintergrund, Größe) steht beim Satz. Gleicht sie beim Speichern
+der aktuellen, baut die Seite nichts neu. Bild entfernen löscht den Satz.
+
+Ohne eigenes Symbol gilt das Website-Icon (Customizer > Website-Informationen), ohne eines das Symbol des
+Plugins (`assets/images/app/`, Quelle `icon.svg` / `icon-maskable.svg`). Ein SVG als Website-Icon steht im
+Manifest mit `"sizes": "any"`. Als `apple-touch-icon` kann es WordPress zwar ausgeben, iPhone und iPad zeigen
+es aber nicht – die Einstellungsseite weist darauf hin. Mit eigenem Symbol ersetzt das Plugin WordPress'
+`apple-touch-icon` durch `apple-180` (Filter `site_icon_meta_tags`).
+
+**Farben:** *Farbe der Leiste* (`theme_color`) und *Hintergrund beim Start* (`background_color`) gelten vor
+den Werten des Themes aus `djs_app_site`; leer bleibt es bei denen des Themes.
 
 ## Was der Service Worker speichert
 
@@ -119,7 +157,7 @@ schon vor dem ersten Bild `djs-app-capable` (ab 1.27.4, gesetzt vom Inline-Skrip
 DJS-Wallstreet-Pro (ab 3.41.0) baut daraus den Knopf „App & offline“, das Fenster „Als App nutzen“ und
 den Hinweis ohne Netz; ab 3.60.1 steht der Knopf mit `djs-app-capable` vom ersten Bild an da.
 
-Filter: `djs_app_enabled`, `djs_app_site` (Farben: `theme_color`, `background_color`), `djs_app_manifest`,
+Filter: `djs_app_enabled`, `djs_app_site` (Farben: `theme_color`, `background_color`; die Einstellungen gehen vor), `djs_app_manifest`,
 `djs_app_icons`, `djs_app_start`, `djs_app_root`, `djs_app_language_base`, `djs_app_data`,
 `djs_app_worker` (Grenzen, Wartezeit), `djs_app_private`.
 
@@ -144,5 +182,5 @@ den Verweis auf das Manifest noch den Knopf.
 ## Tests
 
 `node --test "tests/*.test.js"` (Service Worker mit nachgebautem Speicher und Netz, das Skript der Seite
-mit nachgebautem Browser) und `php tests/tool-app.test.php` (Manifest, Zusammensetzen,
-Content-Security-Policy).
+mit nachgebautem Browser, das Symbol mit nachgebauter Leinwand: Größe, Hintergrund, Speichern) und
+`php tests/tool-app.test.php` (Manifest, Zusammensetzen, Content-Security-Policy, Prüfung der Symbole).

@@ -1997,8 +1997,8 @@ msgid "Do not offer the website as an app"
 msgstr "Die Website nicht als App anbieten"
 
 #: functions/tools/settings.php
-msgid "By default visitors can install the website like an app: it opens without the browser bar, straight into the toolbox. They can also save pages for use without a network - the start page of the toolbox, their remembered tools and every page they open afterwards. Nothing is stored on a device before a visitor installs the app or switches on \"Save offline\". The symbol of the app is the site icon (Customizer > Site Identity); without one the plugin brings its own. Switching off here also deletes the saved pages on the devices the next time they open the website (at the latest an hour later)."
-msgstr "Besucher können die Website wie eine App installieren: Sie startet ohne Browserleiste direkt in der Toolbox. Außerdem können sie Seiten für unterwegs ohne Netz speichern – die Startseite der Toolbox, ihre gemerkten Tools und jede Seite, die sie danach öffnen. Bevor jemand die App installiert oder „Offline speichern“ einschaltet, legt die Website nichts auf einem Gerät ab. Symbol der App ist das Website-Icon (Customizer > Website-Informationen); ohne eines bringt das Plugin ein eigenes mit. Hier abschalten löscht die gespeicherten Seiten auch auf den Geräten, sobald diese die Website wieder aufrufen (spätestens eine Stunde danach)."
+msgid "By default visitors can install the website like an app: it opens without the browser bar, straight into the toolbox. They can also save pages for use without a network - the start page of the toolbox, their remembered tools and every page they open afterwards. Nothing is stored on a device before a visitor installs the app or switches on \"Save offline\". Switching off here also deletes the saved pages on the devices the next time they open the website (at the latest an hour later)."
+msgstr "Besucher können die Website wie eine App installieren: Sie startet ohne Browserleiste direkt in der Toolbox. Außerdem können sie Seiten für unterwegs ohne Netz speichern – die Startseite der Toolbox, ihre gemerkten Tools und jede Seite, die sie danach öffnen. Bevor jemand die App installiert oder „Offline speichern“ einschaltet, legt die Website nichts auf einem Gerät ab. Hier abschalten löscht die gespeicherten Seiten auch auf den Geräten, sobald diese die Website wieder aufrufen (spätestens eine Stunde danach)."
 
 #: functions/tools/settings.php
 msgid "Name of the app"
@@ -3339,3 +3339,100 @@ msgstr "Bildhintergrund"
 #: functions/meta-box/post-meta.php:67
 msgid "Fills the image of the card where the featured image is transparent, for example behind a logo. Empty: the card shows through."
 msgstr "Füllt das Bild der Karte dort, wo das Beitragsbild durchsichtig ist, etwa hinter einem Logo. Leer: Die Karte scheint durch."
+
+#: functions/tools/settings.php:135
+msgid "Symbol of the app"
+msgstr "Symbol der App"
+
+#: functions/tools/settings.php:135
+msgid "Shown on the home screen of smartphones and tablets and for the app on computers. Square, at least 512 × 512 pixels; SVG works too. When saving, every size the devices need is built from it. Empty: the site icon (Customizer > Site Identity), without one the symbol of the plugin."
+msgstr "Erscheint auf dem Startbildschirm von Smartphones und Tablets und für die App auf Computern. Quadratisch, mindestens 512 × 512 Pixel; ein SVG geht auch. Beim Speichern entstehen daraus alle Größen, die die Geräte brauchen. Leer: das Website-Icon (Customizer > Website-Informationen), ohne eines das Symbol des Plugins."
+
+#: functions/tools/settings.php:136
+msgid "Background of the symbol"
+msgstr "Hintergrund des Symbols"
+
+#: functions/tools/settings.php:136
+msgid "Fills the transparent parts of the image on iPhone, iPad and Android - iPhone and iPad would show them black. Computers show the image without background. Empty: the background at start (below), without one white."
+msgstr "Füllt die durchsichtigen Stellen des Bilds auf iPhone, iPad und Android – iPhone und iPad zeigten sie schwarz. Computer zeigen das Bild ohne Hintergrund. Leer: der Hintergrund beim Start (unten), ohne einen Weiß."
+
+#: functions/tools/settings.php:138
+msgid "Size of the image in the symbol"
+msgstr "Größe des Bilds im Symbol"
+
+#: functions/tools/settings.php:138
+msgid "On iPhone, iPad and Android. Android cuts the symbol into a circle or another shape: \"Automatic\" keeps the image within the part that every shape shows, an image without transparent parts reaches the edge of the symbol."
+msgstr "Auf iPhone, iPad und Android. Android schneidet das Symbol zu einem Kreis oder einer anderen Form zu: „Automatisch“ hält das Bild in dem Teil, den jede Form zeigt; ein Bild ohne durchsichtige Stelle reicht bis an den Rand des Symbols."
+
+#: functions/tools/settings.php:146
+msgid "Colour of the bar"
+msgstr "Farbe der Leiste"
+
+#: functions/tools/settings.php:146
+msgid "Status bar and title bar of the app."
+msgstr "Statusleiste und Titelleiste der App."
+
+#: functions/tools/settings.php:147
+msgid "Background at start"
+msgstr "Hintergrund beim Start"
+
+#: functions/tools/settings.php:147
+msgid "Shown around the symbol while the app starts."
+msgstr "Erscheint um das Symbol, während die App startet."
+
+#: functions/tools/settings.php:42
+#, php-format
+msgid "Empty: %s, given by the theme."
+msgstr "Leer: %s, vom Theme vorgegeben."
+
+#: functions/tools/settings.php:42
+msgid "Empty: no colour."
+msgstr "Leer: keine Farbe."
+
+#: functions/tools/settings.php:226
+msgid "How the symbol looks"
+msgstr "So sieht das Symbol aus"
+
+#: functions/tools/settings.php:227
+msgid "Android"
+msgstr "Android"
+
+#: functions/tools/settings.php:228
+msgid "iPhone and iPad"
+msgstr "iPhone und iPad"
+
+#: functions/tools/settings.php:229
+msgid "Computer"
+msgstr "Computer"
+
+#: functions/tools/settings.php:230
+msgid "Building the symbols …"
+msgstr "Die Symbole entstehen …"
+
+#: functions/tools/settings.php:231
+msgid "No symbols could be built from this image: it cannot be loaded or read here. Choose another image - PNG, JPEG, WebP, or SVG with width and height."
+msgstr "Aus diesem Bild ließen sich keine Symbole bauen: Es lässt sich hier nicht laden oder lesen. Bitte ein anderes Bild auswählen – PNG, JPEG, WebP oder ein SVG mit Breite und Höhe."
+
+#: functions/tools/settings.php:251
+msgid "The symbol of the app could not be saved, the previous one stays. Please save again."
+msgstr "Das Symbol der App ließ sich nicht speichern, das bisherige bleibt. Bitte noch einmal speichern."
+
+#: functions/tools/settings.php:255
+msgid "The site icon is an SVG. iPhone and iPad cannot show it on the home screen. Choose a symbol for the app below (Web app) - it can be the same SVG, the sizes the devices need are built from it."
+msgstr "Das Website-Icon ist ein SVG. iPhone und iPad können es auf dem Startbildschirm nicht zeigen. Unten unter „Web-App“ lässt sich ein Symbol für die App auswählen – auch dasselbe SVG, die Größen für die Geräte entstehen daraus."
+
+#: functions/plugin/settings-fields.php:94
+msgid "Choose an image"
+msgstr "Bild auswählen"
+
+#: functions/plugin/settings-fields.php:95
+msgid "Use this image"
+msgstr "Dieses Bild verwenden"
+
+#: functions/plugin/settings-fields.php:139
+msgid "Choose image"
+msgstr "Bild auswählen"
+
+#: functions/plugin/settings-fields.php:140
+msgid "Remove image"
+msgstr "Bild entfernen"

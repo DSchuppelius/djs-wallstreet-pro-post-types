@@ -1,5 +1,25 @@
 ### Versionhistory
 
+#### Version 1.37.0:
+
+    1. Web app: own symbol for the home screen of smartphones and tablets and for the app on computers
+       (Toolbox > Settings > Web app). Any image of the media library, SVG too. When saving, the browser
+       builds every size the devices need from it (192 and 512 for computers, 512 maskable for Android,
+       180 for iPhone and iPad) and uploads them as PNG files; the server checks each one and keeps the set
+       in the option "djs_app_icons" (not autoloaded), delivered at ?djs_app=icon. With a preview of how
+       the symbol looks on Android, iPhone/iPad and computers
+    2. Background of the symbol (colour picker) and size of the image in it: "Automatic" keeps a transparent
+       image within the safe zone of Android, an image without transparent parts reaches the edge
+    3. Colour of the bar and background at start of the app: they come before the colours of the theme
+    4. With an own symbol, the apple-touch-icon of WordPress is replaced. iPhone and iPad cannot show an
+       SVG site icon - the settings page points this out. An SVG site icon is listed in the manifest with
+       "sizes": "any" instead of sizes that do not exist
+    5. Settings fields know images (media library) and colours (colour picker of WordPress). Colour fields
+       report every change as "input" and "change" - without looping when they are cleared
+    6. Translated into German, docs/APP.md
+    7. Tests: symbols (tests/tool-app.test.php, tests/app-icon.test.js), image and colour fields
+       (tests/solutions.test.php, tests/image-fields.test.js, tests/color-fields.test.js)
+
 #### Version 1.36.0:
 
     1. Services: new field "Image background" with the colour picker of WordPress. It fills the image of the

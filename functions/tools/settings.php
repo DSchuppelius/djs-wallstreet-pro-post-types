@@ -34,6 +34,13 @@ function djs_tool_settings_url(array $args = []): string {
 // Felder: Schluessel => [Art, Beschriftung, Hilfetext, bei "select" die Auswahl (Wert => Beschriftung)]
 // Die Darstellungen (select) setzt das Theme um; es kennt dieselben Werte (djs_tool_style).
 function djs_tool_settings_fields(): array {
+    // Farben der App ohne eigene Einstellung: was das Theme vorgibt (Filter djs_app_site)
+    $app = function_exists("djs_app_site_defaults") ? djs_app_site_defaults() : [];
+    $app_color = static function (string $key) use ($app): string {
+        $color = DJS_Tool_App::color((string) ($app[$key] ?? ""));
+        /* translators: %s: colour as hex value, e.g. #2793ff */
+        return $color !== "" ? sprintf(__("Empty: %s, given by the theme.", DJS_POSTTYPE_PLUGIN), $color) : __("Empty: no colour.", DJS_POSTTYPE_PLUGIN);
+    };
     $fields = [
         "overview" => [
             "title" => __("Overview", DJS_POSTTYPE_PLUGIN),
@@ -122,9 +129,22 @@ function djs_tool_settings_fields(): array {
         "app" => [
             "title" => __("Web app", DJS_POSTTYPE_PLUGIN),
             "fields" => [
-                "tool_app_off" => ["checkbox", __("Do not offer the website as an app", DJS_POSTTYPE_PLUGIN), __("By default visitors can install the website like an app: it opens without the browser bar, straight into the toolbox. They can also save pages for use without a network - the start page of the toolbox, their remembered tools and every page they open afterwards. Nothing is stored on a device before a visitor installs the app or switches on \"Save offline\". The symbol of the app is the site icon (Customizer > Site Identity); without one the plugin brings its own. Switching off here also deletes the saved pages on the devices the next time they open the website (at the latest an hour later).", DJS_POSTTYPE_PLUGIN)],
+                "tool_app_off" => ["checkbox", __("Do not offer the website as an app", DJS_POSTTYPE_PLUGIN), __("By default visitors can install the website like an app: it opens without the browser bar, straight into the toolbox. They can also save pages for use without a network - the start page of the toolbox, their remembered tools and every page they open afterwards. Nothing is stored on a device before a visitor installs the app or switches on \"Save offline\". Switching off here also deletes the saved pages on the devices the next time they open the website (at the latest an hour later).", DJS_POSTTYPE_PLUGIN)],
                 "tool_app_name" => ["text", __("Name of the app", DJS_POSTTYPE_PLUGIN), __("Shown when installing and in the list of apps. Empty: the title of the toolbox and the name of the website.", DJS_POSTTYPE_PLUGIN)],
                 "tool_app_short_name" => ["text", __("Name below the symbol", DJS_POSTTYPE_PLUGIN), __("At most about 12 characters, longer names are shortened. Empty: the title of the toolbox.", DJS_POSTTYPE_PLUGIN)],
+                "tool_app_icon" => ["image", __("Symbol of the app", DJS_POSTTYPE_PLUGIN), __("Shown on the home screen of smartphones and tablets and for the app on computers. Square, at least 512 × 512 pixels; SVG works too. When saving, every size the devices need is built from it. Empty: the site icon (Customizer > Site Identity), without one the symbol of the plugin.", DJS_POSTTYPE_PLUGIN)],
+                "tool_app_icon_bg" => ["color", __("Background of the symbol", DJS_POSTTYPE_PLUGIN), __("Fills the transparent parts of the image on iPhone, iPad and Android - iPhone and iPad would show them black. Computers show the image without background. Empty: the background at start (below), without one white.", DJS_POSTTYPE_PLUGIN)],
+                // Schluessel mit Prozentzeichen: rein numerische wuerde PHP zu Zahlen machen (siehe tool_home_autoplay)
+                "tool_app_icon_size" => ["select", __("Size of the image in the symbol", DJS_POSTTYPE_PLUGIN), __("On iPhone, iPad and Android. Android cuts the symbol into a circle or another shape: \"Automatic\" keeps the image within the part that every shape shows, an image without transparent parts reaches the edge of the symbol.", DJS_POSTTYPE_PLUGIN), [
+                    "auto" => __("Automatic", DJS_POSTTYPE_PLUGIN),
+                    "100%" => "100 %",
+                    "90%" => "90 %",
+                    "80%" => "80 %",
+                    "70%" => "70 %",
+                    "60%" => "60 %",
+                ]],
+                "tool_app_theme_color" => ["color", __("Colour of the bar", DJS_POSTTYPE_PLUGIN), __("Status bar and title bar of the app.", DJS_POSTTYPE_PLUGIN) . " " . $app_color("theme_color")],
+                "tool_app_background_color" => ["color", __("Background at start", DJS_POSTTYPE_PLUGIN), __("Shown around the symbol while the app starts.", DJS_POSTTYPE_PLUGIN) . " " . $app_color("background_color")],
             ],
         ],
         "urls" => [
@@ -165,6 +185,11 @@ add_action("admin_post_" . DJS_TOOL_SETTINGS_PAGE, function (): void {
     $options["tool_catalog_scope"] = ($posted["tool_catalog_scope"] ?? "") === "network" ? "network" : "own";
     update_option(DJS_TOOL_OPTIONS, $options);
 
+    // Symbole der App, gebaut im Browser aus dem gewaehlten Bild und hochgeladen (assets/js/admin/app-icon.js)
+    $icons = djs_app_icon_uploads();
+    $signature = isset($_POST["djs_app_icon_signature"]) && is_string($_POST["djs_app_icon_signature"]) ? wp_unslash($_POST["djs_app_icon_signature"]) : "";
+    $icon_saved = djs_app_icon_save((int) ($options["tool_app_icon"] ?? 0), $icons, $signature);
+
     $order = [];
     $rows = isset($_POST["djs_tool_area_order"]) && is_array($_POST["djs_tool_area_order"]) ? wp_unslash($_POST["djs_tool_area_order"]) : [];
     foreach ($rows as $slug => $number) {
@@ -176,9 +201,37 @@ add_action("admin_post_" . DJS_TOOL_SETTINGS_PAGE, function (): void {
 
     // Adressen koennen sich geaendert haben: Index mit den neuen Links am Ende der Anfrage neu bauen.
     djs_tools_schedule_rebuild();
-    wp_safe_redirect(djs_tool_settings_url(["updated" => 1]));
+    wp_safe_redirect(djs_tool_settings_url(["updated" => 1] + ($icon_saved === false ? ["icon_error" => 1] : [])));
     exit;
 });
+
+// Vorschau und Bau der Symbole der App: Was das Skript dafuer braucht
+function djs_tool_settings_app_icon_script(): void {
+    $js = "js/admin/app-icon.js";
+    $set = djs_app_icon_set();
+    wp_enqueue_script("djs-app-icon", DJS_POSTTYPE_PLUGIN_ASSETS_PATH_URI . $js, [], (string) @filemtime(DJS_POSTTYPE_PLUGIN_ASSETS_PATH . $js), true);
+    wp_localize_script("djs-app-icon", "djsAppIcon", [
+        "fields" => [
+            "icon" => "djs-tool-tool_app_icon",
+            "bg" => "djs-tool-tool_app_icon_bg",
+            "size" => "djs-tool-tool_app_icon_size",
+            "background" => "djs-tool-tool_app_background_color",
+        ],
+        "icons" => DJS_Tool_App::ICONS,
+        // Hintergrund beim Start ohne eigene Einstellung (Theme); ohne einen Weiss
+        "themeBackground" => DJS_Tool_App::color((string) (djs_app_site_defaults()["background_color"] ?? "")),
+        // Woraus der gespeicherte Satz entstand: Bleiben Bild, Farbe und Groesse, wird beim Speichern nichts neu gebaut
+        "signature" => $set ? (string) ($set["signature"] ?? "") : "",
+        "labels" => [
+            "preview" => __("How the symbol looks", DJS_POSTTYPE_PLUGIN),
+            "android" => __("Android", DJS_POSTTYPE_PLUGIN),
+            "apple" => __("iPhone and iPad", DJS_POSTTYPE_PLUGIN),
+            "computer" => __("Computer", DJS_POSTTYPE_PLUGIN),
+            "building" => __("Building the symbols …", DJS_POSTTYPE_PLUGIN),
+            "error" => __("No symbols could be built from this image: it cannot be loaded or read here. Choose another image - PNG, JPEG, WebP, or SVG with width and height.", DJS_POSTTYPE_PLUGIN),
+        ],
+    ]);
+}
 
 function djs_tool_settings_page(): void {
     if (!current_user_can("manage_options")) {
@@ -194,6 +247,14 @@ function djs_tool_settings_page(): void {
         <?php if (!empty($_GET["updated"])) { ?>
             <div class="notice notice-success is-dismissible"><p><?php esc_html_e("Settings saved.", DJS_POSTTYPE_PLUGIN); ?></p></div>
         <?php } ?>
+        <?php if (!empty($_GET["icon_error"])) { ?>
+            <div class="notice notice-error"><p><?php esc_html_e("The symbol of the app could not be saved, the previous one stays. Please save again.", DJS_POSTTYPE_PLUGIN); ?></p></div>
+        <?php } ?>
+        <?php // Ein SVG als Website-Icon nehmen iPhone und iPad nicht fuer den Startbildschirm, Android nur zum Teil
+        if (djs_app_enabled() && !djs_app_icon_set() && has_site_icon() && DJS_Tool_App::image_type((string) get_site_icon_url(512)) === "image/svg+xml") { ?>
+            <div class="notice notice-warning"><p><?php esc_html_e("The site icon is an SVG. iPhone and iPad cannot show it on the home screen. Choose a symbol for the app below (Web app) - it can be the same SVG, the sizes the devices need are built from it.", DJS_POSTTYPE_PLUGIN); ?></p></div>
+        <?php }
+        djs_tool_settings_app_icon_script(); ?>
 
         <form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
             <input type="hidden" name="action" value="<?php echo esc_attr(DJS_TOOL_SETTINGS_PAGE); ?>">
