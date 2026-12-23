@@ -3331,3 +3331,11 @@ msgstr "Nicht alles ließ sich speichern. Lade die Seite neu, dann geht es weite
 #, php-format
 msgid "%d videos"
 msgstr "%d Videos"
+
+#: functions/meta-box/post-meta.php:65
+msgid "Image background"
+msgstr "Bildhintergrund"
+
+#: functions/meta-box/post-meta.php:67
+msgid "Fills the image of the card where the featured image is transparent, for example behind a logo. Empty: the card shows through."
+msgstr "Füllt das Bild der Karte dort, wo das Beitragsbild durchsichtig ist, etwa hinter einem Logo. Leer: Die Karte scheint durch."
