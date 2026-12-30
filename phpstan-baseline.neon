@@ -1,0 +1,91 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Strict comparison using \!\=\= between '''' and '''' will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: functions/guides/class-guide-text.php
+
+		-
+			message: '#^Action callback returns array but should not return anything\.$#'
+			identifier: phpstanWP.hookCallback.actionReturnValue
+			count: 1
+			path: functions/network/class-network-index.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''public'' \("public", "public"\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: functions/post-type/client.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''public'' \("public", "public"\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: functions/post-type/partner.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''public'' \("public", "public"\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: functions/post-type/portfolio.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''public'' \("public", "public"\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: functions/post-type/service.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''public'' \("public", "public"\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: functions/post-type/slider.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''public'' \("public", "public"\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: functions/post-type/team.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''public'' \("public", "public"\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: functions/post-type/testimonial.php
+
+		-
+			message: '#^Parameter \#1 \$args of function get_terms expects array\{taxonomy\?\: array\<string\>\|string, object_ids\?\: array\<int\>\|int, orderby\?\: string, order\?\: string, hide_empty\?\: bool\|int, include\?\: array\<int\>\|string, exclude\?\: array\<int\>\|string, exclude_tree\?\: array\<int\>\|string, \.\.\.\}, ''portfolio_categories'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: functions/taxonomies/taxonomies.php
+
+		-
+			message: '#^Parameter \#2 \$deprecated of function get_terms expects '''', array\{hide_empty\: false\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: functions/taxonomies/taxonomies.php
+
+		-
+			message: '#^Action callback returns array but should not return anything\.$#'
+			identifier: phpstanWP.hookCallback.actionReturnValue
+			count: 1
+			path: functions/tools/catalog.php
+
+		-
+			message: '#^Offset 1 on list\{0\: non\-empty\-string, 1\: ''''\|non\-falsy\-string, 2\: non\-empty\-string, 3\?\: string, 4\?\: non\-falsy\-string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: functions/tools/class-tool-app.php
+
+		-
+			message: '#^Call to method DJS_Wallstreet_Pro_PostTypes\:\:includes\(\) on a separate line has no effect\.$#'
+			identifier: method.resultUnused
+			count: 1
+			path: post-type.php
+
+		-
+			message: '#^Parameter \#2 \$output of function get_object_taxonomies expects ''names''\|''objects'', ''object'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: post-type.php
