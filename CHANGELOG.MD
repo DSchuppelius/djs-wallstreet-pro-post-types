@@ -1,5 +1,20 @@
 ### Versionhistory
 
+#### Version 1.39.0:
+
+    1. Calculators on wide screens (from 75rem, 1200 px): inputs on the left, the result on the right instead
+       of below. The result stays in view while scrolling if nothing follows it in the box. Applies to tool
+       boxes in the post with exactly one form that has a number, date or time field, directly followed by
+       the result. At most two fields side by side; fields of groups with units at least 13rem wide, fields
+       next to a select start a new line earlier instead of being squeezed. A result with a drawing gets at
+       least 40rem, so drawings whose text shrinks with them do not get smaller
+    2. Unchanged: several forms (tabs), other structures, text-only inputs, results with code (pre,
+       textarea) or tables of 4 or more columns, and results with a drawing when the form has a select
+       (long option texts would be cut off). Browsers without :has() keep the old layout. The selector sits
+       in :where(), so layouts of single tools keep precedence
+    3. tests/tools-wide.test.js: every rule of the block uses the same selector with these exceptions, one
+       sticky rule, 40rem for drawings
+
 #### Version 1.38.0:
 
     1. Web app: loading screen on iPhone and iPad (Toolbox > Settings > Loading screen of the app). Own logo -
