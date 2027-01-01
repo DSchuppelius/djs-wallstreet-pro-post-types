@@ -546,3 +546,40 @@ table:is(#angular-app, #angularapp):not(.input) > tbody > tr > td { display: blo
 .accent-new .djs-tool-notice--gefahr { border-color: color-mix(in oklab, var(--gefahr) 55%, transparent); }
 .accent-new #angular-app table.output { border-left: 1px solid rgba(255, 255, 255, .12); }
 .accent-new #angular-app pre.wp-block-code { border-left: 1px solid rgba(255, 255, 255, .12); }
+
+/* --- Breite Schirme: Eingaben links, Ergebnis rechts (1.39.0) ---
+   Gilt nur fuer Rechner: Werkzeugkaesten direkt im Beitrag mit genau einem Formular, in dem
+   mindestens ein Zahlen-, Datums- oder Zeitfeld steht, und direkt dahinter dem Ergebnis.
+   Unveraendert bleiben:
+   - mehrere Formulare (Reiter, z. B. Treppe) und andere Strukturen (z. B. Speichen),
+   - reine Texteingaben (Pruefer, Listen, Erzeuger),
+   - Ergebnisse mit Code (pre, textarea) oder mit Tabellen ab 4 Spalten: in der halben Breite
+     brechen Zeilen und Zellen um,
+   - Ergebnisse mit Zeichnung, wenn das Formular ein Auswahlfeld hat: die Zeichnung braucht
+     40rem, dann bliebe fuer lange Auswahltexte zu wenig Platz und sie wuerden abgeschnitten.
+   Die Auswahl steckt in :where(): die Regeln wiegen nur so viel wie ihre Klassen, eigene
+   Layouts im Beitrag oder mit ID bleiben vorn. Browser ohne :has() behalten die alte Anordnung.
+   Formularspalte etwas breiter (7:6), hoechstens zwei Felder nebeneinander.
+   Felder in Gruppen mit Einheiten dort mindestens 13rem breit (sonst 6.8rem, bei --zeile 9.2rem):
+   drei Felder mit Einheit in einer Zeile wuerden in der schmalen Spalte zu eng ("m auf 1000 m").
+   Gruppen ohne Einheiten (z. B. x, y, z) bleiben in einer Zeile.
+   Datum, --eng, --kurz und Gruppen ab 4 Feldern ohne --zeile behalten ihre eigenen Spalten.
+   In Gruppen mit Auswahlfeld (ab 62rem flex) gilt fuer die anderen Felder ebenfalls 13rem als
+   Grundbreite (sonst 8rem): sie rutschen eher in die naechste Zeile, statt neben einem breiten
+   Auswahlfeld mit umbrechenden Beschriftungen zusammengedrueckt zu werden.
+   Enthaelt das Ergebnis eine Zeichnung, bekommt es mindestens 40rem: Skizzen mit
+   mitschrumpfender Schrift (meist 600 px breit) werden so nicht kleiner als bisher.
+   Mitlaufen (sticky) nur das Ergebnis, und nur wenn im Kasten danach nichts mehr folgt. */
+@media screen and (min-width: 75rem) {
+    .djs-sb:where(.entry-content > :has(> .djs-sb__form + .djs-sb__out):has(> .djs-sb__form :is(input[type=number], input[type=date], input[type=time], input[inputmode=decimal], input[inputmode=numeric])):not(:has(> .djs-sb__form ~ .djs-sb__form, > .djs-sb__out :is(pre, textarea), > .djs-sb__out tr > :nth-child(4))):not(:has(> .djs-sb__out .djs-draw):has(> .djs-sb__form select))) {
+        display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); column-gap: 1.5rem; align-items: start;
+    }
+    .djs-sb:where(.entry-content > :has(> .djs-sb__form + .djs-sb__out):has(> .djs-sb__form :is(input[type=number], input[type=date], input[type=time], input[inputmode=decimal], input[inputmode=numeric])):not(:has(> .djs-sb__form ~ .djs-sb__form, > .djs-sb__out :is(pre, textarea), > .djs-sb__out tr > :nth-child(4))):not(:has(> .djs-sb__out .djs-draw):has(> .djs-sb__form select))):where(:has(> .djs-sb__out .djs-draw)) { grid-template-columns: minmax(0, 1fr) minmax(40rem, 1fr); }
+    .djs-sb:where(.entry-content > :has(> .djs-sb__form + .djs-sb__out):has(> .djs-sb__form :is(input[type=number], input[type=date], input[type=time], input[inputmode=decimal], input[inputmode=numeric])):not(:has(> .djs-sb__form ~ .djs-sb__form, > .djs-sb__out :is(pre, textarea), > .djs-sb__out tr > :nth-child(4))):not(:has(> .djs-sb__out .djs-draw):has(> .djs-sb__form select))) > * { grid-column: 1 / -1; }
+    .djs-sb:where(.entry-content > :has(> .djs-sb__form + .djs-sb__out):has(> .djs-sb__form :is(input[type=number], input[type=date], input[type=time], input[inputmode=decimal], input[inputmode=numeric])):not(:has(> .djs-sb__form ~ .djs-sb__form, > .djs-sb__out :is(pre, textarea), > .djs-sb__out tr > :nth-child(4))):not(:has(> .djs-sb__out .djs-draw):has(> .djs-sb__form select))) > .djs-sb__form { grid-column: 1; grid-template-columns: repeat(auto-fit, minmax(max(12rem, calc(50% - .5rem)), 1fr)); }
+    .djs-sb:where(.entry-content > :has(> .djs-sb__form + .djs-sb__out):has(> .djs-sb__form :is(input[type=number], input[type=date], input[type=time], input[inputmode=decimal], input[inputmode=numeric])):not(:has(> .djs-sb__form ~ .djs-sb__form, > .djs-sb__out :is(pre, textarea), > .djs-sb__out tr > :nth-child(4))):not(:has(> .djs-sb__out .djs-draw):has(> .djs-sb__form select))) > .djs-sb__out { grid-column: 2; margin: 0; }
+    .djs-sb:where(.entry-content > :has(> .djs-sb__form + .djs-sb__out):has(> .djs-sb__form :is(input[type=number], input[type=date], input[type=time], input[inputmode=decimal], input[inputmode=numeric])):not(:has(> .djs-sb__form ~ .djs-sb__form, > .djs-sb__out :is(pre, textarea), > .djs-sb__out tr > :nth-child(4))):not(:has(> .djs-sb__out .djs-draw):has(> .djs-sb__form select))) > .djs-sb__out:last-child { position: sticky; top: calc(var(--wp-admin--admin-bar--height, 0px) + 5.5rem); }
+    .djs-sb:where(.entry-content > :has(> .djs-sb__form + .djs-sb__out):has(> .djs-sb__form :is(input[type=number], input[type=date], input[type=time], input[inputmode=decimal], input[inputmode=numeric])):not(:has(> .djs-sb__form ~ .djs-sb__form, > .djs-sb__out :is(pre, textarea), > .djs-sb__out tr > :nth-child(4))):not(:has(> .djs-sb__out .djs-draw):has(> .djs-sb__form select))) > :where(.djs-sb__form) .djs-sb__group:where(:has(.djs-sb__in > span:not(:empty))) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+    .djs-sb:where(.entry-content > :has(> .djs-sb__form + .djs-sb__out):has(> .djs-sb__form :is(input[type=number], input[type=date], input[type=time], input[inputmode=decimal], input[inputmode=numeric])):not(:has(> .djs-sb__form ~ .djs-sb__form, > .djs-sb__out :is(pre, textarea), > .djs-sb__out tr > :nth-child(4))):not(:has(> .djs-sb__out .djs-draw):has(> .djs-sb__form select))) > :where(.djs-sb__form) .djs-sb__group--zeile.djs-sb__group--zeile:where(:has(.djs-sb__in > span:not(:empty))) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+    .djs-sb:where(.entry-content > :has(> .djs-sb__form + .djs-sb__out):has(> .djs-sb__form :is(input[type=number], input[type=date], input[type=time], input[inputmode=decimal], input[inputmode=numeric])):not(:has(> .djs-sb__form ~ .djs-sb__form, > .djs-sb__out :is(pre, textarea), > .djs-sb__out tr > :nth-child(4))):not(:has(> .djs-sb__out .djs-draw):has(> .djs-sb__form select))) > .djs-sb__form .djs-sb__group:has(> .djs-sb__field > select) > .djs-sb__field:not(:has(> select)) { flex-basis: 13rem; }
+}
